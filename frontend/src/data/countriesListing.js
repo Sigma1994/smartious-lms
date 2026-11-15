@@ -46,6 +46,7 @@ export const COUNTRY_PLATES = [
   { slug: 'ethiopia', name: 'Ethiopia', region: 'East Africa', cities: 'Addis Ababa, Hawassa', code: 'ET' },
   { slug: 'finland', name: 'Finland', region: 'Europe', cities: 'Helsinki, Espoo, Tampere', code: 'FI' },
   { slug: 'france', name: 'France', region: 'Europe', cities: 'Paris, Lyon, Toulouse', code: 'FR' },
+  { slug: 'georgia', name: 'Georgia', region: 'Caucasus', cities: 'Tbilisi, Batumi, Kutaisi', code: 'GE' },
   { slug: 'albania', name: 'Albania', region: 'Europe', cities: 'Tirana, Durrës, Vlorë', code: 'AL' },
   { slug: 'algeria', name: 'Algeria', region: 'North Africa', cities: 'Algiers, Oran, Hassi Messaoud', code: 'DZ' },
   { slug: 'angola', name: 'Angola', region: 'Southern Africa', cities: 'Luanda, Lobito, Benguela', code: 'AO' },
