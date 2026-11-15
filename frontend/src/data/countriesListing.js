@@ -36,6 +36,7 @@ export const COUNTRY_PLATES = [
   { slug: 'colombia', name: 'Colombia', region: 'South America', cities: 'Bogotá, Medellín, Cali', code: 'CO' },
   { slug: 'costa-rica', name: 'Costa Rica', region: 'Central America', cities: 'San José, Heredia, Guanacaste', code: 'CR' },
   { slug: 'croatia', name: 'Croatia', region: 'Europe', cities: 'Zagreb, Split, Dubrovnik', code: 'HR' },
+  { slug: 'cyprus', name: 'Cyprus', region: 'Mediterranean', cities: 'Nicosia, Limassol, Paphos', code: 'CY' },
   { slug: 'albania', name: 'Albania', region: 'Europe', cities: 'Tirana, Durrës, Vlorë', code: 'AL' },
   { slug: 'algeria', name: 'Algeria', region: 'North Africa', cities: 'Algiers, Oran, Hassi Messaoud', code: 'DZ' },
   { slug: 'angola', name: 'Angola', region: 'Southern Africa', cities: 'Luanda, Lobito, Benguela', code: 'AO' },
