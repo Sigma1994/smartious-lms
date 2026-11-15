@@ -34,6 +34,7 @@ export const COUNTRY_PLATES = [
   { slug: 'chile', name: 'Chile', region: 'South America', cities: 'Santiago, Valparaíso, Concepción', code: 'CL' },
   { slug: 'china', name: 'China', region: 'East Asia', cities: 'Hong Kong, Shanghai, Beijing', code: 'CN' },
   { slug: 'colombia', name: 'Colombia', region: 'South America', cities: 'Bogotá, Medellín, Cali', code: 'CO' },
+  { slug: 'costa-rica', name: 'Costa Rica', region: 'Central America', cities: 'San José, Heredia, Guanacaste', code: 'CR' },
   { slug: 'albania', name: 'Albania', region: 'Europe', cities: 'Tirana, Durrës, Vlorë', code: 'AL' },
   { slug: 'algeria', name: 'Algeria', region: 'North Africa', cities: 'Algiers, Oran, Hassi Messaoud', code: 'DZ' },
   { slug: 'angola', name: 'Angola', region: 'Southern Africa', cities: 'Luanda, Lobito, Benguela', code: 'AO' },
