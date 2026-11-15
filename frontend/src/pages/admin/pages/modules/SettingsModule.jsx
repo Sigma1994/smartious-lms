@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useCallback } from 'react'
 import { useAuth, api } from '../../../../context/ctx.jsx'
 import { TOKENS } from '../shared/tokens.js'
 import { PSection } from '../shared/ui.jsx'
@@ -24,6 +24,7 @@ function SettingsModule({ refreshKey, toast }) {
         { id: 'password', label: 'Change Password' },
         { id: 'email',    label: 'Email Settings' },
         { id: 'school',   label: 'School Settings' },
+        ...(role === 'admin' ? [{ id: 'media', label: 'Site media' }] : []),
       ]
 
   return (
@@ -54,6 +55,7 @@ function SettingsModule({ refreshKey, toast }) {
       {activeTab === 'password' && <SettingsPasswordTab toast={toast}/>}
       {!isStaff && activeTab === 'email'  && <SettingsEmailTab  toast={toast}/>}
       {!isStaff && activeTab === 'school' && <SettingsSchoolTab toast={toast}/>}
+      {role === 'admin' && activeTab === 'media' && <SettingsMediaTab toast={toast}/>}
     </>
   )
 }
@@ -284,6 +286,79 @@ function SettingsSchoolTab({ toast }) {
           padding: '9px 22px', borderRadius: 7, fontSize: 13, fontWeight: 700, cursor: saving ? 'not-allowed' : 'pointer',
         }}>{saving ? 'Saving...' : 'Save'}</button>
       </div>
+    </div>
+  )
+}
+
+/**
+ * Site media: copies the public website's videos and photos from
+ * Cloudinary into the school's own storage (R2). See
+ * backend/src/routes/site-media.js.
+ */
+function SettingsMediaTab({ toast }) {
+  const [st, setSt] = useState(null)
+  const [error, setError] = useState('')
+  const [starting, setStarting] = useState(false)
+  const load = useCallback(async () => {
+    try { const r = await api.get('/site-media/status'); setSt(r.data?.data || null); setError(r.data?.data?.configured === false ? (r.data?.message || '') : '') }
+    catch (e) { setError(e?.response?.data?.message || 'Could not read the storage status.') }
+  }, [])
+  useEffect(() => { load() }, [load])
+  const running = !!st?.job?.running
+  useEffect(() => { if (!running) return; const t = setInterval(load, 3000); return () => clearInterval(t) }, [running, load])
+
+  const start = async () => {
+    setStarting(true)
+    try { const r = await api.post('/site-media/migrate'); toast?.success?.(r.data?.message || 'Copy started.'); await load() }
+    catch (e) { toast?.error?.(e?.response?.data?.message || 'Could not start the copy.') }
+    setStarting(false)
+  }
+  const mb = n => ((Number(n) || 0) / 1048576).toFixed(1) + ' MB'
+  const job = st?.job
+  const complete = !!st && st.configured && st.present === st.total
+  const box = { background: TOKENS.cream, border: '1px solid ' + TOKENS.line, borderRadius: 8, padding: '12px 14px', fontSize: 13, color: TOKENS.s700, lineHeight: 1.6 }
+
+  return (
+    <div className="card" style={{ padding: 26, maxWidth: 640 }}>
+      <div style={{ fontSize: 14, fontWeight: 800, color: TOKENS.s900, marginBottom: 6 }}>Website videos and photos</div>
+      <div style={{ fontSize: 13, color: TOKENS.s500, marginBottom: 18, lineHeight: 1.6 }}>
+        The public website's videos and gallery photos are being moved from Cloudinary to the school's own storage. This copies them across. Nothing on the website changes until the last step below.
+      </div>
+      {error && <div style={{ ...box, background: '#FEF2F2', borderColor: '#FECACA', color: '#991B1B', marginBottom: 14 }}>{error}</div>}
+      {!st && !error && <div style={{ fontSize: 13, color: TOKENS.s500 }}>Checking storage...</div>}
+      {st?.configured && (
+        <>
+          <div style={{ display: 'flex', gap: 28, flexWrap: 'wrap', marginBottom: 16 }}>
+            <div><div style={{ fontSize: 11, fontWeight: 700, color: TOKENS.s500, textTransform: 'uppercase', letterSpacing: '.06em' }}>Files copied</div>
+              <div style={{ fontSize: 26, fontWeight: 800, color: complete ? '#065F46' : TOKENS.s900 }}>{st.present} of {st.total}</div></div>
+            <div><div style={{ fontSize: 11, fontWeight: 700, color: TOKENS.s500, textTransform: 'uppercase', letterSpacing: '.06em' }}>Stored</div>
+              <div style={{ fontSize: 26, fontWeight: 800, color: TOKENS.s900 }}>{mb(st.bytes)}</div></div>
+          </div>
+          {running && <div style={{ ...box, marginBottom: 14 }}>Copying file {Math.min(job.done + 1, job.total)} of {job.total}. Videos take a minute or two each. You can leave this page; the copy keeps running.</div>}
+          {!running && job?.finishedAt && <div style={{ ...box, marginBottom: 14 }}>Last copy finished: {job.copied} copied, {job.skipped} already there, {job.failed.length} failed.</div>}
+          {!running && job?.failed?.length > 0 && (
+            <div style={{ ...box, background: '#FEF2F2', borderColor: '#FECACA', color: '#991B1B', marginBottom: 14 }}>
+              These files did not copy. Press the button to try them again.
+              <ul style={{ margin: '6px 0 0', paddingLeft: 18 }}>{job.failed.slice(0, 8).map(f => <li key={f.path} style={{ wordBreak: 'break-all' }}>{f.path.split('/').pop()}: {f.error}</li>)}</ul>
+            </div>
+          )}
+          {!complete && (
+            <button onClick={start} disabled={starting || running} style={{
+              background: starting || running ? TOKENS.s300 : TOKENS.crimson, color: '#fff', border: 'none', padding: '10px 22px',
+              borderRadius: 7, fontSize: 13, fontWeight: 700, cursor: starting || running ? 'not-allowed' : 'pointer',
+            }}>{running ? 'Copying...' : st.present ? 'Copy the remaining files' : 'Copy files to our storage'}</button>
+          )}
+          {complete && (
+            <div style={{ ...box, background: '#ECFDF5', borderColor: '#A7F3D0', color: '#065F46' }}>
+              <strong>All files are copied.</strong> To switch the website over, add this variable in Netlify (Site configuration, Environment variables), then redeploy:
+              <div style={{ marginTop: 8, fontFamily: 'monospace', fontSize: 12.5, background: '#fff', border: '1px solid #A7F3D0', borderRadius: 6, padding: '8px 10px', wordBreak: 'break-all', color: TOKENS.s900 }}>
+                VITE_MEDIA_BASE = {st.publicBase || '(R2_PUBLIC_URL is not set on the server)'}
+              </div>
+              <div style={{ marginTop: 8 }}>Removing the variable and redeploying switches the website back to Cloudinary.</div>
+            </div>
+          )}
+        </>
+      )}
     </div>
   )
 }

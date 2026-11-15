@@ -69,6 +69,7 @@ import { PRIORITY_CITY_LINKS } from '../data/priorityLinks.js'
 import { SOCIAL_LINKS, SOCIAL_URLS, KAREN_MAP_URL } from '../data/social.js'
 import SocialLinks from '../components/SocialLinks.jsx'
 import { HUB_TITLES, guideTitle, nairobiAreaTitle, fitTitle, fitDesc } from '../data/seoTitles.js'
+import { media, MEDIA_ORIGIN } from '../lib/siteMedia.js'
 import { programmeLinks, PROGRAMME_LINKS_HEADING } from '../data/articleProgrammeLinks.js'
 import { guidesFor } from '../data/geoGuides.js'
 import { CONTINENTAL_SERIES, guideCountryRows, aboutGuideText } from '../data/continentalGuides.js'
@@ -287,7 +288,7 @@ function useHeroPreload(active) {
       posterLink.as = 'image'
       // Phones get an 800px poster, not the 1920px desktop one.
       const narrow = window.matchMedia('(max-width: 800px)').matches
-      posterLink.href = `https://res.cloudinary.com/dae99gz1m/video/upload/f_webp,q_auto:good,w_${narrow ? 800 : 1920},so_0/hero_mhhwhf.jpg`
+      posterLink.href = media(`video/upload/f_webp,q_auto:good,w_${narrow ? 800 : 1920},so_0/hero_mhhwhf.jpg`)
       posterLink.setAttribute('fetchpriority', 'high')
       document.head.appendChild(posterLink)
       cleanups.push(posterId)
@@ -305,7 +306,7 @@ function useHeroPreload(active) {
       videoLink.rel = 'preload'
       videoLink.as = 'video'
       const narrowVideo = window.matchMedia('(max-width: 800px)').matches
-      videoLink.href = `https://res.cloudinary.com/dae99gz1m/video/upload/f_auto,q_auto:good,w_${narrowVideo ? 800 : 1920},vc_auto/hero_mhhwhf.mp4`
+      videoLink.href = media(`video/upload/f_auto,q_auto:good,w_${narrowVideo ? 800 : 1920},vc_auto/hero_mhhwhf.mp4`)
       videoLink.setAttribute('type', 'video/mp4')
       videoLink.setAttribute('fetchpriority', 'low')
       document.head.appendChild(videoLink)
@@ -319,7 +320,7 @@ function useHeroPreload(active) {
       const preconnectLink = document.createElement('link')
       preconnectLink.id = preconnectId
       preconnectLink.rel = 'preconnect'
-      preconnectLink.href = 'https://res.cloudinary.com'
+      preconnectLink.href = MEDIA_ORIGIN
       preconnectLink.crossOrigin = 'anonymous'
       document.head.appendChild(preconnectLink)
       cleanups.push(preconnectId)
@@ -5768,19 +5769,19 @@ export default function LandingPage() {
               muted
               playsInline
               preload="auto"
-              poster={`https://res.cloudinary.com/dae99gz1m/video/upload/f_webp,q_auto:good,w_${typeof window !== 'undefined' && window.matchMedia('(max-width: 800px)').matches ? 800 : 1920},so_0/hero_mhhwhf.jpg`}
+              poster={media(`video/upload/f_webp,q_auto:good,w_${typeof window !== 'undefined' && window.matchMedia('(max-width: 800px)').matches ? 800 : 1920},so_0/hero_mhhwhf.jpg`)}
               aria-hidden="true"
               disablePictureInPicture
             >
               {/* Mobile-first: smaller file for phones/tablets (< 800px viewport) */}
               <source
                 media="(max-width: 800px)"
-                src="https://res.cloudinary.com/dae99gz1m/video/upload/f_auto,q_auto:good,w_800,vc_auto/hero_mhhwhf.mp4"
+                src={media('video/upload/f_auto,q_auto:good,w_800,vc_auto/hero_mhhwhf.mp4')}
                 type="video/mp4"
               />
               {/* Desktop: full quality but auto-format + width capped at 1920px */}
               <source
-                src="https://res.cloudinary.com/dae99gz1m/video/upload/f_auto,q_auto:good,w_1920,vc_auto/hero_mhhwhf.mp4"
+                src={media('video/upload/f_auto,q_auto:good,w_1920,vc_auto/hero_mhhwhf.mp4')}
                 type="video/mp4"
               />
             </video>
@@ -6003,7 +6004,7 @@ export default function LandingPage() {
                 {
                   tag:'Learn In Person',
                   title:'Smartious Learning Centres',
-                  img:'https://res.cloudinary.com/dae99gz1m/image/upload/v1780593515/photo_2026-06-04_20-09-57_ujfvdf.jpg',
+                  img:media('image/upload/v1780593515/photo_2026-06-04_20-09-57_ujfvdf.jpg'),
                   alt:'Smartious learning centre Nairobi — Diamond Plaza, Parklands and Karen West',
                   desc:'Face to face learning at our Nairobi centres in Diamond Plaza, Parklands and Karen West, with premium tutoring halls, intensive examination preparation and supervised study.',
                   bullets:[
@@ -6019,7 +6020,7 @@ export default function LandingPage() {
                 {
                   tag:'Personalised Tuition',
                   title:'Private Learning Support',
-                  img:'https://res.cloudinary.com/dae99gz1m/image/upload/v1780594208/photo_2026-06-04_20-29-50_mxbh0c.jpg',
+                  img:media('image/upload/v1780594208/photo_2026-06-04_20-29-50_mxbh0c.jpg'),
                   alt:'Smartious home tutor delivering 1-on-1 in-person tuition in Nairobi',
                   desc:'Personal one to one academic support built around your child, online anywhere in the world, and in person across Nairobi from Karen and Kilimani to Westlands and Runda.',
                   bullets:[
@@ -6142,26 +6143,26 @@ export default function LandingPage() {
               <div className="moments-track">
                 {(() => {
                   const MOMENTS = [
-                    'https://res.cloudinary.com/dae99gz1m/image/upload/v1780596097/photo_2026-06-04_20-59-42_z3n3qr.jpg',
-                    'https://res.cloudinary.com/dae99gz1m/image/upload/v1780596093/photo_2026-06-04_20-59-55_uei3qk.jpg',
-                    'https://res.cloudinary.com/dae99gz1m/image/upload/v1780596092/photo_2026-06-04_20-59-53_ruus3o.jpg',
-                    'https://res.cloudinary.com/dae99gz1m/image/upload/v1780596092/photo_2026-06-04_20-59-48_fjks6e.jpg',
-                    'https://res.cloudinary.com/dae99gz1m/image/upload/v1780596091/photo_2026-06-04_20-59-58_ukv2bv.jpg',
-                    'https://res.cloudinary.com/dae99gz1m/image/upload/v1780593515/photo_2026-06-04_20-09-48_fzwdge.jpg',
-                    'https://res.cloudinary.com/dae99gz1m/image/upload/v1780596091/photo_2026-06-04_20-59-51_ye5hlt.jpg',
-                    'https://res.cloudinary.com/dae99gz1m/image/upload/v1780596091/photo_2026-06-04_20-59-49_kkzbqw.jpg',
-                    'https://res.cloudinary.com/dae99gz1m/image/upload/v1780596091/photo_2026-06-04_20-59-52_qnq80k.jpg',
-                    'https://res.cloudinary.com/dae99gz1m/image/upload/v1780596090/photo_2026-06-04_20-59-56_rss8tt.jpg',
-                    'https://res.cloudinary.com/dae99gz1m/image/upload/v1780596088/photo_2026-06-04_21-00-04_iyzdg3.jpg',
-                    'https://res.cloudinary.com/dae99gz1m/image/upload/v1780596088/photo_2026-06-04_20-59-59_qs1gjt.jpg',
-                    'https://res.cloudinary.com/dae99gz1m/image/upload/v1780596087/photo_2026-06-04_21-00-15_grruwb.jpg',
-                    'https://res.cloudinary.com/dae99gz1m/image/upload/v1780596088/photo_2026-06-04_21-00-01_nzvr0n.jpg',
-                    'https://res.cloudinary.com/dae99gz1m/image/upload/v1780596087/photo_2026-06-04_21-00-09_zfhl1w.jpg',
-                    'https://res.cloudinary.com/dae99gz1m/image/upload/v1780596086/photo_2026-06-04_21-00-06_ziggs4.jpg',
-                    'https://res.cloudinary.com/dae99gz1m/image/upload/v1780596087/photo_2026-06-04_21-00-02_u232sd.jpg',
-                    'https://res.cloudinary.com/dae99gz1m/image/upload/v1780596086/photo_2026-06-04_21-00-10_jhwgsd.jpg',
-                    'https://res.cloudinary.com/dae99gz1m/image/upload/v1780596086/photo_2026-06-04_21-00-11_yu1ree.jpg',
-                    'https://res.cloudinary.com/dae99gz1m/image/upload/v1780596086/photo_2026-06-04_21-00-07_cw87qj.jpg',
+                    media('image/upload/v1780596097/photo_2026-06-04_20-59-42_z3n3qr.jpg'),
+                    media('image/upload/v1780596093/photo_2026-06-04_20-59-55_uei3qk.jpg'),
+                    media('image/upload/v1780596092/photo_2026-06-04_20-59-53_ruus3o.jpg'),
+                    media('image/upload/v1780596092/photo_2026-06-04_20-59-48_fjks6e.jpg'),
+                    media('image/upload/v1780596091/photo_2026-06-04_20-59-58_ukv2bv.jpg'),
+                    media('image/upload/v1780593515/photo_2026-06-04_20-09-48_fzwdge.jpg'),
+                    media('image/upload/v1780596091/photo_2026-06-04_20-59-51_ye5hlt.jpg'),
+                    media('image/upload/v1780596091/photo_2026-06-04_20-59-49_kkzbqw.jpg'),
+                    media('image/upload/v1780596091/photo_2026-06-04_20-59-52_qnq80k.jpg'),
+                    media('image/upload/v1780596090/photo_2026-06-04_20-59-56_rss8tt.jpg'),
+                    media('image/upload/v1780596088/photo_2026-06-04_21-00-04_iyzdg3.jpg'),
+                    media('image/upload/v1780596088/photo_2026-06-04_20-59-59_qs1gjt.jpg'),
+                    media('image/upload/v1780596087/photo_2026-06-04_21-00-15_grruwb.jpg'),
+                    media('image/upload/v1780596088/photo_2026-06-04_21-00-01_nzvr0n.jpg'),
+                    media('image/upload/v1780596087/photo_2026-06-04_21-00-09_zfhl1w.jpg'),
+                    media('image/upload/v1780596086/photo_2026-06-04_21-00-06_ziggs4.jpg'),
+                    media('image/upload/v1780596087/photo_2026-06-04_21-00-02_u232sd.jpg'),
+                    media('image/upload/v1780596086/photo_2026-06-04_21-00-10_jhwgsd.jpg'),
+                    media('image/upload/v1780596086/photo_2026-06-04_21-00-11_yu1ree.jpg'),
+                    media('image/upload/v1780596086/photo_2026-06-04_21-00-07_cw87qj.jpg'),
                   ]
                   // Duplicate the array so the loop is seamless when the track translates -50%
                   return [...MOMENTS, ...MOMENTS].map((url, i) => (
@@ -21613,29 +21614,29 @@ export default function LandingPage() {
             <div style={{maxWidth:1300,margin:'0 auto'}}>
               <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(220px,1fr))',gap:10}}>
                 {[
-                  'https://res.cloudinary.com/dae99gz1m/image/upload/v1780593515/photo_2026-06-04_20-13-02_sr7u5a.jpg',
-                  'https://res.cloudinary.com/dae99gz1m/image/upload/v1780593515/photo_2026-06-04_20-09-57_ujfvdf.jpg',
-                  'https://res.cloudinary.com/dae99gz1m/image/upload/v1780593515/photo_2026-06-04_20-09-48_fzwdge.jpg',
-                  'https://res.cloudinary.com/dae99gz1m/image/upload/v1780594208/photo_2026-06-04_20-29-50_mxbh0c.jpg',
-                  'https://res.cloudinary.com/dae99gz1m/image/upload/v1780596097/photo_2026-06-04_20-59-42_z3n3qr.jpg',
-                  'https://res.cloudinary.com/dae99gz1m/image/upload/v1780596093/photo_2026-06-04_20-59-55_uei3qk.jpg',
-                  'https://res.cloudinary.com/dae99gz1m/image/upload/v1780596092/photo_2026-06-04_20-59-53_ruus3o.jpg',
-                  'https://res.cloudinary.com/dae99gz1m/image/upload/v1780596092/photo_2026-06-04_20-59-48_fjks6e.jpg',
-                  'https://res.cloudinary.com/dae99gz1m/image/upload/v1780596091/photo_2026-06-04_20-59-58_ukv2bv.jpg',
-                  'https://res.cloudinary.com/dae99gz1m/image/upload/v1780596091/photo_2026-06-04_20-59-51_ye5hlt.jpg',
-                  'https://res.cloudinary.com/dae99gz1m/image/upload/v1780596091/photo_2026-06-04_20-59-49_kkzbqw.jpg',
-                  'https://res.cloudinary.com/dae99gz1m/image/upload/v1780596091/photo_2026-06-04_20-59-52_qnq80k.jpg',
-                  'https://res.cloudinary.com/dae99gz1m/image/upload/v1780596090/photo_2026-06-04_20-59-56_rss8tt.jpg',
-                  'https://res.cloudinary.com/dae99gz1m/image/upload/v1780596088/photo_2026-06-04_21-00-04_iyzdg3.jpg',
-                  'https://res.cloudinary.com/dae99gz1m/image/upload/v1780596088/photo_2026-06-04_20-59-59_qs1gjt.jpg',
-                  'https://res.cloudinary.com/dae99gz1m/image/upload/v1780596087/photo_2026-06-04_21-00-15_grruwb.jpg',
-                  'https://res.cloudinary.com/dae99gz1m/image/upload/v1780596088/photo_2026-06-04_21-00-01_nzvr0n.jpg',
-                  'https://res.cloudinary.com/dae99gz1m/image/upload/v1780596087/photo_2026-06-04_21-00-09_zfhl1w.jpg',
-                  'https://res.cloudinary.com/dae99gz1m/image/upload/v1780596086/photo_2026-06-04_21-00-06_ziggs4.jpg',
-                  'https://res.cloudinary.com/dae99gz1m/image/upload/v1780596087/photo_2026-06-04_21-00-02_u232sd.jpg',
-                  'https://res.cloudinary.com/dae99gz1m/image/upload/v1780596086/photo_2026-06-04_21-00-10_jhwgsd.jpg',
-                  'https://res.cloudinary.com/dae99gz1m/image/upload/v1780596086/photo_2026-06-04_21-00-11_yu1ree.jpg',
-                  'https://res.cloudinary.com/dae99gz1m/image/upload/v1780596086/photo_2026-06-04_21-00-07_cw87qj.jpg',
+                  media('image/upload/v1780593515/photo_2026-06-04_20-13-02_sr7u5a.jpg'),
+                  media('image/upload/v1780593515/photo_2026-06-04_20-09-57_ujfvdf.jpg'),
+                  media('image/upload/v1780593515/photo_2026-06-04_20-09-48_fzwdge.jpg'),
+                  media('image/upload/v1780594208/photo_2026-06-04_20-29-50_mxbh0c.jpg'),
+                  media('image/upload/v1780596097/photo_2026-06-04_20-59-42_z3n3qr.jpg'),
+                  media('image/upload/v1780596093/photo_2026-06-04_20-59-55_uei3qk.jpg'),
+                  media('image/upload/v1780596092/photo_2026-06-04_20-59-53_ruus3o.jpg'),
+                  media('image/upload/v1780596092/photo_2026-06-04_20-59-48_fjks6e.jpg'),
+                  media('image/upload/v1780596091/photo_2026-06-04_20-59-58_ukv2bv.jpg'),
+                  media('image/upload/v1780596091/photo_2026-06-04_20-59-51_ye5hlt.jpg'),
+                  media('image/upload/v1780596091/photo_2026-06-04_20-59-49_kkzbqw.jpg'),
+                  media('image/upload/v1780596091/photo_2026-06-04_20-59-52_qnq80k.jpg'),
+                  media('image/upload/v1780596090/photo_2026-06-04_20-59-56_rss8tt.jpg'),
+                  media('image/upload/v1780596088/photo_2026-06-04_21-00-04_iyzdg3.jpg'),
+                  media('image/upload/v1780596088/photo_2026-06-04_20-59-59_qs1gjt.jpg'),
+                  media('image/upload/v1780596087/photo_2026-06-04_21-00-15_grruwb.jpg'),
+                  media('image/upload/v1780596088/photo_2026-06-04_21-00-01_nzvr0n.jpg'),
+                  media('image/upload/v1780596087/photo_2026-06-04_21-00-09_zfhl1w.jpg'),
+                  media('image/upload/v1780596086/photo_2026-06-04_21-00-06_ziggs4.jpg'),
+                  media('image/upload/v1780596087/photo_2026-06-04_21-00-02_u232sd.jpg'),
+                  media('image/upload/v1780596086/photo_2026-06-04_21-00-10_jhwgsd.jpg'),
+                  media('image/upload/v1780596086/photo_2026-06-04_21-00-11_yu1ree.jpg'),
+                  media('image/upload/v1780596086/photo_2026-06-04_21-00-07_cw87qj.jpg'),
                 ].map((src, i) => (
                   <div key={i} style={{aspectRatio:'1/1',background:V.bone,border:`1px solid ${V.bone3}`,borderRadius:8,overflow:'hidden',cursor:'pointer'}}
                     onClick={() => window.open(src, '_blank')}>
@@ -21756,7 +21757,7 @@ export default function LandingPage() {
               loop
               playsInline
               preload="metadata"
-              poster="https://res.cloudinary.com/dae99gz1m/video/upload/so_0/0528_1_fb8yz8.jpg"
+              poster={media('video/upload/so_0/0528_1_fb8yz8.jpg')}
               aria-label="Smartious Malaysia academic trip — promotional video"
               style={{
                 width:'100%',
@@ -21766,7 +21767,7 @@ export default function LandingPage() {
                 objectFit:'cover',
                 background:V.ink,
               }}>
-              <source src="https://res.cloudinary.com/dae99gz1m/video/upload/0528_1_fb8yz8.mp4" type="video/mp4" />
+              <source src={media('video/upload/0528_1_fb8yz8.mp4')} type="video/mp4" />
               {/* Fallback for browsers without video support */}
               Your browser does not support embedded video.
               View the Smartious Malaysia Trip 2026 details below.
@@ -21814,8 +21815,8 @@ export default function LandingPage() {
                   title:'Arrival & Kuala Lumpur City Tour',
                   theme:'twin-towers',
                   gradient:'linear-gradient(135deg, #1a2849 0%, #8B1A2E 100%)',
-                  videoMp4:'https://res.cloudinary.com/dae99gz1m/video/upload/f_auto,q_auto,vc_auto,w_700/5.4-invideo-seedance_2_0_2_dvswlp.mp4',
-                  videoPoster:'https://res.cloudinary.com/dae99gz1m/video/upload/so_0/5.4-invideo-seedance_2_0_2_dvswlp.jpg',
+                  videoMp4:media('video/upload/f_auto,q_auto,vc_auto,w_700/5.4-invideo-seedance_2_0_2_dvswlp.mp4'),
+                  videoPoster:media('video/upload/so_0/5.4-invideo-seedance_2_0_2_dvswlp.jpg'),
                   items:[
                     'Arrival in Kuala Lumpur',
                     'Petronas Twin Towers (photo stop)',
@@ -21828,8 +21829,8 @@ export default function LandingPage() {
                   title:'STEM & University Experience',
                   theme:'university',
                   gradient:'linear-gradient(135deg, #0F766E 0%, #1E3A8A 100%)',
-                  videoMp4:'https://res.cloudinary.com/dae99gz1m/video/upload/f_auto,q_auto,vc_auto,w_700/0528_2_welzb9.mp4',
-                  videoPoster:'https://res.cloudinary.com/dae99gz1m/video/upload/so_0/0528_2_welzb9.jpg',
+                  videoMp4:media('video/upload/f_auto,q_auto,vc_auto,w_700/0528_2_welzb9.mp4'),
+                  videoPoster:media('video/upload/so_0/0528_2_welzb9.jpg'),
                   items:[
                     'Visit to a top Malaysian university',
                     'Campus tour & student interaction',
@@ -21842,8 +21843,8 @@ export default function LandingPage() {
                   title:'Theme Park Adventure',
                   theme:'theme-park',
                   gradient:'linear-gradient(135deg, #F97316 0%, #DC2626 100%)',
-                  videoMp4:'https://res.cloudinary.com/dae99gz1m/video/upload/f_auto,q_auto,vc_auto,w_700/0530_qboxw3.mp4',
-                  videoPoster:'https://res.cloudinary.com/dae99gz1m/video/upload/so_0/0530_qboxw3.jpg',
+                  videoMp4:media('video/upload/f_auto,q_auto,vc_auto,w_700/0530_qboxw3.mp4'),
+                  videoPoster:media('video/upload/so_0/0530_qboxw3.jpg'),
                   items:[
                     'Full day at Sunway Lagoon or Genting SkyWorlds',
                     'Rides, attractions & water park',
@@ -21856,8 +21857,8 @@ export default function LandingPage() {
                   title:'Cultural Experience & Departure',
                   theme:'batu-caves',
                   gradient:'linear-gradient(135deg, #FFA502 0%, #5352ED 50%, #A55EEA 100%)',
-                  videoMp4:'https://res.cloudinary.com/dae99gz1m/video/upload/f_auto,q_auto,vc_auto,w_700/0530_1_fmf0lw.mp4',
-                  videoPoster:'https://res.cloudinary.com/dae99gz1m/video/upload/so_0/0530_1_fmf0lw.jpg',
+                  videoMp4:media('video/upload/f_auto,q_auto,vc_auto,w_700/0530_1_fmf0lw.mp4'),
+                  videoPoster:media('video/upload/so_0/0530_1_fmf0lw.jpg'),
                   items:[
                     'Cultural visit — Batu Caves',
                     'Central Market & local handicrafts',

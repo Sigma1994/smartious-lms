@@ -307,25 +307,14 @@ router.patch('/:id/image', auth, requireRole('admin','ops_manager','dos','teache
 })
 
 // ── GET /api/questions/upload-status ────────────────
-// Reports whether image upload is actually working: the npm package,
-// the credentials, and the existing /api/questions/upload endpoint.
+// Reports whether image upload is working. Question images are stored in
+// R2 (see routes/questions.js); this used to check Cloudinary, which the
+// backend no longer uses.
 router.get('/upload-status', auth, requireRole('admin','ops_manager','dos','teacher'), (req, res) => {
-  const out = { module:false, configured:false, ready:false, cloudName:null, notes:[] }
-  try {
-    const cl = require('cloudinary').v2
-    out.module = true
-    const cfg = cl.config()
-    out.cloudName  = cfg.cloud_name || null
-    out.configured = !!(cfg.cloud_name && cfg.api_key && cfg.api_secret)
-    if (!out.configured) out.notes.push('Package installed but CLOUDINARY_CLOUD_NAME / API_KEY / API_SECRET are not all set.')
-  } catch (e) {
-    out.notes.push('npm package missing: ' + e.message + ' — add "cloudinary" and "multer-storage-cloudinary" to backend/package.json.')
-  }
-  try { require('multer-storage-cloudinary'); } catch (e) { out.notes.push('multer-storage-cloudinary missing: ' + e.message) }
-  out.ready = out.module && out.configured
-  out.endpoint = 'POST /api/questions/upload (field name: file)'
+  const missing = ['R2_ACCOUNT_ID', 'R2_ACCESS_KEY_ID', 'R2_SECRET_ACCESS_KEY', 'R2_BUCKET_NAME', 'R2_PUBLIC_URL'].filter(k => !process.env[k])
+  const out = { storage: 'r2', configured: !missing.length, ready: !missing.length, notes: [], endpoint: 'POST /api/questions/upload (field name: file)' }
   if (out.ready) out.notes.push('Upload is live. Images can be attached directly from the question editor.')
-  else out.notes.push('Fallback: commit files to frontend/public/question-images/ and reference /question-images/name.png')
+  else out.notes.push('Not set on the server: ' + missing.join(', ') + '.')
   return ok(res, out, out.ready ? 'Image upload is ready.' : 'Image upload is NOT ready — see notes.')
 })
 
