@@ -20,5 +20,12 @@ export const mediaKey = (path) => 'site-media/' + String(path).replace(/^\/+/, '
 
 export const media = (path) => BASE ? BASE + '/' + mediaKey(path) : CLOUDINARY + String(path).replace(/^\/+/, '')
 
+/**
+ * A file that ships with the website itself (frontend/public/), such as
+ * 'hero/hero-mobile.mp4'. Served from R2 once moved, and from the
+ * website's own copy until then.
+ */
+export const siteFile = (path) => BASE ? BASE + '/' + mediaKey(path) : '/' + String(path).replace(/^\/+/, '')
+
 /** Host to preconnect to: the R2 public host once moved, Cloudinary before. */
 export const MEDIA_ORIGIN = BASE ? new URL(BASE).origin : 'https://res.cloudinary.com'
