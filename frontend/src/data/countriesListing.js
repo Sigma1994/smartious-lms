@@ -44,6 +44,7 @@ export const COUNTRY_PLATES = [
   { slug: 'ecuador', name: 'Ecuador', region: 'South America', cities: 'Quito, Guayaquil, Cuenca', code: 'EC' },
   { slug: 'egypt', name: 'Egypt', region: 'North Africa', cities: 'Cairo, Alexandria', code: 'EG' },
   { slug: 'ethiopia', name: 'Ethiopia', region: 'East Africa', cities: 'Addis Ababa, Hawassa', code: 'ET' },
+  { slug: 'finland', name: 'Finland', region: 'Europe', cities: 'Helsinki, Espoo, Tampere', code: 'FI' },
   { slug: 'albania', name: 'Albania', region: 'Europe', cities: 'Tirana, Durrës, Vlorë', code: 'AL' },
   { slug: 'algeria', name: 'Algeria', region: 'North Africa', cities: 'Algiers, Oran, Hassi Messaoud', code: 'DZ' },
   { slug: 'angola', name: 'Angola', region: 'Southern Africa', cities: 'Luanda, Lobito, Benguela', code: 'AO' },
