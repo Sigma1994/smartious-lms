@@ -479,6 +479,12 @@ const styles = `
   /* NAV */
   .lp .lp-header{position:fixed;top:0;left:0;right:0;z-index:800;transition:box-shadow .3s}
   .lp nav{background:rgba(8,12,20,.96);border-bottom:1px solid rgba(184,150,12,.12);backdrop-filter:blur(24px)}
+  /* Glass header over the home page hero video */
+  .lp .lp-header nav,.lp .lp-header #topbar{transition:background .3s ease,border-color .3s ease}
+  .lp .lp-header.glass nav{background:rgba(8,12,20,.28);backdrop-filter:blur(14px) saturate(150%);-webkit-backdrop-filter:blur(14px) saturate(150%);border-bottom-color:rgba(255,255,255,.14)}
+  .lp .lp-header.glass #topbar{background:rgba(8,12,20,.42)!important;backdrop-filter:blur(14px) saturate(150%);-webkit-backdrop-filter:blur(14px) saturate(150%)}
+  .lp .lp-header.glass.scrolled{box-shadow:none}
+  @media (prefers-reduced-transparency:reduce){.lp .lp-header.glass nav{background:rgba(8,12,20,.9)}}
   .lp .lp-header.scrolled{box-shadow:0 4px 30px rgba(0,0,0,.5)}
   .lp .lp-header.scrolled #topbar{display:none}
   .lp #hero{padding-top:36px}
@@ -2463,10 +2469,24 @@ export default function LandingPage() {
   const schoolLifeRef = useRef(null)
   const [scrolled, setScrolled] = useState(false)
 
+  // True while the header sits on top of the home page hero video: the
+  // header is then see-through glass. Over the rest of the site it is
+  // solid, because white menu text cannot be read on a light page.
+  const [overHero, setOverHero] = useState(false)
+
   useEffect(() => {
-    const handleScroll = () => setScrolled(window.scrollY > 20)
+    const handleScroll = () => {
+      setScrolled(window.scrollY > 20)
+      const hero = document.getElementById('hero')
+      setOverHero(!!hero && hero.getBoundingClientRect().bottom > 110)
+    }
+    handleScroll()
     window.addEventListener('scroll', handleScroll, { passive: true })
-    return () => window.removeEventListener('scroll', handleScroll)
+    // The hero appears and disappears as pages change without a scroll.
+    const mo = new MutationObserver(handleScroll)
+    const root = document.querySelector('.lp') || document.body
+    mo.observe(root, { childList: true })
+    return () => { window.removeEventListener('scroll', handleScroll); mo.disconnect() }
   }, [])
 
   // Close programmes dropdown when clicking outside it
@@ -5275,7 +5295,7 @@ export default function LandingPage() {
       <style>{styles}</style>
 
       {/* ── FIXED HEADER: topbar + nav ── */}
-      <div className={`lp-header${scrolled?' scrolled':''}`}>
+      <div className={`lp-header${scrolled?' scrolled':''}${overHero?' glass':''}`}>
         <div id="topbar" style={{background:V.ink,borderBottom:'1px solid rgba(184,150,12,.12)',overflow:'hidden',padding:'9px 0'}}>
           <div className="topbar-marq">
             <div className="topbar-marq-in">
