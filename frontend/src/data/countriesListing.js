@@ -48,6 +48,7 @@ export const COUNTRY_PLATES = [
   { slug: 'france', name: 'France', region: 'Europe', cities: 'Paris, Lyon, Toulouse', code: 'FR' },
   { slug: 'georgia', name: 'Georgia', region: 'Caucasus', cities: 'Tbilisi, Batumi, Kutaisi', code: 'GE' },
   { slug: 'germany', name: 'Germany', region: 'Europe', cities: 'Berlin, Munich, Frankfurt', code: 'DE' },
+  { slug: 'ghana', name: 'Ghana', region: 'West Africa', cities: 'Accra, Kumasi, Takoradi', code: 'GH' },
   { slug: 'albania', name: 'Albania', region: 'Europe', cities: 'Tirana, Durrës, Vlorë', code: 'AL' },
   { slug: 'algeria', name: 'Algeria', region: 'North Africa', cities: 'Algiers, Oran, Hassi Messaoud', code: 'DZ' },
   { slug: 'angola', name: 'Angola', region: 'Southern Africa', cities: 'Luanda, Lobito, Benguela', code: 'AO' },
