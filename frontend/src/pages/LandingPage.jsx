@@ -69,7 +69,7 @@ import { PRIORITY_CITY_LINKS } from '../data/priorityLinks.js'
 import { SOCIAL_LINKS, SOCIAL_URLS, KAREN_MAP_URL } from '../data/social.js'
 import SocialLinks from '../components/SocialLinks.jsx'
 import { HUB_TITLES, guideTitle, nairobiAreaTitle, fitTitle, fitDesc } from '../data/seoTitles.js'
-import { media, MEDIA_ORIGIN } from '../lib/siteMedia.js'
+import { media, siteFile, MEDIA_ORIGIN } from '../lib/siteMedia.js'
 import { programmeLinks, PROGRAMME_LINKS_HEADING } from '../data/articleProgrammeLinks.js'
 import { guidesFor } from '../data/geoGuides.js'
 import { CONTINENTAL_SERIES, guideCountryRows, aboutGuideText } from '../data/continentalGuides.js'
@@ -288,7 +288,7 @@ function useHeroPreload(active) {
       posterLink.as = 'image'
       // Phones get an 800px poster, not the 1920px desktop one.
       const narrow = window.matchMedia('(max-width: 800px)').matches
-      posterLink.href = media(`video/upload/f_webp,q_auto:good,w_${narrow ? 800 : 1920},so_0/hero_mhhwhf.jpg`)
+      posterLink.href = siteFile(narrow ? 'hero/hero-mobile.webp' : 'hero/hero-desktop.webp')
       posterLink.setAttribute('fetchpriority', 'high')
       document.head.appendChild(posterLink)
       cleanups.push(posterId)
@@ -298,7 +298,7 @@ function useHeroPreload(active) {
     //    CSS, fonts and hero text rendering, and the SAME size the <video>
     //    element will pick: phones used to preload the 1920px file at high
     //    priority and then download the 800px one as well.
-    //    Hero video served from Cloudinary CDN (cloud: dae99gz1m, public_id: hero_mhhwhf).
+    //    Hero video: public/hero/hero-desktop.mp4 and hero-mobile.mp4 (served from R2 once moved).
     const videoId = 'sm-hero-video-preload'
     if (!document.getElementById(videoId)) {
       const videoLink = document.createElement('link')
@@ -306,7 +306,7 @@ function useHeroPreload(active) {
       videoLink.rel = 'preload'
       videoLink.as = 'video'
       const narrowVideo = window.matchMedia('(max-width: 800px)').matches
-      videoLink.href = media(`video/upload/f_auto,q_auto:good,w_${narrowVideo ? 800 : 1920},vc_auto/hero_mhhwhf.mp4`)
+      videoLink.href = siteFile(narrowVideo ? 'hero/hero-mobile.mp4' : 'hero/hero-desktop.mp4')
       videoLink.setAttribute('type', 'video/mp4')
       videoLink.setAttribute('fetchpriority', 'low')
       document.head.appendChild(videoLink)
@@ -479,6 +479,12 @@ const styles = `
   /* NAV */
   .lp .lp-header{position:fixed;top:0;left:0;right:0;z-index:800;transition:box-shadow .3s}
   .lp nav{background:rgba(8,12,20,.96);border-bottom:1px solid rgba(184,150,12,.12);backdrop-filter:blur(24px)}
+  /* Glass header over the home page hero video */
+  .lp .lp-header nav,.lp .lp-header #topbar{transition:background .3s ease,border-color .3s ease}
+  .lp .lp-header.glass nav{background:rgba(8,12,20,.28);backdrop-filter:blur(14px) saturate(150%);-webkit-backdrop-filter:blur(14px) saturate(150%);border-bottom-color:rgba(255,255,255,.14)}
+  .lp .lp-header.glass #topbar{background:rgba(8,12,20,.42)!important;backdrop-filter:blur(14px) saturate(150%);-webkit-backdrop-filter:blur(14px) saturate(150%)}
+  .lp .lp-header.glass.scrolled{box-shadow:none}
+  @media (prefers-reduced-transparency:reduce){.lp .lp-header.glass nav{background:rgba(8,12,20,.9)}}
   .lp .lp-header.scrolled{box-shadow:0 4px 30px rgba(0,0,0,.5)}
   .lp .lp-header.scrolled #topbar{display:none}
   .lp #hero{padding-top:36px}
@@ -505,6 +511,13 @@ const styles = `
   .lp .h-bg{position:absolute;inset:0;z-index:1;width:100%;height:100%;object-fit:cover;object-position:center 35%;filter:brightness(1.32) saturate(1.15) contrast(1.04);pointer-events:none;background:${V.ink}}
   .lp .h-ov{position:absolute;inset:0;z-index:2;background:linear-gradient(110deg,rgba(8,12,20,.55) 0%,rgba(20,10,8,.35) 38%,rgba(60,14,24,.22) 62%,rgba(8,12,20,.4) 100%)}
   .lp .h-vig{position:absolute;bottom:0;left:0;right:0;z-index:2;height:280px;background:linear-gradient(to top,${V.bone} 0%,transparent 100%)}
+  .lp .h-country{display:none}
+  @media (max-width:800px){
+    .lp .h-country{display:block;height:22px;margin:10px 0 10px;font-family:'DM Sans',system-ui,sans-serif;font-weight:800;font-size:13px;letter-spacing:.32em;text-transform:uppercase;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.55)}
+    .lp .h-country span{display:inline-block;animation:hCountry .5s ease both}
+  }
+  @keyframes hCountry{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  @media (prefers-reduced-motion:reduce){.lp .h-country span{animation:none}}
   .lp .h-body{position:relative;z-index:3;flex:1;display:flex;flex-direction:column;justify-content:center;max-width:1440px;margin:0 auto;padding:80px 48px 60px;width:100%}
   .lp .h1{font-family:'Source Serif 4',Georgia,serif;font-size:clamp(3.5rem,7.5vw,7rem);font-weight:900;line-height:.98;letter-spacing:-.04em;color:${V.white};margin-bottom:28px;text-shadow:0 4px 24px rgba(8,12,20,.4)}
   .lp .h1 em{color:transparent;-webkit-text-stroke:1.5px ${V.gold3};font-style:italic}
@@ -1569,6 +1582,23 @@ const COMPARES = [
 // ── Article → product links ────────────────────────────────
 // Guides earn the rankings; these links pass that authority on to the
 // pages that enrol families (real <a href> with descriptive anchor text).
+// The upright phone video has no country names in the picture: the
+// headline would cover them. On phones the name is shown as a line above
+// the headline instead, changing with the scene (times in seconds match
+// public/hero/hero-mobile.mp4). Desktop keeps the names in the video.
+const HERO_SCENES = [[0, 'UAE'], [3.6, 'France'], [7.73, 'Australia'], [11.7, 'Canada'], [15.67, 'USA'], [18.7, '']]
+function HeroCountry() {
+  const [name, setName] = useState(HERO_SCENES[0][1])
+  useEffect(() => {
+    const v = document.querySelector('#hero video.h-bg')
+    if (!v) return
+    const tick = () => { let n = ''; for (const [t, label] of HERO_SCENES) if (v.currentTime >= t) n = label; setName(n) }
+    v.addEventListener('timeupdate', tick); tick()
+    return () => v.removeEventListener('timeupdate', tick)
+  }, [])
+  return <div className="h-country" aria-hidden="true"><span key={name} style={{visibility: name ? 'visible' : 'hidden'}}>{name || 'UAE'}</span></div>
+}
+
 const ARTICLE_HUBS = new Set('albania algeria angola argentina australia austria azerbaijan bahrain bangladesh belgium bolivia bosnia-and-herzegovina botswana brazil bulgaria canada chile china colombia costa-rica croatia cyprus czech-republic denmark dominican-republic drc ecuador egypt ethiopia finland france georgia germany ghana greece guatemala hungary india indonesia iraq ireland israel italy japan jordan kenya kosovo kuwait lebanon luxembourg malaysia maldives mauritius mexico montenegro morocco myanmar namibia nepal netherlands new-zealand nigeria north-macedonia norway oman pakistan panama paraguay peru poland portugal puerto-rico qatar romania rwanda saudi-arabia serbia slovakia slovenia somalia south-africa south-korea spain sweden switzerland taiwan tanzania thailand tunisia turkey uae uganda ukraine united-kingdom uruguay usa venezuela vietnam zambia zimbabwe'.split(' '))
 const ARTICLE_COUNTRY_ALIAS = { za: 'south-africa' }
 const ARTICLE_COUNTRY_NAME = { usa: 'the USA', uae: 'the UAE', 'united-kingdom': 'the UK', drc: 'the DRC', 'czech-republic': 'the Czech Republic', 'dominican-republic': 'the Dominican Republic', 'new-zealand': 'New Zealand' }
@@ -2439,10 +2469,24 @@ export default function LandingPage() {
   const schoolLifeRef = useRef(null)
   const [scrolled, setScrolled] = useState(false)
 
+  // True while the header sits on top of the home page hero video: the
+  // header is then see-through glass. Over the rest of the site it is
+  // solid, because white menu text cannot be read on a light page.
+  const [overHero, setOverHero] = useState(false)
+
   useEffect(() => {
-    const handleScroll = () => setScrolled(window.scrollY > 20)
+    const handleScroll = () => {
+      setScrolled(window.scrollY > 20)
+      const hero = document.getElementById('hero')
+      setOverHero(!!hero && hero.getBoundingClientRect().bottom > 110)
+    }
+    handleScroll()
     window.addEventListener('scroll', handleScroll, { passive: true })
-    return () => window.removeEventListener('scroll', handleScroll)
+    // The hero appears and disappears as pages change without a scroll.
+    const mo = new MutationObserver(handleScroll)
+    const root = document.querySelector('.lp') || document.body
+    mo.observe(root, { childList: true })
+    return () => { window.removeEventListener('scroll', handleScroll); mo.disconnect() }
   }, [])
 
   // Close programmes dropdown when clicking outside it
@@ -5251,7 +5295,7 @@ export default function LandingPage() {
       <style>{styles}</style>
 
       {/* ── FIXED HEADER: topbar + nav ── */}
-      <div className={`lp-header${scrolled?' scrolled':''}`}>
+      <div className={`lp-header${scrolled?' scrolled':''}${overHero?' glass':''}`}>
         <div id="topbar" style={{background:V.ink,borderBottom:'1px solid rgba(184,150,12,.12)',overflow:'hidden',padding:'9px 0'}}>
           <div className="topbar-marq">
             <div className="topbar-marq-in">
@@ -5769,25 +5813,26 @@ export default function LandingPage() {
               muted
               playsInline
               preload="auto"
-              poster={media(`video/upload/f_webp,q_auto:good,w_${typeof window !== 'undefined' && window.matchMedia('(max-width: 800px)').matches ? 800 : 1920},so_0/hero_mhhwhf.jpg`)}
+              poster={siteFile(typeof window !== 'undefined' && window.matchMedia('(max-width: 800px)').matches ? 'hero/hero-mobile.webp' : 'hero/hero-desktop.webp')}
               aria-hidden="true"
               disablePictureInPicture
             >
-              {/* Mobile-first: smaller file for phones/tablets (< 800px viewport) */}
+              {/* Phones get the upright video (public/hero/hero-mobile.mp4), cropped for a tall screen. */}
               <source
                 media="(max-width: 800px)"
-                src={media('video/upload/f_auto,q_auto:good,w_800,vc_auto/hero_mhhwhf.mp4')}
+                src={siteFile('hero/hero-mobile.mp4')}
                 type="video/mp4"
               />
-              {/* Desktop: full quality but auto-format + width capped at 1920px */}
+              {/* Desktop: the wide video, with the country names in the picture. */}
               <source
-                src={media('video/upload/f_auto,q_auto:good,w_1920,vc_auto/hero_mhhwhf.mp4')}
+                src={siteFile('hero/hero-desktop.mp4')}
                 type="video/mp4"
               />
             </video>
             <div className="h-ov"/>
             <div className="h-vig"/>
             <div className="h-body">
+              <HeroCountry/>
               <h1 className="h1">
                 <span>Online School &amp; Homeschool</span>
                 <span>for <em>IGCSE, A-Level,</em></span>

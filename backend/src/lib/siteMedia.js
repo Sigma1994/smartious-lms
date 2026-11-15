@@ -12,12 +12,15 @@
  * 1600px wide, which is lighter for visitors and looks the same.
  */
 const CLOUDINARY = 'https://res.cloudinary.com/dae99gz1m/'
+const SITE = 'https://smartioushomeschool.com/'
 const PATHS = require('../data/siteMedia.json')
 
 const mediaKey = (path) => 'site-media/' + String(path).replace(/^\/+/, '').replace(/[^A-Za-z0-9._/-]/g, '_')
 
 /** Address to copy from. Untransformed photos are fetched resized; everything else exactly as the site requested it. */
 function sourceUrl(path) {
+  // Files that ship with the website (the hero video) are copied from the live site.
+  if (/^hero\//.test(path)) return SITE + path
   const m = /^image\/upload\/(v\d+\/.+)$/.exec(path)
   return CLOUDINARY + (m ? 'image/upload/q_auto:good,w_1600,c_limit/' + m[1] : path)
 }
