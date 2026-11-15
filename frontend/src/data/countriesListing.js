@@ -40,6 +40,7 @@ export const COUNTRY_PLATES = [
   { slug: 'czech-republic', name: 'Czech Republic', region: 'Europe', cities: 'Prague, Brno, Ostrava', code: 'CZ' },
   { slug: 'dominican-republic', name: 'Dominican Republic', region: 'Caribbean', cities: 'Santo Domingo, Punta Cana', code: 'DO' },
   { slug: 'denmark', name: 'Denmark', region: 'Europe', cities: 'Copenhagen, Aarhus, Odense', code: 'DK' },
+  { slug: 'drc', name: 'DR Congo', region: 'Central Africa', cities: 'Kinshasa, Lubumbashi, Goma', code: 'CD' },
   { slug: 'albania', name: 'Albania', region: 'Europe', cities: 'Tirana, Durrës, Vlorë', code: 'AL' },
   { slug: 'algeria', name: 'Algeria', region: 'North Africa', cities: 'Algiers, Oran, Hassi Messaoud', code: 'DZ' },
   { slug: 'angola', name: 'Angola', region: 'Southern Africa', cities: 'Luanda, Lobito, Benguela', code: 'AO' },
