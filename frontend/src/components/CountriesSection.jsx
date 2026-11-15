@@ -29,6 +29,8 @@ const pick = (() => {
 })()
 const PLATES = [...WITH_PHOTO, ...CRIMSON].slice(0, pick.n)
 const COLS = pick.cols
+const PLATE_SLUGS = new Set(PLATES.filter(hasPhoto).map(c => c.slug))
+const REST = ALL_COUNTRIES.filter(c => !PLATE_SLUGS.has(c.slug))
 const COLS_MD = [3, 2].find(k => PLATES.length % k === 0) || 3
 
 const CSS = `
@@ -101,7 +103,9 @@ export default function CountriesSection({ nav, cityLinks = [] }) {
     e.preventDefault(); nav(href); window.scrollTo(0, 0)
   }
   const v = q.trim().toLowerCase()
-  const shown = ALL_COUNTRIES.filter(c => !v || c.name.toLowerCase().includes(v))
+  // Countries already shown as a photo plate above are left out of the
+  // list, so the two do not repeat. A search still finds every country.
+  const shown = v ? ALL_COUNTRIES.filter(c => c.name.toLowerCase().includes(v)) : REST
   return (
     <section id="countries" className="sm-countries" aria-labelledby="sm-countries-title">
       <style>{CSS}</style>
@@ -136,12 +140,12 @@ export default function CountriesSection({ nav, cityLinks = [] }) {
         </div>
 
         <div className="sm-all" id="sm-all">
-          <p className="sm-eyebrow">All countries</p>
+          <p className="sm-eyebrow">More countries</p>
           <h2 className="sm-title">Online school by country</h2>
           <div className="sm-tools">
             <input className="sm-search" type="search" placeholder="Search your country" aria-label="Search your country" autoComplete="off"
               value={q} onChange={e => setQ(e.target.value)}/>
-            <span className="sm-count" aria-live="polite">{shown.length} of {ALL_COUNTRIES.length} countries</span>
+            <span className="sm-count" aria-live="polite">{v ? `${shown.length} of ${ALL_COUNTRIES.length} countries` : `${REST.length} more countries. Search to find any of the ${ALL_COUNTRIES.length}.`}</span>
           </div>
           <ul className="sm-list">
             {shown.map(c => {
