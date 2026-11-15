@@ -131,4 +131,4 @@ const HOMESCHOOL = {
 export const HOMESCHOOL_SLUG_MODULES = new Map()
 for (const [mods, slugs] of Object.entries(HOMESCHOOL)) for (const s of slugs.split(' ')) HOMESCHOOL_SLUG_MODULES.set(s, mods.split(','))
 
-export const COUNTRY_SLUGS = new Set(["uae","dubai","qatar","bahrain","pakistan","canada","australia","nigeria","south-africa","egypt","usa","uk","kenya","uganda","somalia","tanzania"])
+export const COUNTRY_SLUGS = new Set(["uae","dubai","qatar","bahrain","pakistan","canada","australia","nigeria","south-africa","egypt","usa","uk","kenya","uganda","somalia","tanzania","seychelles","russia","iran"])

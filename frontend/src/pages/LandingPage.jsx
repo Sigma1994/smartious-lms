@@ -19854,6 +19854,9 @@ export default function LandingPage() {
                   { name:'Uganda',        slug:'uganda',       flag:'🇺🇬', sub:'Kampala · diaspora' },
                   { name:'Tanzania',      slug:'tanzania',     flag:'🇹🇿', sub:'Dar es Salaam · Arusha' },
                   { name:'Somalia',       slug:'somalia',      flag:'🇸🇴', sub:'Mogadishu · diaspora families' },
+                  { name:'Seychelles',    slug:'seychelles',   flag:'🇸🇨', sub:'Mahé · Praslin · La Digue' },
+                  { name:'Russia',        slug:'russia',       flag:'🇷🇺', sub:'Moscow · families abroad' },
+                  { name:'Iran',          slug:'iran',         flag:'🇮🇷', sub:'Families abroad · Tehran' },
                   { name:'Pakistan',      slug:'pakistan',     flag:'🇵🇰', sub:'Karachi · Lahore · Islamabad' },
                 ].map(c => (
                   <a key={c.slug} className="lp-divlink" href={'/online-school/' + c.slug}

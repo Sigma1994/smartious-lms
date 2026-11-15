@@ -390,6 +390,9 @@ const ROUTES_TO_PRERENDER = [
   '/online-school/pakistan',
   '/online-school/bahrain',
   '/online-school/somalia',
+  '/online-school/seychelles',
+  '/online-school/russia',
+  '/online-school/iran',
 
   /* Test prep details */
   '/test-prep/ielts',

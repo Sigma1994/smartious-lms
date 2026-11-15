@@ -43,10 +43,10 @@ const LIST = [['Albania'], ['Algeria'], ['Angola'], ['Argentina'], ['Australia']
   ['Bolivia'], ['Bosnia and Herzegovina'], ['Botswana'], ['Brazil'], ['Bulgaria'], ['Canada'], ['Chile'], ['China'], ['Colombia'], ['Costa Rica'],
   ['Croatia'], ['Cyprus'], ['Czech Republic'], ['Denmark'], ['Dominican Republic'], ['DR Congo', 'drc'], ['Ecuador'], ['Egypt'], ['Ethiopia'], ['Finland'],
   ['France'], ['Georgia'], ['Germany'], ['Ghana'], ['Greece'], ['Guatemala'], ['Hungary'], ['India'], ['Indonesia'], ['Iraq'],
-  ['Ireland'], ['Israel'], ['Italy'], ['Japan'], ['Jordan'], ['Kenya'], ['Kosovo'], ['Kuwait'], ['Lebanon'], ['Luxembourg'],
+  ['Iran'], ['Ireland'], ['Israel'], ['Italy'], ['Japan'], ['Jordan'], ['Kenya'], ['Kosovo'], ['Kuwait'], ['Lebanon'], ['Luxembourg'],
   ['Malaysia'], ['Maldives'], ['Mauritius'], ['Mexico'], ['Montenegro'], ['Morocco'], ['Myanmar'], ['Namibia'], ['Nepal'], ['Netherlands'],
   ['New Zealand'], ['Nigeria'], ['North Macedonia'], ['Norway'], ['Oman'], ['Pakistan'], ['Panama'], ['Paraguay'], ['Peru'], ['Poland'],
-  ['Portugal'], ['Puerto Rico'], ['Qatar'], ['Romania'], ['Rwanda'], ['Saudi Arabia'], ['Serbia'], ['Singapore'], ['Slovakia'], ['Slovenia'],
+  ['Portugal'], ['Puerto Rico'], ['Qatar'], ['Romania'], ['Russia'], ['Rwanda'], ['Saudi Arabia'], ['Serbia'], ['Seychelles'], ['Singapore'], ['Slovakia'], ['Slovenia'],
   ['Somalia'], ['South Africa'], ['South Korea'], ['Spain'], ['Sweden'], ['Switzerland'], ['Taiwan'], ['Tanzania'], ['Thailand'], ['Tunisia'],
   ['Türkiye', 'turkey'], ['UAE', 'uae'], ['Uganda'], ['Ukraine'], ['United Kingdom'], ['United States', 'usa'], ['Uruguay'], ['Venezuela'], ['Vietnam'], ['Zambia'],
   ['Zimbabwe']]
