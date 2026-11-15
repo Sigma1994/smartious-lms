@@ -67,6 +67,7 @@ app.use('/api/auth',           authLimiter, require('./routes/auth'));
 app.use('/api/client-errors',  require('./routes/client-errors'));
 app.use('/api/careers',        require('./routes/careers'));
 app.use('/api/partnerships',   require('./routes/partnerships'));
+app.use('/api/site-media',     require('./routes/site-media'));
 app.use('/api/leads',      require('./routes/leads'));
 app.use('/api/users',          require('./routes/users'));
 app.use('/api/communication', require('./routes/communication'));

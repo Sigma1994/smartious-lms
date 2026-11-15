@@ -85,7 +85,7 @@ const BRAND = {
 }
 
 // ─────────────────────────────────────────────────────────
-// AttachmentList — renders Cloudinary-hosted images/files
+// AttachmentList — renders stored images/files
 // attached to a question or part. Inline images render as
 // thumbnails (click to enlarge); other files render as links.
 // ─────────────────────────────────────────────────────────
@@ -1075,7 +1075,7 @@ export const AnnotationCanvas = ({ backgroundImageUrl, existingAnnotation, onSav
     if (tainted) {
       window.alert(
         'Cannot save annotation: the student\'s image was loaded from a server without CORS. ' +
-        'Configure CORS on the image host (Cloudinary) to allow cross-origin access, then re-open the annotation.'
+        'Configure CORS on the image storage (R2 bucket) to allow cross-origin access, then re-open the annotation.'
       )
       return
     }
@@ -1113,7 +1113,7 @@ export const AnnotationCanvas = ({ backgroundImageUrl, existingAnnotation, onSav
           borderRadius: 6, fontSize: 12, color: '#92400E',
         }}>
           <strong>CORS warning:</strong> the image came from a server that doesn't allow cross-origin access.
-          You can draw on it but the annotation cannot be saved. Configure CORS on Cloudinary to fix.
+          You can draw on it but the annotation cannot be saved. Configure CORS on the R2 bucket to fix.
         </div>
       )}
 
