@@ -28,6 +28,7 @@ export const COUNTRY_PLATES = [
   { slug: 'belgium', name: 'Belgium', region: 'Europe', cities: 'Brussels, Antwerp, Ghent', code: 'BE' },
   { slug: 'bolivia', name: 'Bolivia', region: 'South America', cities: 'La Paz, Santa Cruz, Cochabamba', code: 'BO' },
   { slug: 'bosnia-and-herzegovina', name: 'Bosnia and Herzegovina', region: 'Europe', cities: 'Sarajevo, Banja Luka, Mostar', code: 'BA' },
+  { slug: 'botswana', name: 'Botswana', region: 'Southern Africa', cities: 'Gaborone, Francistown, Maun', code: 'BW' },
   { slug: 'albania', name: 'Albania', region: 'Europe', cities: 'Tirana, Durrës, Vlorë', code: 'AL' },
   { slug: 'algeria', name: 'Algeria', region: 'North Africa', cities: 'Algiers, Oran, Hassi Messaoud', code: 'DZ' },
   { slug: 'angola', name: 'Angola', region: 'Southern Africa', cities: 'Luanda, Lobito, Benguela', code: 'AO' },
