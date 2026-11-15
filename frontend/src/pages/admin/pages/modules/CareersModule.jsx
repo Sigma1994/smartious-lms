@@ -5,14 +5,16 @@
  * Pipeline counts that filter on click, a filter bar (search, status,
  * position, subject, curriculum, level, country, experience, demo lesson,
  * documents, score, reviewed, assignment, dates, sort), CSV export, and an
- * application panel: profile, documents and the demo lesson through
+ * application panel: profile, the email each stage sends the applicant
+ * (with a preview and a note of your own), documents and the demo lesson through
  * short-lived signed links, scored reviews, notes, assignment and history.
  */
 import React, { useCallback, useEffect, useState } from 'react'
 import { api, useAuth } from '../../../../context/ctx.jsx'
 import { TOKENS } from '../shared/tokens.js'
 import { PSection } from '../shared/ui.jsx'
-import { POSITIONS, APPLICATION_STATUSES, CURRICULA, LEVELS, REVIEW_CRITERIA } from '../../../../data/careers.js'
+import { POSITIONS, APPLICATION_STATUSES, CURRICULA, LEVELS, REVIEW_CRITERIA, EMAILED_STATUSES } from '../../../../data/careers.js'
+import CareersOpenings from './CareersOpenings.jsx'
 
 const STATUS = Object.fromEntries(APPLICATION_STATUSES.map(s => [s.key, s]))
 const POS = Object.fromEntries(POSITIONS.map(p => [p.key, p.label]))
@@ -27,7 +29,7 @@ export function Badge({ s, map = STATUS }) {
   return <span style={{ padding: '3px 10px', borderRadius: 99, background: x.bg, color: x.color, fontSize: 11, fontWeight: 800, whiteSpace: 'nowrap' }}>{x.label}</span>
 }
 
-const EMPTY_F = { q: '', status: 'open', position: '', subject: '', curriculum: '', level: '', country: '', minYears: '', hasDemo: '', docs: '', minScore: '', reviewed: '', assigned: '', from: '', to: '', sort: 'newest' }
+const EMPTY_F = { q: '', status: 'open', opening: '', position: '', subject: '', curriculum: '', level: '', country: '', minYears: '', hasDemo: '', docs: '', minScore: '', reviewed: '', assigned: '', from: '', to: '', sort: 'newest' }
 
 export default function CareersModule({ toast }) {
   const [f, setF] = useState(EMPTY_F)
@@ -35,6 +37,9 @@ export default function CareersModule({ toast }) {
   const [page, setPage] = useState(1)
   const [open, setOpen] = useState(null)
   const [more, setMore] = useState(false)
+  const [view, setView] = useState('applications')             // applications | openings
+  const [openings, setOpenings] = useState([])
+  useEffect(() => { if (view === 'applications') api.get('/careers/openings/all').then(r => setOpenings(r.data.data.items || [])).catch(() => {}) }, [view])
   const set = (k, v) => { setPage(1); setF(p => ({ ...p, [k]: v })) }
   const params = (extra = {}) => Object.fromEntries(Object.entries({ ...f, ...extra }).filter(([, v]) => v !== '' && v != null))
 
@@ -60,7 +65,15 @@ export default function CareersModule({ toast }) {
   return (
     <>
       <PSection tag="People" title="Careers and" em="applications" sub="Applications from the Careers page: documents, demo lessons, reviews and the hiring pipeline."
-        action={<button className="btn btn-s btn-sm" onClick={exportCsv}>Export CSV</button>} />
+        action={view === 'applications' ? <button className="btn btn-s btn-sm" onClick={exportCsv}>Export CSV</button> : null} />
+
+      <div style={{ display: 'flex', gap: 8, marginBottom: 14 }}>
+        {[['applications', 'Applications'], ['openings', 'Job openings']].map(([k, l]) => (
+          <button key={k} onClick={() => setView(k)} style={{ ...chip(view === k), padding: '8px 16px', fontSize: 13 }}>{l}</button>
+        ))}
+      </div>
+      {view === 'openings' && <CareersOpenings toast={toast} onShowApplications={(id) => { setF({ ...EMPTY_F, status: '', opening: id }); setPage(1); setView('applications') }} />}
+      {view === 'applications' && (<>
 
       {/* Pipeline: click a stage to filter */}
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 14 }}>
@@ -76,6 +89,10 @@ export default function CareersModule({ toast }) {
       <div className="card" style={{ padding: 12, marginBottom: 14, display: 'grid', gap: 8 }}>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 8 }}>
           <input style={{ ...inp, gridColumn: 'span 2' }} placeholder="Search name, email, reference, subject, city…" value={f.q} onChange={e => set('q', e.target.value)} />
+          <select style={inp} value={f.opening} onChange={e => set('opening', e.target.value)}>
+            <option value="">All openings</option><option value="none">Future consideration</option>
+            {openings.map(o => <option key={o._id} value={o._id}>{o.title} ({o.applications})</option>)}
+          </select>
           <select style={inp} value={f.position} onChange={e => set('position', e.target.value)}>
             <option value="">All positions</option>{POSITIONS.map(p => <option key={p.key} value={p.key}>{p.label}{facets.position?.[p.key] ? ` (${facets.position[p.key]})` : ''}</option>)}
           </select>
@@ -118,7 +135,7 @@ export default function CareersModule({ toast }) {
             {(data?.items || []).map(a => (
               <tr key={a._id} onClick={() => setOpen(a._id)} style={{ borderTop: `1px solid ${line}`, cursor: 'pointer' }}>
                 <td style={td}><div style={{ fontWeight: 700, color: TOKENS.ink }}>{a.firstName} {a.lastName}</div><div style={{ fontSize: 11, color: TOKENS.s500 }}>{a.ref} · {a.email}</div></td>
-                <td style={td}><div style={{ fontSize: 12.5 }}>{POS[a.position]}{a.roleTitle ? ': ' + a.roleTitle : ''}</div><div style={{ fontSize: 11.5, color: TOKENS.s500 }}>{(a.subjects || []).slice(0, 4).join(', ')}{(a.subjects || []).length > 4 ? '…' : ''}</div></td>
+                <td style={td}><div style={{ fontSize: 12.5 }}>{a.openingTitle ? <b>{a.openingTitle}</b> : <>{POS[a.position]}{a.roleTitle ? ': ' + a.roleTitle : ''}{a.talentPool ? ' · future consideration' : ''}</>}</div><div style={{ fontSize: 11.5, color: TOKENS.s500 }}>{(a.subjects || []).slice(0, 4).join(', ')}{(a.subjects || []).length > 4 ? '…' : ''}</div></td>
                 <td style={td}>{a.country || '—'}</td>
                 <td style={td}>{a.yearsExperience ?? '—'}</td>
                 <td style={td}>{a.docsComplete ? <span style={{ color: TOKENS.accentEmerald, fontWeight: 700 }}>{'✓'} Complete</span> : <span style={{ color: TOKENS.accentAmber, fontWeight: 700 }}>Incomplete</span>}</td>
@@ -139,6 +156,7 @@ export default function CareersModule({ toast }) {
         </div>
       )}
       {open && <ApplicationPanel id={open} toast={toast} onClose={() => setOpen(null)} onChanged={load} />}
+      </>)}
     </>
   )
 }
@@ -154,6 +172,9 @@ function ApplicationPanel({ id, toast, onClose, onChanged }) {
   const [tab, setTab] = useState('profile')
   const [status, setStatus] = useState('')
   const [statusNote, setStatusNote] = useState('')
+  const [notifyApplicant, setNotifyApplicant] = useState(true)
+  const [message, setMessage] = useState('')
+  const [preview, setPreview] = useState(null)
   const [note, setNote] = useState('')
   const [rev, setRev] = useState({ scores: {}, recommendation: 'maybe', comment: '' })
 
@@ -169,7 +190,18 @@ function ApplicationPanel({ id, toast, onClose, onChanged }) {
   useEffect(() => { const k = (e) => e.key === 'Escape' && onClose(); window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k) }, [onClose])
 
   const act = async (fn, ok) => { try { await fn(); toast?.ok?.(ok); load(); onChanged?.() } catch (e) { toast?.error?.(e?.response?.data?.message || 'That did not work.') } }
-  const saveStatus = () => act(() => api.patch(`/careers/applications/${id}/status`, { status, note: statusNote }).then(() => setStatusNote('')), 'Status updated.')
+  const willEmail = !!a && status !== a.status && EMAILED_STATUSES.includes(status)
+  const saveStatus = async () => {
+    try {
+      const r = await api.patch(`/careers/applications/${id}/status`, { status, note: statusNote, notify: notifyApplicant, message })
+      const d = r.data.data
+      if (d.emailFailed) toast?.error?.('Status updated, but the email could not be sent. Contact the applicant directly.')
+      else toast?.ok?.(d.emailed ? 'Status updated and the applicant was emailed.' : 'Status updated.')
+      setStatusNote(''); setMessage(''); setPreview(null); load(); onChanged?.()
+    } catch (e) { toast?.error?.(e?.response?.data?.message || 'That did not work.') }
+  }
+  const showPreview = () => api.get(`/careers/applications/${id}/email-preview`, { params: { status, message } })
+    .then(r => setPreview(r.data.data)).catch(() => toast?.error?.('Could not load the preview.'))
   const assignMe = (me) => act(() => api.patch(`/careers/applications/${id}`, { assignedTo: me ? user?._id : null }), me ? 'Assigned to you.' : 'Unassigned.')
   const addNote = () => note.trim() && act(() => api.post(`/careers/applications/${id}/notes`, { text: note }).then(() => setNote('')), 'Note added.')
   const saveReview = () => act(() => api.post(`/careers/applications/${id}/reviews`, rev), 'Review saved.')
@@ -187,7 +219,7 @@ function ApplicationPanel({ id, toast, onClose, onChanged }) {
             <div style={{ flex: 1 }}>
               <div style={{ fontSize: 11, color: TOKENS.s500, fontWeight: 700 }}>{a.ref} · submitted {fmtD(a.submittedAt)}</div>
               <div style={{ fontSize: 22, fontWeight: 800 }}>{a.firstName} {a.lastName}</div>
-              <div style={{ fontSize: 13, color: TOKENS.s600 }}>{POS[a.position]}{a.roleTitle ? ': ' + a.roleTitle : ''} · {[a.city, a.country].filter(Boolean).join(', ')}</div>
+              <div style={{ fontSize: 13, color: TOKENS.s600 }}>{a.openingTitle ? 'Applied for ' + a.openingTitle : POS[a.position] + (a.roleTitle ? ': ' + a.roleTitle : '') + (a.talentPool ? ' · future consideration' : '')} · {[a.city, a.country].filter(Boolean).join(', ')}</div>
               <div style={{ fontSize: 13, marginTop: 4, display: 'flex', gap: 12, flexWrap: 'wrap' }}>
                 <a href={'mailto:' + a.email}>{a.email}</a>{a.phone && <a href={'tel:' + a.phone.replace(/\s/g, '')}>{a.phone}</a>}
                 {a.phone && <a href={'https://wa.me/' + a.phone.replace(/[^\d]/g, '')} target="_blank" rel="noopener noreferrer">WhatsApp</a>}
@@ -207,10 +239,28 @@ function ApplicationPanel({ id, toast, onClose, onChanged }) {
               </span>
             </div>
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-              <select style={inp} value={status} onChange={e => setStatus(e.target.value)}>{APPLICATION_STATUSES.map(s => <option key={s.key} value={s.key}>{s.label}</option>)}</select>
-              <input style={{ ...inp, flex: 1, minWidth: 160 }} placeholder="Note for this change (optional)" value={statusNote} onChange={e => setStatusNote(e.target.value)} />
-              <button className="btn btn-p btn-sm" disabled={status === a.status && !statusNote} onClick={saveStatus}>Update status</button>
+              <select style={inp} value={status} onChange={e => { setStatus(e.target.value); setPreview(null) }}>{APPLICATION_STATUSES.map(s => <option key={s.key} value={s.key}>{s.label}</option>)}</select>
+              <input style={{ ...inp, flex: 1, minWidth: 160 }} placeholder="Internal note for this change (staff only, optional)" value={statusNote} onChange={e => setStatusNote(e.target.value)} />
+              <button className="btn btn-p btn-sm" disabled={status === a.status && !statusNote} onClick={saveStatus}>{willEmail && notifyApplicant ? 'Update and email applicant' : 'Update status'}</button>
             </div>
+            {willEmail && (
+              <div style={{ borderTop: `1px solid ${line}`, paddingTop: 10, display: 'grid', gap: 8 }}>
+                <label style={{ fontSize: 13, display: 'flex', gap: 8, alignItems: 'center' }}>
+                  <input type="checkbox" checked={notifyApplicant} onChange={e => setNotifyApplicant(e.target.checked)} />
+                  Email {a.firstName} the &ldquo;{STATUS[status]?.label}&rdquo; message at {a.email}
+                </label>
+                {notifyApplicant && (<>
+                  <textarea style={{ ...inp, minHeight: 60 }} placeholder={status === 'interview' ? 'Add the interview date, time and link (shown to the applicant)' : status === 'offer' ? 'Add the terms of the offer (shown to the applicant)' : 'Add a personal note to the email (optional, shown to the applicant)'} value={message} onChange={e => { setMessage(e.target.value); setPreview(null) }} />
+                  <button className="btn btn-s btn-sm" style={{ justifySelf: 'start' }} onClick={showPreview}>Preview the email</button>
+                  {preview && !preview.none && (
+                    <div style={{ border: `1px solid ${line}`, borderRadius: 10, overflow: 'hidden', background: '#fff' }}>
+                      <div style={{ padding: '8px 12px', fontSize: 12.5, borderBottom: `1px solid ${line}` }}><b>To</b> {preview.to} · <b>Subject</b> {preview.subject}</div>
+                      <iframe title="Email preview" sandbox="" srcDoc={preview.html} style={{ width: '100%', height: 380, border: 0 }} />
+                    </div>
+                  )}
+                </>)}
+              </div>
+            )}
           </div>
 
           <div style={{ display: 'flex', gap: 6, margin: '14px 0 4px', flexWrap: 'wrap' }}>
@@ -287,7 +337,7 @@ function ApplicationPanel({ id, toast, onClose, onChanged }) {
           </div>)}
 
           {tab === 'history' && (<div className="card" style={{ padding: 14 }}>
-            {[...a.statusHistory].reverse().map((h, i) => <div key={i} style={{ fontSize: 13, padding: '6px 0', borderBottom: `1px solid ${line}` }}><Badge s={h.status} /> <span style={{ color: TOKENS.s500 }}>{fmtDT(h.at)} · {h.name}</span>{h.note && <div style={{ marginTop: 3 }}>{h.note}</div>}</div>)}
+            {[...a.statusHistory].reverse().map((h, i) => <div key={i} style={{ fontSize: 13, padding: '6px 0', borderBottom: `1px solid ${line}` }}><Badge s={h.status} /> <span style={{ color: TOKENS.s500 }}>{fmtDT(h.at)} · {h.name}{h.emailed ? ' · applicant emailed' : ''}</span>{h.note && <div style={{ marginTop: 3 }}>{h.note}</div>}{h.message && <div style={{ marginTop: 3, color: TOKENS.s600 }}>Sent to the applicant: {h.message}</div>}</div>)}
           </div>)}
         </>)}
       </div>

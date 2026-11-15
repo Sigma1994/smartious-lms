@@ -1,5 +1,12 @@
 /**
- * CareersPage — the public /careers page, rendered inside LandingPage.
+ * CareersPage — the public /careers page and each advertised position's
+ * own page, /careers/<slug>, rendered inside LandingPage.
+ *
+ * /careers lists the open positions (GET /careers/openings), each with its
+ * picture, and ends with the application form for future consideration.
+ * /careers/<slug> shows one position's description, carries its JobPosting
+ * data, and its form applies for that position. The website build also
+ * writes both as static HTML (scripts/seo-static.mjs).
  *
  * A six-step application: about you, role and subjects, experience and
  * setup, documents (the teacher portal's personnel file), the demo lesson,
@@ -10,10 +17,13 @@
  */
 import { useEffect, useMemo, useState } from 'react'
 import { api } from '../context/ctx.jsx'
-import { POSITIONS, TEACHING_POSITIONS, APPLICANT_DOCS, CURRICULA, SUBJECTS, LEVELS, QUALIFICATIONS } from '../data/careers.js'
+import {
+  POSITIONS, TEACHING_POSITIONS, APPLICANT_DOCS, CURRICULA, SUBJECTS, LEVELS, QUALIFICATIONS,
+  CAREERS_META, employmentLabel, openingPath, openingLocation, openingDate, openingMeta, jobPostingLd,
+} from '../data/careers.js'
 
 const C = { cr: '#8B1A2E', gold: '#C9973A', ink: '#080C14', sl: '#2E3D55', mut: '#6B7280', bone: '#FDFAF4', bone2: '#F8F2E6', line: '#E8DFCC', green: '#15803D', red: '#B91C1C' }
-const STORE = 'smartious.careers.draft'
+const STORE_BASE = 'smartious.careers.draft'
 const STEPS = ['About you', 'Role & subjects', 'Experience', 'Documents', 'Demo lesson', 'Review & submit']
 const EMPTY = {
   firstName: '', lastName: '', email: '', phone: '', country: '', city: '', timezone: '', linkedin: '',
@@ -64,9 +74,54 @@ function put(url, file, onPct) {
   })
 }
 
-export default function CareersPage() {
-  const saved = useMemo(() => { try { return JSON.parse(sessionStorage.getItem(STORE) || 'null') } catch { return null } }, [])
+// On the listing the picture fills the card from its top edge, so a poster's
+// headline stays readable; the position's own page shows it whole.
+function OpeningImage({ o, ratio = '4 / 3', radius = 0 }) {
+  if (o.imageUrl) return <img src={o.imageUrl} alt={o.imageAlt || o.title} loading="lazy" style={{ display: 'block', width: '100%', aspectRatio: ratio, objectFit: 'cover', objectPosition: 'top center', background: C.ink, borderRadius: radius }} />
+  return (
+    <div aria-hidden="true" style={{ aspectRatio: ratio, borderRadius: radius, background: `linear-gradient(135deg, ${C.cr} 0%, #5A0B1B 100%)`, color: '#fff', display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', padding: 18, boxSizing: 'border-box' }}>
+      <div style={{ fontSize: 11, fontWeight: 800, letterSpacing: '.14em', textTransform: 'uppercase', color: C.gold }}>Smartious is hiring</div>
+      <div style={{ fontFamily: "'Source Serif 4',Georgia,serif", fontSize: 22, lineHeight: 1.2, marginTop: 6 }}>{o.title}</div>
+    </div>
+  )
+}
+const Tag = ({ children, dark }) => <span style={{ display: 'inline-block', padding: '5px 11px', borderRadius: 99, fontSize: 12.5, fontWeight: 700, background: dark ? 'rgba(255,255,255,.12)' : C.bone2, color: dark ? '#fff' : C.sl, border: `1px solid ${dark ? 'rgba(255,255,255,.22)' : C.line}` }}>{children}</span>
+
+export default function CareersPage({ slug = '', nav, onMeta }) {
+  const STORE = STORE_BASE + (slug ? ':' + slug : '')
+  const saved = useMemo(() => { try { return JSON.parse(sessionStorage.getItem(STORE) || 'null') } catch { return null } }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  const [openings, setOpenings] = useState(null)               // null while loading
+  const [opening, setOpening] = useState(slug ? undefined : null)   // undefined: loading; false: closed or not found
+
+  useEffect(() => {
+    let live = true
+    api.get('/careers/openings').then(r => { if (live) setOpenings(r.data.data.items || []) }).catch(() => { if (live) setOpenings([]) })
+    if (slug) api.get('/careers/openings/' + encodeURIComponent(slug)).then(r => { if (live) setOpening(r.data.data.opening) }).catch(() => { if (live) setOpening(false) })
+    return () => { live = false }
+  }, [slug])
+
+  // Title, description and the JobPosting data for this position.
+  useEffect(() => {
+    if (!slug) { onMeta?.(null); return }
+    if (opening === undefined) return
+    onMeta?.(opening ? openingMeta(opening) : { title: 'Position closed | Careers at Smartious', desc: CAREERS_META.desc, noindex: true })
+    if (!opening) return
+    const el = document.createElement('script')
+    el.type = 'application/ld+json'; el.id = 'job-posting-ld'
+    el.textContent = JSON.stringify(jobPostingLd(opening, window.location.origin))
+    document.head.appendChild(el)
+    return () => el.remove()
+  }, [slug, opening]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  const link = (href) => ({ href, onClick: (e) => {
+    if (!nav || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+    e.preventDefault(); nav(href); window.scrollTo(0, 0)
+  } })
+  const toApply = (e) => { e.preventDefault(); document.getElementById('apply')?.scrollIntoView({ behavior: 'smooth' }) }
+
   const [f, setF] = useState(() => ({ ...EMPTY, ...(saved?.form || {}) }))
+  // An advertised position decides which form applies.
+  useEffect(() => { if (opening && opening.position) setF(p => p.position === opening.position ? p : { ...p, position: opening.position }) }, [opening])
   const [draft, setDraft] = useState(saved?.draft || null)     // { id, token }
   const [step, setStep] = useState(saved?.step || 0)
   const [busy, setBusy] = useState(false)
@@ -91,7 +146,7 @@ export default function CareersPage() {
       if (!f.country.trim()) return 'Enter the country you live in.'
     }
     if (s === 1) {
-      if (f.position === 'non_teaching' && !f.roleTitle.trim()) return 'Tell us which role you are applying for.'
+      if (f.position === 'non_teaching' && !opening && !f.roleTitle.trim()) return 'Tell us which role you are applying for.'
       if (teaching && !f.subjects.length) return 'Select at least one subject.'
       if (teaching && !f.curricula.length) return 'Select at least one curriculum.'
     }
@@ -113,7 +168,7 @@ export default function CareersPage() {
     if (step === 0 && !draft) {
       setBusy(true)
       try {
-        const r = await api.post('/careers/applications/start', { firstName: f.firstName, lastName: f.lastName, email: f.email, position: f.position })
+        const r = await api.post('/careers/applications/start', { firstName: f.firstName, lastName: f.lastName, email: f.email, position: f.position, ...(opening ? { opening: opening.slug } : {}) })
         setDraft(r.data.data)
       } catch (x) { setErr(x?.response?.data?.message || 'Could not start your application. Please try again.'); setBusy(false); return }
       setBusy(false)
@@ -166,9 +221,105 @@ export default function CareersPage() {
   const grid = (min) => ({ display: 'grid', gridTemplateColumns: `repeat(auto-fit, minmax(min(${min}px, 100%), 1fr))`, gap: 16 })
   const btn = (primary) => ({ padding: '13px 24px', borderRadius: 10, fontSize: 15, fontWeight: 800, cursor: busy ? 'wait' : 'pointer', fontFamily: 'inherit', border: primary ? 'none' : `1.5px solid ${C.line}`, background: primary ? C.cr : '#fff', color: primary ? '#fff' : C.ink })
 
+  const heroBg = { background: `linear-gradient(135deg, ${C.ink} 0%, #1A2238 55%, ${C.cr} 140%)`, color: '#fff' }
+  const list = (title, rows) => rows?.length ? (<>
+    <h2 style={{ ...h2, fontSize: 'clamp(1.4rem,2.2vw,1.8rem)', marginTop: 30 }}>{title}</h2>
+    <ul style={{ margin: 0, paddingLeft: 20, display: 'grid', gap: 8, fontSize: 16, color: C.sl, lineHeight: 1.65 }}>{rows.map((r, i) => <li key={i}>{r}</li>)}</ul>
+  </>) : null
+  const others = (openings || []).filter(o => o.slug !== slug)
+
+  // The open positions, with a card for applying when none of them fits.
+  const openingCards = (items, heading) => (
+    <section id="openings" style={sec(C.bone)}>
+      <div className="wrap" style={{ maxWidth: 1080 }}>
+        <h2 style={h2}>{heading}</h2>
+        {openings === null ? <p style={{ fontSize: 15.5, color: C.mut }}>Loading open positions…</p> : (<>
+          {!items.length && !slug && <p style={{ fontSize: 16.5, color: C.sl, lineHeight: 1.7, maxWidth: 760, margin: '0 0 18px' }}>We have no advertised positions today. You can still apply for future consideration, and we will contact you when a role that matches your experience opens.</p>}
+          <div style={grid(300)}>
+            {items.map(o => (
+              <a key={o.slug} {...link(openingPath(o))} style={{ ...card, padding: 0, overflow: 'hidden', textDecoration: 'none', color: 'inherit', display: 'flex', flexDirection: 'column' }}>
+                <OpeningImage o={o} />
+                <div style={{ padding: 18, display: 'grid', gap: 10, flex: 1, alignContent: 'start' }}>
+                  <div style={{ fontFamily: "'Source Serif 4',Georgia,serif", fontSize: 21, lineHeight: 1.25, color: C.ink }}>{o.title}</div>
+                  <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}><Tag>{openingLocation(o)}</Tag><Tag>{employmentLabel(o.employment)}</Tag></div>
+                  {o.summary && <div style={{ fontSize: 14.5, color: C.sl, lineHeight: 1.6 }}>{o.summary}</div>}
+                  <div style={{ fontSize: 13, color: C.mut }}>{o.closingDate ? 'Apply by ' + openingDate(o.closingDate) : 'Open until filled'}</div>
+                  <div style={{ fontWeight: 800, color: C.cr, fontSize: 14.5 }}>View the role and apply</div>
+                </div>
+              </a>
+            ))}
+            {!slug && (
+              <div style={{ ...card, background: C.bone2, display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 10 }}>
+                <div style={{ fontFamily: "'Source Serif 4',Georgia,serif", fontSize: 21, lineHeight: 1.25, color: C.ink }}>Your role is not listed?</div>
+                <div style={{ fontSize: 14.5, color: C.sl, lineHeight: 1.6 }}>Apply for future consideration. We keep your application on file and contact you when a teaching or non-teaching role that matches your experience opens.</div>
+                <a href="#apply" onClick={toApply} style={{ alignSelf: 'start', background: C.cr, color: '#fff', padding: '11px 20px', borderRadius: 10, fontWeight: 800, textDecoration: 'none', fontSize: 14.5 }}>Apply for future consideration</a>
+              </div>
+            )}
+          </div>
+        </>)}
+      </div>
+    </section>
+  )
+
+  // One position: its picture, the facts, the description.
+  const detail = opening ? (<>
+    <section style={{ ...heroBg, padding: '150px 0 60px' }}>
+      <div className="wrap" style={{ maxWidth: 1080, display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(340px, 100%), 1fr))', gap: 32, alignItems: 'center' }}>
+        <div>
+          <div style={{ fontSize: 13.5, marginBottom: 14 }}><a {...link('/careers')} style={{ color: C.gold, textDecoration: 'none', fontWeight: 700 }}>Careers</a><span style={{ color: 'rgba(255,255,255,.5)' }}> / {opening.department || 'Open position'}</span></div>
+          <h1 style={{ fontFamily: "'Source Serif 4',Georgia,serif", fontSize: 'clamp(2rem,4.4vw,3.2rem)', fontWeight: 400, lineHeight: 1.1, margin: '0 0 16px' }}>{opening.title}</h1>
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 18 }}>
+            <Tag dark>{openingLocation(opening)}</Tag><Tag dark>{employmentLabel(opening.employment)}</Tag>
+            <Tag dark>{opening.closingDate ? 'Apply by ' + openingDate(opening.closingDate) : 'Open until filled'}</Tag>
+          </div>
+          {opening.summary && <p style={{ fontSize: 17.5, lineHeight: 1.7, color: 'rgba(255,255,255,.82)', margin: '0 0 24px' }}>{opening.summary}</p>}
+          <a href="#apply" onClick={toApply} style={{ display: 'inline-block', background: C.gold, color: C.ink, padding: '15px 28px', borderRadius: 10, fontWeight: 800, textDecoration: 'none' }}>Apply for this position</a>
+        </div>
+        {opening.imageUrl
+          ? <a href={opening.imageUrl} target="_blank" rel="noopener noreferrer" title="Open the picture at full size"><img src={opening.imageUrl} alt={opening.imageAlt || opening.title} style={{ display: 'block', width: '100%', maxHeight: 520, objectFit: 'contain', borderRadius: 14 }} /></a>
+          : <OpeningImage o={opening} ratio="4 / 3" radius={14} />}
+      </div>
+    </section>
+    <section style={sec('#fff')}>
+      <div className="wrap" style={{ maxWidth: 1080, display: 'flex', flexWrap: 'wrap', gap: 36, alignItems: 'flex-start' }}>
+        <div style={{ flex: '2 1 460px', minWidth: 0 }}>
+          <h2 style={{ ...h2, fontSize: 'clamp(1.4rem,2.2vw,1.8rem)' }}>About the role</h2>
+          {String(opening.description || '').split(/\n{2,}/).filter(Boolean).map((t, i) => <p key={i} style={{ fontSize: 16.5, color: C.sl, lineHeight: 1.75, margin: '0 0 14px', whiteSpace: 'pre-line' }}>{t}</p>)}
+          {list('What you will do', opening.responsibilities)}
+          {list('What we require', opening.requirements)}
+          {list('Good to have', opening.niceToHave)}
+          {list('What we offer', opening.offer)}
+        </div>
+        <aside style={{ ...card, background: C.bone, display: 'grid', gap: 12, flex: '1 1 270px', boxSizing: 'border-box' }}>
+          <div style={{ fontWeight: 800, color: C.ink, fontSize: 16 }}>At a glance</div>
+          {[['Position', opening.title], ['Team', opening.department], ['Location', openingLocation(opening)], ['Type', employmentLabel(opening.employment)], ['Pay', opening.pay],
+            ['Apply by', opening.closingDate ? openingDate(opening.closingDate) : 'Open until filled'], ['Posted', openingDate(opening.publishedAt)]].filter(([, v]) => v).map(([k, v]) => (
+            <div key={k} style={{ display: 'flex', gap: 10, fontSize: 14.5, borderBottom: `1px solid ${C.line}`, paddingBottom: 8 }}><span style={{ width: 84, flexShrink: 0, color: C.mut }}>{k}</span><span style={{ color: C.ink, fontWeight: 600 }}>{v}</span></div>
+          ))}
+          <a href="#apply" onClick={toApply} style={{ textAlign: 'center', background: C.cr, color: '#fff', padding: '13px 20px', borderRadius: 10, fontWeight: 800, textDecoration: 'none' }}>Apply for this position</a>
+          <div style={{ fontSize: 12.5, color: C.mut, lineHeight: 1.55 }}>We email you at every stage of your application, whatever the outcome.</div>
+        </aside>
+      </div>
+    </section>
+  </>) : null
+
+  if (slug && opening === undefined) return <main><div style={{ minHeight: '70vh', ...heroBg }} /></main>
+
   return (
     <main>
-      <section style={{ background: `linear-gradient(135deg, ${C.ink} 0%, #1A2238 55%, ${C.cr} 140%)`, color: '#fff', padding: '72px 0 60px' }}>
+      {detail}
+      {slug && opening === false && (
+        <section style={{ ...heroBg, padding: '150px 0 60px' }}>
+          <div className="wrap" style={{ maxWidth: 980 }}>
+            <div className="eyebrow" style={{ color: C.gold }}>Careers at Smartious</div>
+            <h1 style={{ fontFamily: "'Source Serif 4',Georgia,serif", fontSize: 'clamp(2rem,4.4vw,3.2rem)', fontWeight: 400, lineHeight: 1.1, margin: '8px 0 14px' }}>This position is no longer open</h1>
+            <p style={{ fontSize: 17.5, lineHeight: 1.7, color: 'rgba(255,255,255,.82)', maxWidth: 720, margin: '0 0 22px' }}>It has closed or been filled. See the positions that are open now, or apply for future consideration below.</p>
+            <a {...link('/careers')} style={{ display: 'inline-block', background: C.gold, color: C.ink, padding: '14px 26px', borderRadius: 10, fontWeight: 800, textDecoration: 'none' }}>All open positions</a>
+          </div>
+        </section>
+      )}
+      {!slug && (<>
+      <section style={{ background: `linear-gradient(135deg, ${C.ink} 0%, #1A2238 55%, ${C.cr} 140%)`, color: '#fff', padding: '150px 0 60px' }}>
         <div className="wrap" style={{ maxWidth: 980 }}>
           <div className="eyebrow" style={{ color: C.gold }}>Careers at Smartious</div>
           <h1 style={{ fontFamily: "'Source Serif 4',Georgia,serif", fontSize: 'clamp(2.2rem,5vw,3.6rem)', fontWeight: 400, lineHeight: 1.08, margin: '8px 0 16px' }}>
@@ -177,12 +328,20 @@ export default function CareersPage() {
           <p style={{ fontSize: 18, lineHeight: 1.7, color: 'rgba(255,255,255,.82)', maxWidth: 760, margin: '0 0 26px' }}>
             Smartious teaches Cambridge, Pearson Edexcel, IB and AP students in more than forty countries, live. We hire subject specialists who teach well on camera, mark carefully and care about each learner. Apply below with your documents and a short demo lesson.
           </p>
-          <a href="#apply" onClick={e => { e.preventDefault(); document.getElementById('apply')?.scrollIntoView({ behavior: 'smooth' }) }}
-            style={{ display: 'inline-block', background: C.gold, color: C.ink, padding: '15px 28px', borderRadius: 10, fontWeight: 800, textDecoration: 'none' }}>Apply to teach</a>
+          <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
+            <a href="#openings" onClick={e => { e.preventDefault(); document.getElementById('openings')?.scrollIntoView({ behavior: 'smooth' }) }}
+              style={{ display: 'inline-block', background: C.gold, color: C.ink, padding: '15px 28px', borderRadius: 10, fontWeight: 800, textDecoration: 'none' }}>See open positions</a>
+            <a href="#apply" onClick={toApply}
+              style={{ display: 'inline-block', border: '1.5px solid rgba(255,255,255,.4)', color: '#fff', padding: '14px 26px', borderRadius: 10, fontWeight: 800, textDecoration: 'none' }}>Apply for future consideration</a>
+          </div>
         </div>
       </section>
+        {openingCards(openings || [], 'Open positions')}
+      </>)}
 
-      <section style={sec(C.bone)}>
+
+      {!slug && (
+      <section style={sec('#fff')}>
         <div className="wrap" style={{ maxWidth: 1080 }}>
           <h2 style={h2}>What teaching with us looks like</h2>
           <div style={grid(240)}>
@@ -197,15 +356,17 @@ export default function CareersPage() {
           </div>
         </div>
       </section>
+      )}
 
-      <section style={sec('#fff')}>
+      <section style={sec(C.bone)}>
         <div className="wrap" style={{ maxWidth: 1080 }}>
           <h2 style={h2}>How we hire</h2>
+          <p style={{ fontSize: 16, color: C.sl, lineHeight: 1.7, maxWidth: 760, margin: '0 0 20px' }}>We email you when your application is received and at each stage after that, including when an application is not taken forward.</p>
           <div style={grid(170)}>
             {[['1', 'Apply', 'Your details, subjects, documents and a demo lesson.'], ['2', 'Screening', 'We check qualifications, registration and documents.'],
               ['3', 'Demo review', 'Subject leads score your demo lesson against our teaching criteria.'], ['4', 'Interview', 'A live conversation and, for some roles, a short live teach.'],
               ['5', 'Offer and onboarding', 'Safeguarding checks completed, contract signed, timetable agreed.']].map(([n, t, p]) => (
-              <div key={n} style={{ ...card, background: C.bone }}>
+              <div key={n} style={card}>
                 <div style={{ width: 30, height: 30, borderRadius: '50%', background: C.cr, color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 900, marginBottom: 10 }}>{n}</div>
                 <div style={{ fontWeight: 800, color: C.ink, marginBottom: 4 }}>{t}</div><div style={{ fontSize: 14, color: C.sl, lineHeight: 1.6 }}>{p}</div>
               </div>))}
@@ -221,11 +382,16 @@ export default function CareersPage() {
 
       <section id="apply" style={sec(C.bone2)}>
         <div className="wrap" style={{ maxWidth: 860 }}>
-          <h2 style={h2}>Apply to teach with Smartious</h2>
+          <h2 style={h2}>{opening ? 'Apply for ' + opening.title : 'Apply for future consideration'}</h2>
+          {!done && <p style={{ fontSize: 16, color: C.sl, lineHeight: 1.7, margin: '0 0 20px' }}>{opening
+            ? 'Complete the steps below. You can attach your documents as you go.'
+            : 'This application is not linked to an advertised position. Tell us what you teach or the role you want; we keep your application on file and contact you when a matching role opens.'}</p>}
           {done ? (
             <div style={{ ...card, borderColor: '#A7F3D0', background: '#ECFDF5' }}>
               <div style={{ fontSize: 20, fontWeight: 800, color: C.green, marginBottom: 8 }}>Application received</div>
-              <p style={{ fontSize: 15.5, color: C.sl, lineHeight: 1.7, margin: 0 }}>Thank you. Your reference is <strong>{done}</strong>, and we have emailed you a confirmation. Our academic team reviews every application, including the demo lesson, and will contact you if your profile matches what our learners need.</p>
+              <p style={{ fontSize: 15.5, color: C.sl, lineHeight: 1.7, margin: 0 }}>Thank you. Your reference is <strong>{done}</strong>, and we have emailed you a confirmation. {opening
+                ? 'Our hiring team reviews every application, and we will email you at each stage, whatever the outcome.'
+                : 'We will keep your application on file for future consideration and contact you when a role that matches your experience opens.'}</p>
             </div>
           ) : (
             <>
@@ -249,13 +415,17 @@ export default function CareersPage() {
                 </>)}
 
                 {step === 1 && (<>
-                  <Field label="Position" req>
-                    <select style={field} value={f.position} onChange={e => set('position', e.target.value)}>
-                      {POSITIONS.map(p => <option key={p.key} value={p.key}>{p.label}</option>)}
-                    </select>
-                    <div style={hintS}>{POSITIONS.find(p => p.key === f.position)?.hint}</div>
-                  </Field>
-                  {!teaching && <Field label="Which role?" req><input style={field} value={f.roleTitle} onChange={e => set('roleTitle', e.target.value)} placeholder="e.g. Admissions officer" /></Field>}
+                  {opening ? (
+                    <div style={{ ...card, background: C.bone, padding: 14 }}><div style={{ fontSize: 12.5, color: C.mut, fontWeight: 700 }}>You are applying for</div><div style={{ fontWeight: 800, color: C.ink, fontSize: 16.5 }}>{opening.title}</div></div>
+                  ) : (
+                    <Field label="Position" req>
+                      <select style={field} value={f.position} onChange={e => set('position', e.target.value)}>
+                        {POSITIONS.map(p => <option key={p.key} value={p.key}>{p.label}</option>)}
+                      </select>
+                      <div style={hintS}>{POSITIONS.find(p => p.key === f.position)?.hint}</div>
+                    </Field>
+                  )}
+                  {!teaching && !opening && <Field label="Which role?" req><input style={field} value={f.roleTitle} onChange={e => set('roleTitle', e.target.value)} placeholder="e.g. Admissions officer" /></Field>}
                   {teaching && (<>
                     <Field label="Subjects you would teach" req hint="Select every subject you can teach to examination level."><Chips options={SUBJECTS} value={f.subjects} onChange={v => set('subjects', v)} /></Field>
                     <Field label="Curricula you can teach" req><Chips options={CURRICULA} value={f.curricula} onChange={v => set('curricula', v)} /></Field>
@@ -400,6 +570,7 @@ export default function CareersPage() {
           )}
         </div>
       </section>
+      {slug && others.length > 0 && openingCards(others, opening ? 'Other open positions' : 'Open positions')}
     </main>
   )
 }

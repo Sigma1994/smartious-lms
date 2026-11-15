@@ -46,6 +46,12 @@ const jobApplicationSchema = new mongoose.Schema({
   timezone:  { type: String, default: '', trim: true, maxlength: 60 },
   linkedin:  { type: String, default: '', trim: true, maxlength: 300 },
 
+  // Which advertised opening this answers (models/JobOpening.js). None:
+  // an application for future consideration, kept in the talent pool.
+  opening:      { type: mongoose.Schema.Types.ObjectId, ref: 'JobOpening', default: null, index: true },
+  openingTitle: { type: String, default: '', trim: true, maxlength: 140 },
+  talentPool:   { type: Boolean, default: false, index: true },
+
   // Role
   position:   { type: String, enum: POSITIONS, required: true, index: true },
   roleTitle:  { type: String, default: '', trim: true, maxlength: 120 },   // non-teaching: which role
@@ -100,7 +106,8 @@ const jobApplicationSchema = new mongoose.Schema({
 
   // Pipeline
   status: { type: String, enum: APPLICATION_STATUSES, default: 'new', index: true },
-  statusHistory: [{ status: String, note: { type: String, default: '' }, ...by }],
+  // emailed: the applicant was sent this stage's email; message: what staff added to it.
+  statusHistory: [{ status: String, note: { type: String, default: '' }, emailed: { type: Boolean, default: false }, message: { type: String, default: '' }, ...by }],
   assignedTo:     { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
   assignedToName: { type: String, default: '' },
   tags:  [{ type: String, trim: true, maxlength: 40 }],

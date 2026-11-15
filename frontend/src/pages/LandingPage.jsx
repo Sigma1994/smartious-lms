@@ -354,6 +354,7 @@ function useHeroPreload(active) {
 const VirtualLabPage = lazyPage(() => import('./VirtualLabPage.jsx'))
 // Careers and Partnerships load only on /careers and /partnerships.
 const CareersPage = lazyPage(() => import('./CareersPage.jsx'))
+import { CAREERS_META } from '../data/careers.js'
 const PartnershipsPage = lazyPage(() => import('./PartnershipsPage.jsx'))
 // /cambridge-online-school and /pearson-edexcel-online-school (data/boardSchools.js).
 const BoardSchoolPage = lazyPage(() => import('./BoardSchoolPage.jsx'))
@@ -2575,6 +2576,8 @@ export default function LandingPage() {
   const [currentService, setCurrentService] = useState(null)
   const [currentPartnership, setCurrentPartnership] = useState(null)   // /partnerships/<slug> → type key
   const [currentAdmission, setCurrentAdmission] = useState(null)       // /a-level-admissions-2027 etc.
+  const [careerSlug, setCareerSlug] = useState('')                     // /careers/<slug> → that position
+  const [careerMeta, setCareerMeta] = useState(null)                   // its title and description, once loaded
   const [currentBoard, setCurrentBoard] = useState(null)               // /cambridge-online-school etc. → board key
   const [currentCountry, setCurrentCountry] = useState(null)
   const [currentTuitionArea, setCurrentTuitionArea] = useState(null)
@@ -3696,7 +3699,14 @@ export default function LandingPage() {
       return
     }
     if (path === '/careers' || path === '/partnerships') {
+      setCareerSlug(''); setCareerMeta(null)
       setPage(path.slice(1))
+      return
+    }
+    // One advertised position: /careers/<slug> (pages/CareersPage.jsx).
+    if (/^\/careers\/[a-z0-9-]+$/.test(path)) {
+      setCareerSlug(path.split('/')[2])
+      setPage('careers')
       return
     }
     if (BOARD_SCHOOL_SLUG_TO_KEY[path.slice(1)]) {
@@ -4304,7 +4314,7 @@ export default function LandingPage() {
 
   // Title and description shared with the static build (data/virtualLab.js).
   if (page === 'virtual-lab') { metaTitle = VL_META.title; metaDesc = VL_META.desc }
-  if (page === 'careers') { metaTitle = 'Careers: Teach Online with Smartious'; metaDesc = 'Teach Cambridge, Pearson Edexcel, IB and AP live online to students in 40+ countries. Apply with your documents and a demo lesson.' }
+  if (page === 'careers') { metaTitle = (careerSlug && careerMeta?.title) || CAREERS_META.title; metaDesc = (careerSlug && careerMeta?.desc) || CAREERS_META.desc }
   if (page === 'board-school' && BOARD_SCHOOLS[currentBoard]) { metaTitle = BOARD_SCHOOLS[currentBoard].title; metaDesc = BOARD_SCHOOLS[currentBoard].desc }
   if (page === 'admissions-2027' && ADMISSIONS_2027[currentAdmission]) { metaTitle = ADMISSIONS_2027[currentAdmission].pg.title; metaDesc = ADMISSIONS_2027[currentAdmission].pg.desc }
   if (page === 'partnership-type' && PARTNERSHIP_PAGES[currentPartnership]) { metaTitle = PARTNERSHIP_PAGES[currentPartnership].title; metaDesc = PARTNERSHIP_PAGES[currentPartnership].desc }
@@ -5151,6 +5161,8 @@ export default function LandingPage() {
     metaTitle = fitTitle(metaPath, metaTitle)
     metaDesc = fitDesc(metaDesc, metaTitle)
   }
+  // A position that has closed stays out of the index.
+  if (page === 'careers' && careerSlug && careerMeta?.noindex) canonicalOverride = false
   if (page === 'not-found') {
     metaTitle = 'Page not found | Smartious'
     metaDesc  = 'This page does not exist. Find online school by country, fees and contact details for Smartious Homeschool & eSchool.'
@@ -13749,7 +13761,7 @@ export default function LandingPage() {
       )}
       {/* CAREERS and PARTNERSHIPS — /careers, /partnerships (lazy) */}
       {page === 'careers' && (
-        <Suspense fallback={<div style={{minHeight:'80vh',background:V.ink}} />}><CareersPage /></Suspense>
+        <Suspense fallback={<div style={{minHeight:'80vh',background:V.ink}} />}><CareersPage key={careerSlug || 'index'} slug={careerSlug} nav={nav} onMeta={setCareerMeta} /></Suspense>
       )}
       {page === 'partnerships' && (
         <Suspense fallback={<div style={{minHeight:'80vh',background:V.ink}} />}><PartnershipsPage /></Suspense>
