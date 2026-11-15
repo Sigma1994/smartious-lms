@@ -83,6 +83,12 @@ function CountryHub({
   GOOGLE_REVIEWS_URL, LEAVE_REVIEW_URL,
 }) {
   const hasArt = imageExists(`/images/countries/${country.slug}-art-1920.webp`)
+  // Some countries give a phrase ("Moroccan families across ..."), others a full sentence.
+  const founderSp = String(country.founderBioCountrySpecific || '').trim().replace(/\.+$/, m => m.length > 1 ? '.' : m)
+  const founderSpIsSentence = /[.!?]$/.test(founderSp)
+  // Same for the university line: only a phrase ("UK and Gulf universities") completes the sentence.
+  const founderUni = String(country.founderUniversitySpecialism || '').trim()
+  const founderUniIsSentence = /[.!?]$/.test(founderUni) || /^Alfred\b/.test(founderUni)
   return (
     <>
       {/* Schema: the service this hub offers, tied to the Organization in
@@ -575,8 +581,11 @@ function CountryHub({
       {/* ─── ABOUT THE FOUNDER — Alfred Ouko ─── */}
       <section className="sec" style={{background:V.white,paddingTop:64,paddingBottom:64,borderTop:`1px solid ${V.bone3}`}}><div className="wrap">
         <div style={{maxWidth:1100,margin:'0 auto'}}>
-          <div style={{display:'grid',gridTemplateColumns:'auto 1fr',gap:36,alignItems:'start'}}>
-            <div style={{width:180,height:180,borderRadius:'50%',overflow:'hidden',flexShrink:0,boxShadow:'0 8px 24px rgba(139,26,46,.25)',border:`3px solid ${V.gold3}`,background:V.bone}}>
+          {/* On phones the photo sits above the text; side by side it squeezed the text into a narrow strip. */}
+          <style>{`.founder-grid{display:grid;grid-template-columns:auto 1fr;gap:36px;align-items:start}
+            @media (max-width:720px){.founder-grid{grid-template-columns:1fr;gap:20px}.founder-grid .founder-photo{width:124px!important;height:124px!important}}`}</style>
+          <div className="founder-grid">
+            <div className="founder-photo" style={{width:180,height:180,borderRadius:'50%',overflow:'hidden',flexShrink:0,boxShadow:'0 8px 24px rgba(139,26,46,.25)',border:`3px solid ${V.gold3}`,background:V.bone}}>
               <img src="/alfred-ouko-founder.jpg"
                 alt="Alfred Ouko, founder and CEO of Smartious Homeschool"
                 width="180" height="180"
@@ -589,7 +598,7 @@ function CountryHub({
               <p style={{fontSize:13.5,color:V.gold3,fontWeight:600,letterSpacing:'.04em',textTransform:'uppercase',margin:'0 0 18px'}}>Founder, Smartious Homeschool &amp; eSchool</p>
 
               <p style={{fontSize:14.5,color:V.sl,lineHeight:1.75,margin:'0 0 16px'}}>
-                Alfred Ouko is the founder of Smartious Homeschool &amp; eSchool, established in 2018 while studying at the University of Nairobi. He has grown the organisation from a tuition support service into an international online school serving families across more than 40 countries, including {country.founderBioCountrySpecific}.
+                Alfred Ouko is the founder of Smartious Homeschool &amp; eSchool, established in 2018 while studying at the University of Nairobi. He has grown the organisation from a tuition support service into an international online school serving families across more than 40 countries{founderSp && !founderSpIsSentence ? ', including ' + founderSp : ''}.{founderSpIsSentence ? ' ' + founderSp : ''}
               </p>
 
               <div style={{marginBottom:18}}>
@@ -607,7 +616,7 @@ function CountryHub({
                   <li style={{marginBottom:6}}>{ EAST_AFRICA_HUBS.has(country.slug)
                     ? "Leadership of curriculum development, teacher recruitment and academic standards across Smartious's two Nairobi-based physical centres (Diamond Plaza, Parklands head office and Karen West) and online programmes."
                     : "Leadership of curriculum development, teacher recruitment and academic standards across Smartious's two international-standard operational centres and online programmes serving " + country.name + " families." }</li>
-                  <li>Specialism in supporting students through university admissions to {country.founderUniversitySpecialism}.</li>
+                  {founderUni && !founderUniIsSentence && <li>Specialism in supporting students through university admissions to {founderUni}.</li>}
                 </ul>
               </div>
 
