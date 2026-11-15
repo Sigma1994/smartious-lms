@@ -645,6 +645,14 @@ export const KENYA_COUNTRY = {
       a: 'With Smartious, online school is from USD 423/month for Primary (≈ KSh 54,600/month at the Oct 2026 rate of about KSh 129/USD), payable termly. Secondary, IGCSE, A Level and IB fees vary by curriculum and level, and we confirm them after the assessment. One-to-one tuition is USD 15/hour (≈ KSh 1,940). Exam board entry fees (British Council Kenya or KNEC) are paid separately. Fees are non-refundable once the assessment is done, the timetable created and lessons started.',
     },
     {
+      q: 'Which is the best online school in Kenya?',
+      a: 'There is no official ranking, and the best school depends on your child. Compare schools on the same points: whether every lesson is live, which curriculum they teach, how exams are entered and where they are sat, what reports you receive, class size, total yearly cost, and whether you can visit. Smartious teaches live classes in CBE (CBC), Cambridge, Pearson Edexcel, IB and American programmes, with centres in Parklands and Karen West. Our guide to comparing online schools in Kenya has the full checklist.',
+    },
+    {
+      q: 'What is the best homeschooling option in Kenya?',
+      a: 'It depends on who will do the teaching. Parent-led homeschooling suits families who want to plan and teach themselves. An online school suits families who want qualified teachers to teach on a timetable while the child learns at home. Nairobi families can also choose in-person homeschooling at one of our centres, which keeps a school-day routine.',
+    },
+    {
       q: 'Is homeschooling legal in Kenya?',
       a: 'The Basic Education Act 2013 makes basic education compulsory, and Kenyan law does not yet set out a separate registration process for homeschooling. Homeschooling is practised in Kenya and has been discussed in the courts and in education policy. Families who are unsure should take advice. Smartious provides timetables, schemes of work, assessments and termly reports, which families find useful if they are asked about their child\'s education.',
     },
