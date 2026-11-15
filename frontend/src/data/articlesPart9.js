@@ -446,4 +446,55 @@ export const ARTICLES_PART_9 = {
       { name: 'Returning to School After Homeschooling in the Gulf', slug: 'return-to-school-after-homeschooling-gulf', note: 'Re-enrolment and transfer.' },
     ],
   },
+  // ═══════════════ KENYA: HOW TO COMPARE ONLINE SCHOOLS (Nov 2026) ═══════════════
+  // Targets "best online schools in Kenya" and "best homeschooling in Kenya".
+  // No ranking and no claim to be the best: the guide gives the checks a
+  // parent can make, and says where Smartious stands on each.
+  'best-online-schools-kenya': {
+    cat: 'online-school', country: 'kenya',
+    img: 'linear-gradient(135deg,#0A1A10,#8B1A2E)', splash: IMG_KE, splashAlt: 'A Kenyan student in a live online lesson at home',
+    t: 'Best Online Schools in Kenya: How to Compare Them (2026)',
+    date: 'November 2026 · 9 min read',
+    ...AUTHOR,
+    metaTitle: 'Best Online Schools in Kenya: How to Compare (2026)',
+    metaDesc: 'How to choose the best online school or homeschool in Kenya: live teaching, CBC or Cambridge, exams, reports, class size, fees and centres. A parent checklist.',
+    intro: "Parents searching for the best online school in Kenya find lists that disagree with each other, and many are written by the schools themselves. This guide does not crown a winner. It gives you the eight checks that separate a serious online school from a weak one, with the questions to ask, and says plainly where Smartious stands on each so you can compare us on the same terms as anyone else.",
+    sections: [
+      { h: "What “best” should mean", p: "There is no official ranking of online schools in Kenya, and no single school is best for every child. A list that names a winner is usually written by the winner. The useful question is which school is best for your child, and that comes down to a handful of things you can check yourself before paying anything. This guide sets out those checks in the order that matters." },
+      { h: "1. Who teaches, and is it live?", p: "Ask how many lessons a week are taught live by a teacher, and how many are recorded videos or self-study. Ask whether the same subject teacher stays with the class all term, and what the teachers’ qualifications are. A school that teaches live on a timetable can show you that timetable. At Smartious every lesson is live with a qualified subject teacher, and every lesson is recorded so a student can catch up." },
+      { h: "2. Which curriculum, and where does it lead?", p: "Kenyan families usually choose between the national CBC/CBE pathway and an international route such as Cambridge, Pearson Edexcel, the IB or the American curriculum. The right one depends on where your child may study later. CBC/CBE keeps a learner aligned with KICD and the national assessments run by KNEC. International qualifications are widely used for universities abroad, and Kenyan universities usually ask for a KNQA equivalence letter. A good school explains the trade-offs and does not push one route." },
+      { h: "3. How are exams handled?", p: "Written exams are sat in person. Ask who makes the exam entry, where your child will sit, what the entry costs and when the deadline falls. In Kenya, Cambridge and Pearson Edexcel private candidates sit at authorised centres such as the British Council in Nairobi, and entry deadlines fall several months before each series. For CBC/CBE, check with KNEC and the Ministry of Education how a learner outside a registered school is entered." },
+      { h: "4. How will you know it is working?", p: "Look for regular tests, marked work returned with comments, and a written report each term. Ask to see a sample report. You should be able to see attendance and marks without having to ask. Smartious families get weekly tests, an end-of-term examination, a written report and a parent portal." },
+      { h: "5. How big are the classes?", p: "Ask for the usual class size and the largest it can reach. Small groups let a teacher notice a child who has gone quiet, which is harder to do on screen than in a room. One-to-one lessons suit a child with specific gaps or an exam close by." },
+      { h: "6. What does it really cost?", p: "Ask for the full cost for your child’s level for a year: tuition, registration, books, exam entry fees and any extras. Compare schools on the same basis. Smartious fees start from USD 423 a month for Primary, payable termly, and vary by curriculum and level. At roughly KSh 129 to the dollar (approximate, October 2026) that is about KSh 54,600 a month. Exam board fees are paid separately." },
+      { h: "7. Is there somewhere to go in person?", p: "Some families want a place to visit, meet teachers or sit an assessment. Smartious has two centres in Nairobi: the head office and learning centre at Diamond Plaza I Parklands Annex, and a second centre in Karen West on Mokoyeti Road. Families elsewhere in Kenya join the same live classes online." },
+      { h: "8. How long has the school been teaching?", p: "Ask when the school started, who runs it and how to reach them. A school should give you a phone number, a physical address and a named person. Smartious was founded in Nairobi in 2018 by Alfred Ouko, who trained as a Mathematics and Physics teacher at the University of Nairobi." },
+      { h: "A short checklist to take to any school", p: "Is every lesson live, and who teaches it? Which curriculum, and where does it lead? Who enters my child for exams, where and at what cost? What reports will I receive, and how often? How many students are in a class? What is the full yearly cost? Can I visit or speak to a teacher first? If a school answers all seven clearly, it deserves to be on your shortlist." },
+    ],
+    faqs: [
+      { q: "Which is the best online school in Kenya?", a: "There is no official ranking, and the best school depends on your child. Compare schools on live teaching, curriculum, exam arrangements, progress reports, class size, total cost and whether you can visit. Smartious teaches live classes in CBC/CBE, Cambridge, Pearson Edexcel, IB and American programmes, and has two centres in Nairobi." },
+      { q: "What is the best homeschooling option in Kenya?", a: "Parent-led homeschooling suits families who want to plan and teach themselves. An online school suits families who want qualified teachers to teach on a timetable while the child learns at home. Many Kenyan families choose an online school for the examined years." },
+      { q: "How much do online schools in Kenya cost?", a: "Fees vary widely. Smartious starts from USD 423 a month for Primary, payable termly, about KSh 54,600 at roughly KSh 129 to the dollar (approximate, October 2026). Fees vary by curriculum and level, and exam board fees are separate." },
+      { q: "Can an online school teach CBC?", a: "Yes. Smartious teaches CBC/CBE online alongside international programmes. Check with KNEC and the Ministry of Education how a learner outside a registered school is entered for national assessments." },
+      { q: "How do we start with Smartious?", a: "Every student starts with a placement assessment, so we can place them at the right level. Book it on our assessment page, or message admissions on WhatsApp at +254 745 021 212." },
+    ],
+    conclusion: "The best online school in Kenya is the one that teaches your child live, in the curriculum that leads where they want to go, shows you their progress, and is straight with you about exams and cost. Ask every school the same questions, ours included. If you would like to see how we answer them for your child, book a placement assessment or visit one of our Nairobi centres.",
+    countryLinksHeading: 'Smartious in Kenya',
+    countryLinks: [
+      { name: 'Homeschooling and online school in Kenya', slug: 'kenya', note: 'All our Kenyan programmes, timetables and fees on one page.' },
+    ],
+    pageLinksHeading: 'Kenyan pages and next steps',
+    pageLinks: [
+      { name: 'Virtual school in Kenya', href: '/virtual-school-kenya', note: 'How a school day works online.' },
+      { name: 'Homeschool in Nairobi', href: '/homeschool-nairobi', note: 'Live online schooling and our two Nairobi centres.' },
+      ASSESS, PRICING, WHATSAPP,
+    ],
+    articleLinksHeading: 'Read next',
+    articleLinks: [
+      { name: 'Homeschooling in Kenya 2026', slug: 'homeschooling-kenya-2026', note: 'How to start, step by step.' },
+      { name: 'Cost of Homeschooling in Kenya (2026/27)', slug: 'homeschool-fees-kenya', note: 'KSh per term and per month, compared fairly.' },
+      { name: 'Online CBC/CBE School in Kenya', slug: 'online-cbc-school-kenya', note: 'Grade 1 to 12, including Senior School.' },
+      { name: 'Best Homeschooling Curriculum in Kenya: CBC vs Cambridge', slug: 'cbc-vs-cambridge-kenya', note: 'A side-by-side comparison.' },
+    ],
+  },
 }
