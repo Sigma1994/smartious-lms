@@ -508,8 +508,7 @@ const styles = `
   .lp .h-country{display:none}
   @media (max-width:800px){
     .lp .h-country{display:block;height:22px;margin:10px 0 10px;font-family:'DM Sans',system-ui,sans-serif;font-weight:800;font-size:13px;letter-spacing:.32em;text-transform:uppercase;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.55)}
-    .lp .h-country span{display:inline-flex;align-items:center;gap:10px;animation:hCountry .5s ease both}
-    .lp .h-country span:before{content:"";width:22px;height:2px;background:#D4A64A}
+    .lp .h-country span{display:inline-block;animation:hCountry .5s ease both}
   }
   @keyframes hCountry{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
   @media (prefers-reduced-motion:reduce){.lp .h-country span{animation:none}}
