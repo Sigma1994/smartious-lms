@@ -31,6 +31,7 @@ export const COUNTRY_PLATES = [
   { slug: 'botswana', name: 'Botswana', region: 'Southern Africa', cities: 'Gaborone, Francistown, Maun', code: 'BW' },
   { slug: 'brazil', name: 'Brazil', region: 'South America', cities: 'São Paulo, Rio de Janeiro, Brasília', code: 'BR' },
   { slug: 'bulgaria', name: 'Bulgaria', region: 'Europe', cities: 'Sofia, Plovdiv, Varna', code: 'BG' },
+  { slug: 'chile', name: 'Chile', region: 'South America', cities: 'Santiago, Valparaíso, Concepción', code: 'CL' },
   { slug: 'albania', name: 'Albania', region: 'Europe', cities: 'Tirana, Durrës, Vlorë', code: 'AL' },
   { slug: 'algeria', name: 'Algeria', region: 'North Africa', cities: 'Algiers, Oran, Hassi Messaoud', code: 'DZ' },
   { slug: 'angola', name: 'Angola', region: 'Southern Africa', cities: 'Luanda, Lobito, Benguela', code: 'AO' },
