@@ -27,6 +27,16 @@ const REQUIRED_DOCS_STAFF = requiredFor({ role: 'admin' }).filter(k => k !== 'co
 const requiredDocsFor = (position) => position === 'non_teaching' ? REQUIRED_DOCS_STAFF : REQUIRED_DOCS
 const PENDING_OK = APPLICANT_DOCS.filter(d => d.mayBePending).map(d => d.key)
 
+// ── Job openings (advertised on /careers, each with its own page) ──
+const OPENING_STATUSES = ['draft', 'open', 'closed']
+const OPENING_EMPLOYMENT = ['full_time', 'part_time', 'contract', 'either']
+const WORKPLACES = ['remote', 'onsite', 'hybrid']
+const IMAGE_MIME = ['image/png', 'image/jpeg', 'image/webp']
+const IMAGE_MAX_BYTES = 5 * 1024 * 1024       // 5 MB an opening's picture
+// Stages that email the applicant when staff move an application to them
+// (lib/careerEmails.js). "new" is the receipt, sent on submission.
+const EMAILED_STATUSES = ['screening', 'shortlisted', 'demo_review', 'interview', 'offer', 'hired', 'on_hold', 'rejected', 'withdrawn']
+
 const REVIEW_CRITERIA = ['subject_knowledge', 'pedagogy', 'online_presence', 'communication', 'assessment_feedback']
 
 // ── Partnerships ───────────────────────────────────────────
@@ -52,6 +62,7 @@ const MAX_FILES = 30                          // per application, all kinds
 
 module.exports = {
   POSITIONS, TEACHING_POSITIONS, APPLICATION_STATUSES, OPEN_STATUSES,
+  OPENING_STATUSES, OPENING_EMPLOYMENT, WORKPLACES, IMAGE_MIME, IMAGE_MAX_BYTES, EMAILED_STATUSES,
   APPLICANT_DOCS, REQUIRED_DOCS, REQUIRED_DOCS_STAFF, requiredDocsFor, PENDING_OK, REVIEW_CRITERIA,
   PARTNERSHIP_TYPES, PARTNERSHIP_STATUSES, PARTNER_DOCS, REQUIRED_PARTNER_DOCS, PARTNER_MAX_FILES,
   DOC_MIME, VIDEO_MIME, DOC_MAX_BYTES, VIDEO_MAX_BYTES, MAX_FILES,

@@ -4,8 +4,12 @@
  * Mounted at /api/careers.
  *
  * Public (no sign-in, rate-limited):
- *   POST /applications/start           { firstName, lastName, email, position }
- *                                      → { id, token }   a draft, so files can upload
+ *   GET  /openings                     the positions advertised now → { items }
+ *   GET  /openings/:slug               one of them → { opening }   404 once it has closed
+ *   POST /applications/start           { firstName, lastName, email, position, opening? }
+ *                                      → { id, token }   a draft, so files can upload;
+ *                                      `opening` is an advertised position's slug, and
+ *                                      without it the application is for future consideration
  *   POST /applications/:id/presign     { token, kind: document|demo, fileName, mimeType, fileSize }
  *                                      → { uploadUrl, key }   the browser PUTs straight to R2
  *   POST /applications/:id/submit      { token, …every field, documents, demoLesson }
@@ -17,7 +21,13 @@
  *                                       assigned, from, to, sort, page, limit → { items, total, facets }
  *   GET   /applications/export.csv      same filters, as CSV
  *   GET   /applications/:id             full record, files with short-lived signed links
- *   PATCH /applications/:id/status      { status, note }
+ *   PATCH /applications/:id/status      { status, note, notify, message }   emails the applicant
+ *                                       the stage's message unless notify is false
+ *   GET   /applications/:id/email-preview?status=&message=   → { subject, html } of that email
+ *   GET   /openings/all                 every opening, drafts and closed too, with application counts
+ *   POST  /openings                     create     PATCH /openings/:id   edit, publish, close
+ *   POST  /openings/image               { fileName, mimeType, fileSize } → { uploadUrl, key, url }
+ *   DELETE /openings/:id                admin only; refused while applications refer to it
  *   PATCH /applications/:id             { assignedTo, tags }
  *   POST  /applications/:id/notes       { text }
  *   POST  /applications/:id/reviews     { scores, recommendation, comment }
@@ -31,9 +41,13 @@ const crypto = require('crypto')
 const rateLimit = require('express-rate-limit')
 const { auth, requireRole } = require('../middleware/auth')
 const {
-  POSITIONS, APPLICATION_STATUSES, OPEN_STATUSES, APPLICANT_DOCS, REVIEW_CRITERIA, MAX_FILES,
+  POSITIONS, APPLICATION_STATUSES, OPEN_STATUSES, APPLICANT_DOCS, REVIEW_CRITERIA, MAX_FILES, EMAILED_STATUSES,
 } = require('../constants/careers')
-const { checkUpload, uploadKey, cleanApplication, flags, avgScore, ref, hashToken, isEmail, str } = require('../lib/careers')
+const {
+  checkUpload, uploadKey, cleanApplication, flags, avgScore, ref, hashToken, isEmail, str,
+  slugify, checkImage, openingImageKey, cleanOpening, isOpenNow,
+} = require('../lib/careers')
+const { receivedEmail, statusEmail, render } = require('../lib/careerEmails')
 
 const router = express.Router()
 const STAFF = ['admin', 'dos', 'ops_manager', 'qa']
@@ -72,6 +86,40 @@ async function removeFiles(keys) {
 }
 
 const Model = () => require('../models/JobApplication')
+const Opening = () => require('../models/JobOpening')
+const isId = (v) => /^[a-f0-9]{24}$/i.test(String(v || ''))
+
+// The picture is public (site-media/…, served from R2_PUBLIC_URL).
+const publicUrl = (key) => key && process.env.R2_PUBLIC_URL ? process.env.R2_PUBLIC_URL.replace(/\/$/, '') + '/' + key : ''
+const PUBLIC_OPENING = 'title slug position department employment workplace city country applicantCountries pay summary description responsibilities requirements niceToHave offer image closingDate publishedAt updatedAt status'
+const shown = (o) => ({ ...o, imageUrl: publicUrl(o.image?.key), imageAlt: o.image?.alt || '', image: undefined })
+const openNow = () => ({ status: 'open', $or: [{ closingDate: null }, { closingDate: { $gte: new Date(Date.now() - 86400000) } }] })
+
+// The website's job pages are written when it builds, so a change to what is
+// advertised asks Netlify for a new build (NETLIFY_BUILD_HOOK). Several
+// changes in a row make one build.
+let rebuildTimer = null
+function rebuildSite() {
+  if (!process.env.NETLIFY_BUILD_HOOK || rebuildTimer) return
+  rebuildTimer = setTimeout(() => {
+    rebuildTimer = null
+    fetch(process.env.NETLIFY_BUILD_HOOK, { method: 'POST', body: '{}' }).catch(e => console.error('[careers] build hook:', e.message))
+  }, 90 * 1000)
+  rebuildTimer.unref?.()
+}
+
+/** Sends one email to the applicant; false when mail is off, suppressed or refused. */
+async function send(app, m) {
+  if (!m) return false
+  try {
+    const t = require('../lib/issueInvoice').getTransporter()
+    if (!t) return false
+    const { suppressedSet } = require('../lib/mailSuppression')
+    if ((await suppressedSet([app.email])).has(app.email)) return false
+    await t.sendMail({ from: process.env.EMAIL_FROM || 'Smartious <hello@smartioushomeschool.com>', to: app.email, subject: m.subject, html: render(m, ORIGIN()) })
+    return true
+  } catch (e) { console.error('[careers] email:', e.message); return false }
+}
 const fail = (res, code, message, extra = {}) => res.status(code).json({ success: false, message, ...extra })
 const actor = (u) => ({ by: u._id, name: [u.firstName, u.lastName].filter(Boolean).join(' ') || u.email, role: u.role, at: new Date() })
 
@@ -97,14 +145,54 @@ const startLimit = rateLimit({ windowMs: 60 * 60 * 1000, max: 15, standardHeader
 const uploadLimit = rateLimit({ windowMs: 60 * 60 * 1000, max: 120, standardHeaders: true, legacyHeaders: false,
   message: { success: false, message: 'Too many uploads from this connection. Try again later.' } })
 
+const readLimit = rateLimit({ windowMs: 60 * 1000, max: 120, standardHeaders: true, legacyHeaders: false,
+  message: { success: false, message: 'Too many requests. Try again in a minute.' } })
+
+router.get('/openings', readLimit, async (req, res) => {
+  try {
+    const items = await Opening().find(openNow()).sort({ publishedAt: -1 }).select(PUBLIC_OPENING).lean()
+    res.set('Cache-Control', 'public, max-age=120')
+    res.json({ success: true, data: { items: items.map(shown) } })
+  } catch (e) { fail(res, 500, e.message) }
+})
+
+router.get('/openings/all', auth, requireRole(...STAFF), async (req, res) => {
+  try {
+    const [items, counts, pool] = await Promise.all([
+      Opening().find({}).sort({ status: 1, updatedAt: -1 }).lean(),
+      Model().aggregate([{ $match: { submitted: true, opening: { $ne: null } } }, { $group: { _id: '$opening', n: { $sum: 1 } } }]),
+      Model().countDocuments({ submitted: true, opening: null }),
+    ])
+    const n = Object.fromEntries(counts.map(c => [String(c._id), c.n]))
+    res.json({ success: true, data: { items: items.map(o => ({ ...o, imageUrl: publicUrl(o.image?.key), applications: n[String(o._id)] || 0, live: isOpenNow(o) })), futureConsideration: pool, canRebuild: !!process.env.NETLIFY_BUILD_HOOK, canUpload: R2_READY && !!process.env.R2_PUBLIC_URL } })
+  } catch (e) { fail(res, 500, e.message) }
+})
+
+router.get('/openings/:slug', readLimit, async (req, res) => {
+  try {
+    const o = await Opening().findOne({ slug: String(req.params.slug).toLowerCase(), ...openNow() }).select(PUBLIC_OPENING).lean()
+    if (!o) return fail(res, 404, 'This position is no longer open.')
+    res.set('Cache-Control', 'public, max-age=120')
+    res.json({ success: true, data: { opening: shown(o) } })
+  } catch (e) { fail(res, 500, e.message) }
+})
+
 router.post('/applications/start', startLimit, async (req, res) => {
   try {
     const b = req.body || {}
     const firstName = str(b.firstName, 80), lastName = str(b.lastName, 80), email = str(b.email, 160).toLowerCase()
     if (!firstName || !lastName || !isEmail(email)) return fail(res, 400, 'Enter your name and a valid email address to start.')
-    const position = POSITIONS.includes(b.position) ? b.position : 'online_teacher'
+    let position = POSITIONS.includes(b.position) ? b.position : 'online_teacher'
+    // Answering an advertised position: it decides which form applies.
+    let opening = null
+    if (b.opening) {
+      opening = await Opening().findOne({ slug: str(b.opening, 100).toLowerCase(), ...openNow() }).select('title position').lean()
+      if (!opening) return fail(res, 410, 'This position has closed. You can still apply for future consideration.')
+      position = opening.position
+    }
     const token = crypto.randomBytes(24).toString('hex')
-    const app = await Model().create({ firstName, lastName, email, position, tokenHash: hashToken(token) })
+    const app = await Model().create({ firstName, lastName, email, position, tokenHash: hashToken(token),
+      opening: opening ? opening._id : null, openingTitle: opening ? opening.title : '', talentPool: !opening })
     res.json({ success: true, data: { id: app._id, token } })
   } catch (e) { fail(res, 500, e.message) }
 })
@@ -128,7 +216,12 @@ router.post('/applications/:id/presign', uploadLimit, async (req, res) => {
 router.post('/applications/:id/submit', startLimit, async (req, res) => {
   try {
     const app = await draftFor(req, res); if (!app) return
-    const { update, errors } = cleanApplication(req.body || {}, String(app._id))
+    const body = { ...(req.body || {}) }
+    if (app.opening) {
+      body.position = app.position
+      if (app.position === 'non_teaching' && !str(body.roleTitle, 120)) body.roleTitle = app.openingTitle
+    }
+    const { update, errors } = cleanApplication(body, String(app._id))
     if (errors.length) return fail(res, 400, errors[0], { errors })
     Object.assign(app, update)
     Object.assign(app, flags(app))
@@ -136,7 +229,7 @@ router.post('/applications/:id/submit', startLimit, async (req, res) => {
     app.submittedAt = new Date()
     app.status = 'new'
     app.ref = await nextRef('careers')
-    app.statusHistory = [{ status: 'new', note: 'Application submitted', name: 'Applicant', at: new Date() }]
+    app.statusHistory = [{ status: 'new', note: app.opening ? 'Application submitted for ' + app.openingTitle : 'Application submitted for future consideration', name: 'Applicant', at: new Date() }]
     app.tokenHash = undefined
     await app.save()
     res.json({ success: true, data: { ref: app.ref } })
@@ -149,32 +242,10 @@ async function afterSubmit(app) {
   const { notify } = require('../lib/notify')
   const staff = await User.find({ role: { $in: STAFF }, isActive: { $ne: false } }).select('_id').lean()
   const who = `${app.firstName} ${app.lastName}`
-  const what = app.position === 'non_teaching' ? app.roleTitle : (app.subjects || []).slice(0, 3).join(', ')
-  await notify(staff.map(s => s._id), { title: `New job application: ${who}`, body: `${app.ref} · ${what}${app.country ? ' · ' + app.country : ''}`, module: 'careers' })
-  const t = require('../lib/issueInvoice').getTransporter()
-  if (!t) return
-  const { suppressedSet } = require('../lib/mailSuppression')
-  if ((await suppressedSet([app.email])).has(app.email)) return
-  await t.sendMail({
-    from: process.env.EMAIL_FROM || 'Smartious <hello@smartioushomeschool.com>',
-    to: app.email,
-    subject: `We received your application (${app.ref})`,
-    html: mail(`Thank you, ${app.firstName}`, [
-      `We have received your application to teach with Smartious. Your reference is <strong>${app.ref}</strong>.`,
-      'Our academic team reviews every application, including your documents and demo lesson. If your profile matches what our learners need, we will contact you to arrange an interview.',
-      'You do not need to do anything else for now. If any of your details change, reply to this email quoting your reference.',
-    ]),
-  })
-}
-
-function mail(title, lines) {
-  const esc = (v) => String(v == null ? '' : v).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]))
-  return `<!DOCTYPE html><html><body style="margin:0;background:#FDFAF4;font-family:sans-serif;"><table width="100%" style="padding:28px 14px"><tr><td align="center">
-<table width="100%" style="max-width:540px;background:#fff;border-radius:12px;border:1px solid #E8E2D6;overflow:hidden">
-<tr><td style="background:linear-gradient(135deg,#7D1025,#5A0B1B);padding:20px 28px;color:#fff;font-size:19px;font-weight:800">${esc(title)}</td></tr>
-<tr><td style="padding:22px 28px;font-size:14px;color:#2c2c2c;line-height:1.65">${lines.map(l => `<p style="margin:0 0 12px">${l}</p>`).join('')}</td></tr>
-<tr><td style="background:#FDFAF4;padding:12px 28px;border-top:1px solid #E8E2D6;font-size:11px;color:#999">Smartious Homeschool &amp; eSchool · ${ORIGIN().replace(/^https?:\/\//, '')}</td></tr>
-</table></td></tr></table></body></html>`
+  const what = app.openingTitle || (app.position === 'non_teaching' ? app.roleTitle : (app.subjects || []).slice(0, 3).join(', '))
+  await notify(staff.map(s => s._id), { title: `New job application: ${who}`, body: `${app.ref} · ${what}${app.opening ? '' : ' · future consideration'}${app.country ? ' · ' + app.country : ''}`, module: 'careers' })
+  const emailed = await send(app, receivedEmail(app))
+  if (emailed) await Model().updateOne({ _id: app._id }, { $set: { 'statusHistory.0.emailed': true } })
 }
 
 // ═══ Staff ═════════════════════════════════════════════════
@@ -186,6 +257,8 @@ function filterFrom(q = {}) {
   if (q.status === 'open') f.status = { $in: OPEN_STATUSES }
   else if (q.status) f.status = { $in: many(q.status).filter(s => APPLICATION_STATUSES.includes(s)) }
   if (q.position) f.position = { $in: many(q.position) }
+  if (q.opening === 'none') f.opening = null
+  else if (isId(q.opening)) f.opening = q.opening
   if (q.subject) f.subjects = { $in: many(q.subject) }
   if (q.curriculum) f.curricula = { $in: many(q.curriculum) }
   if (q.level) f.levels = { $in: many(q.level) }
@@ -203,12 +276,12 @@ function filterFrom(q = {}) {
   if (q.from || q.to) f.submittedAt = { ...(q.from ? { $gte: new Date(q.from) } : {}), ...(q.to ? { $lte: new Date(new Date(q.to).getTime() + 86399999) } : {}) }
   if (q.q) {
     const re = new RegExp(esc(String(q.q).trim()), 'i')
-    f.$or = [{ firstName: re }, { lastName: re }, { email: re }, { ref: re }, { phone: re }, { subjects: re }, { roleTitle: re }, { city: re }]
+    f.$or = [{ firstName: re }, { lastName: re }, { email: re }, { ref: re }, { phone: re }, { subjects: re }, { roleTitle: re }, { openingTitle: re }, { city: re }]
   }
   return f
 }
 const SORTS = { newest: { submittedAt: -1 }, oldest: { submittedAt: 1 }, score: { avgScore: -1, submittedAt: -1 }, experience: { yearsExperience: -1, submittedAt: -1 }, name: { lastName: 1, firstName: 1 } }
-const LIST_FIELDS = 'ref firstName lastName email phone country city position roleTitle subjects curricula levels yearsExperience yearsOnline status assignedToName tags avgScore docsComplete hasDemo submittedAt reviews.recommendation'
+const LIST_FIELDS = 'openingTitle talentPool ref firstName lastName email phone country city position roleTitle subjects curricula levels yearsExperience yearsOnline status assignedToName tags avgScore docsComplete hasDemo submittedAt reviews.recommendation'
 
 router.get('/applications', auth, requireRole(...STAFF), async (req, res) => {
   try {
@@ -236,7 +309,7 @@ router.get('/applications/export.csv', auth, requireRole(...STAFF), async (req, 
     const items = await Model().find(filterFrom({ ...req.query, _me: req.user._id })).sort(SORTS[req.query.sort] || SORTS.newest).limit(5000).lean()
     const cell = (v) => { const s = Array.isArray(v) ? v.join('; ') : v instanceof Date ? v.toISOString().slice(0, 10) : String(v == null ? '' : v); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s }
     const cols = [['Reference', 'ref'], ['First name', 'firstName'], ['Last name', 'lastName'], ['Email', 'email'], ['Phone', 'phone'], ['Country', 'country'], ['City', 'city'],
-      ['Position', 'position'], ['Role', 'roleTitle'], ['Subjects', 'subjects'], ['Curricula', 'curricula'], ['Levels', 'levels'], ['Years teaching', 'yearsExperience'], ['Years online', 'yearsOnline'],
+      ['Opening', 'openingTitle'], ['Position', 'position'], ['Role', 'roleTitle'], ['Subjects', 'subjects'], ['Curricula', 'curricula'], ['Levels', 'levels'], ['Years teaching', 'yearsExperience'], ['Years online', 'yearsOnline'],
       ['Status', 'status'], ['Score', 'avgScore'], ['Documents complete', 'docsComplete'], ['Demo lesson', 'hasDemo'], ['Assigned to', 'assignedToName'], ['Submitted', 'submittedAt']]
     const csv = [cols.map(c => c[0]).join(','), ...items.map(a => cols.map(([, k]) => cell(a[k])).join(','))].join('\n')
     res.setHeader('Content-Type', 'text/csv; charset=utf-8')
@@ -257,16 +330,31 @@ router.get('/applications/:id', auth, requireRole(...STAFF), async (req, res) =>
   } catch (e) { fail(res, 500, e.message) }
 })
 
+router.get('/applications/:id/email-preview', auth, requireRole(...STAFF), async (req, res) => {
+  try {
+    const a = await Model().findOne({ _id: req.params.id, submitted: true }).lean()
+    if (!a) return fail(res, 404, 'Application not found.')
+    const m = statusEmail(a, String(req.query.status || ''), { message: str(req.query.message, 3000) })
+    if (!m) return res.json({ success: true, data: { none: true } })
+    res.json({ success: true, data: { to: a.email, subject: m.subject, html: render(m, ORIGIN()) } })
+  } catch (e) { fail(res, 500, e.message) }
+})
+
 router.patch('/applications/:id/status', auth, requireRole(...STAFF), async (req, res) => {
   try {
     const status = req.body?.status
     if (!APPLICATION_STATUSES.includes(status)) return fail(res, 400, 'Unknown status.')
     const a = await Model().findOne({ _id: req.params.id, submitted: true })
     if (!a) return fail(res, 404, 'Application not found.')
+    const moved = a.status !== status
+    const message = str(req.body?.message, 3000)
+    // Each stage emails the applicant once, when the application moves to it.
+    const wanted = moved && req.body?.notify !== false && EMAILED_STATUSES.includes(status)
+    const emailed = wanted ? await send(a, statusEmail(a, status, { message })) : false
     a.status = status
-    a.statusHistory.push({ status, note: str(req.body?.note, 500), ...actor(req.user) })
+    a.statusHistory.push({ status, note: str(req.body?.note, 500), emailed, message: emailed ? message : '', ...actor(req.user) })
     await a.save()
-    res.json({ success: true, data: { status: a.status, statusHistory: a.statusHistory } })
+    res.json({ success: true, data: { status: a.status, statusHistory: a.statusHistory, emailed, emailFailed: wanted && !emailed } })
   } catch (e) { fail(res, 500, e.message) }
 })
 
@@ -311,6 +399,74 @@ router.post('/applications/:id/reviews', auth, requireRole(...STAFF), async (req
     a.avgScore = avgScore(a.reviews)
     await a.save()
     res.json({ success: true, data: { reviews: a.reviews, avgScore: a.avgScore } })
+  } catch (e) { fail(res, 500, e.message) }
+})
+
+// ── Job openings ────────────────────────────────────────────
+async function freeSlug(title, exceptId) {
+  const base = slugify(title) || 'position'
+  for (let i = 0; i < 50; i++) {
+    const slug = i ? `${base}-${i + 1}` : base
+    const taken = await Opening().findOne({ slug, ...(exceptId ? { _id: { $ne: exceptId } } : {}) }).select('_id').lean()
+    if (!taken) return slug
+  }
+  return `${base}-${crypto.randomBytes(3).toString('hex')}`
+}
+
+router.post('/openings/image', auth, requireRole(...STAFF), async (req, res) => {
+  try {
+    if (!R2_READY || !process.env.R2_PUBLIC_URL) return fail(res, 503, 'Picture uploads need the R2 storage settings (including R2_PUBLIC_URL) on the server.')
+    const { fileName, mimeType, fileSize } = req.body || {}
+    const err = checkImage({ mimeType, fileSize })
+    if (err) return fail(res, 400, err)
+    const key = openingImageKey(fileName)
+    res.json({ success: true, data: { uploadUrl: await signedPut(key, mimeType), key, url: publicUrl(key) } })
+  } catch (e) { fail(res, 500, e.message) }
+})
+
+router.post('/openings', auth, requireRole(...STAFF), async (req, res) => {
+  try {
+    const { update, errors } = cleanOpening(req.body || {})
+    if (errors.length) return fail(res, 400, errors[0], { errors })
+    update.slug = await freeSlug(update.title)
+    update.createdBy = req.user._id
+    if (update.status === 'open') update.publishedAt = new Date()
+    const o = await Opening().create(update)
+    if (o.status === 'open') rebuildSite()
+    res.json({ success: true, data: { opening: o } })
+  } catch (e) { fail(res, 500, e.message) }
+})
+
+router.patch('/openings/:id', auth, requireRole(...STAFF), async (req, res) => {
+  try {
+    const o = await Opening().findById(req.params.id)
+    if (!o) return fail(res, 404, 'Opening not found.')
+    const was = o.status
+    const { update, errors } = cleanOpening({ ...o.toObject(), ...(req.body || {}) })
+    if (errors.length) return fail(res, 400, errors[0], { errors })
+    // The address stays the same once the position has been advertised, so
+    // links that were shared keep working.
+    if (!o.publishedAt && update.title !== o.title) update.slug = await freeSlug(update.title, o._id)
+    if (update.status === 'open' && !o.publishedAt) update.publishedAt = new Date()
+    const old = o.image?.key
+    Object.assign(o, update)
+    await o.save()
+    if (old && old !== o.image?.key) removeFiles([old]).catch(() => {})
+    if (was === 'open' || o.status === 'open') rebuildSite()
+    res.json({ success: true, data: { opening: o } })
+  } catch (e) { fail(res, 500, e.message) }
+})
+
+router.delete('/openings/:id', auth, requireRole('admin'), async (req, res) => {
+  try {
+    const o = await Opening().findById(req.params.id).lean()
+    if (!o) return fail(res, 404, 'Opening not found.')
+    const n = await Model().countDocuments({ opening: o._id })
+    if (n) return fail(res, 400, `${n} application${n === 1 ? ' refers' : 's refer'} to this opening. Close it instead of deleting it.`)
+    if (o.image?.key) await removeFiles([o.image.key])
+    await Opening().deleteOne({ _id: o._id })
+    if (o.status === 'open') rebuildSite()
+    res.json({ success: true, message: 'Opening deleted.' })
   } catch (e) { fail(res, 500, e.message) }
 })
 

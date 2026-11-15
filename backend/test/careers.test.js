@@ -107,3 +107,77 @@ test('partner document lists match on website and server', async () => {
   assert.deepStrictEqual(F.PARTNER_DOCS.map(d => d.key), C.PARTNER_DOCS)
   assert.deepStrictEqual(F.PARTNER_DOCS.filter(d => d.required).map(d => d.key), C.REQUIRED_PARTNER_DOCS)
 })
+
+// ── Job openings ─────────────────────────────────────────────
+const { cleanOpening, isOpenNow, slugify, checkImage, openingImageKey } = require('../src/lib/careers')
+const opening = (over = {}) => ({
+  title: 'IGCSE Chemistry Teacher (Online)', position: 'online_teacher', employment: 'full_time', workplace: 'remote',
+  applicantCountries: 'Kenya, South Africa', summary: 'Teach IGCSE Chemistry live to small classes.',
+  description: 'You will teach Cambridge IGCSE Chemistry live online to small classes, mark work and report on progress each term.',
+  responsibilities: '- Teach live lessons\n• Mark homework and mocks', requirements: 'A degree in Chemistry\nThree years of IGCSE teaching',
+  status: 'open', ...over,
+})
+
+test('an opening is cleaned: lists one per line, countries split, bullets removed', () => {
+  const { update, errors } = cleanOpening(opening())
+  assert.deepStrictEqual(errors, [])
+  assert.deepStrictEqual(update.responsibilities, ['Teach live lessons', 'Mark homework and mocks'])
+  assert.deepStrictEqual(update.applicantCountries, ['Kenya', 'South Africa'])
+  assert.strictEqual(update.status, 'open')
+})
+
+test('an opening cannot be published without a description, duties and requirements', () => {
+  const { errors } = cleanOpening(opening({ description: 'Short.', responsibilities: '', requirements: '', summary: '' }))
+  assert.strictEqual(errors.length, 4)
+  assert.deepStrictEqual(cleanOpening(opening({ description: '', responsibilities: '', requirements: '', summary: '', status: 'draft' })).errors, [])
+})
+
+test('an on-site opening needs a country; a picture must be one uploaded for openings', () => {
+  assert.ok(cleanOpening(opening({ workplace: 'onsite' })).errors.some(e => /country/i.test(e)))
+  assert.strictEqual(cleanOpening(opening({ image: { key: 'careers/abc/documents/passport.pdf' } })).update.image.key, '')
+  const key = openingImageKey('Poster Final.PNG')
+  assert.match(key, /^site-media\/careers\/[0-9a-f-]{36}-poster-final\.png$/)
+  assert.strictEqual(cleanOpening(opening({ image: { key, alt: 'A teacher at a laptop' } })).update.image.key, key)
+})
+
+test('an opening is listed while published and until the end of its closing day', () => {
+  const now = new Date('2026-11-15T12:00:00Z')
+  assert.strictEqual(isOpenNow({ status: 'open', closingDate: null }, now), true)
+  assert.strictEqual(isOpenNow({ status: 'open', closingDate: new Date('2026-11-15T00:00:00Z') }, now), true)
+  assert.strictEqual(isOpenNow({ status: 'open', closingDate: new Date('2026-11-14T00:00:00Z') }, now), false)
+  assert.strictEqual(isOpenNow({ status: 'draft' }, now), false)
+  assert.strictEqual(isOpenNow({ status: 'closed' }, now), false)
+})
+
+test('slugs and picture rules', () => {
+  assert.strictEqual(slugify('Maths & Physics Teacher (IGCSE) — Online!'), 'maths-and-physics-teacher-igcse-online')
+  assert.strictEqual(checkImage({ mimeType: 'image/webp', fileSize: 2e6 }), '')
+  assert.match(checkImage({ mimeType: 'application/pdf', fileSize: 2e6 }), /PNG/)
+  assert.match(checkImage({ mimeType: 'image/png', fileSize: 9e6 }), /5 MB/)
+})
+
+test('the website and the server agree on opening keys and emailed stages', async () => {
+  const F = await import(pathToFileURL(path.join(__dirname, '../../frontend/src/data/careers.js')).href)
+  assert.deepStrictEqual(F.OPENING_STATUSES.map(s => s.key), C.OPENING_STATUSES)
+  assert.deepStrictEqual(F.OPENING_EMPLOYMENT.map(s => s.key), C.OPENING_EMPLOYMENT)
+  assert.deepStrictEqual(F.WORKPLACES.map(s => s.key), C.WORKPLACES)
+  assert.deepStrictEqual(F.EMAILED_STATUSES, C.EMAILED_STATUSES)
+  // Every stage but "new" (the receipt) tells the applicant.
+  assert.deepStrictEqual([...C.EMAILED_STATUSES].sort(), C.APPLICATION_STATUSES.filter(s => s !== 'new').sort())
+})
+
+test('the JobPosting data a search engine reads', async () => {
+  const F = await import(pathToFileURL(path.join(__dirname, '../../frontend/src/data/careers.js')).href)
+  const { update } = cleanOpening(opening({ closingDate: '2026-12-20' }))
+  const ld = F.jobPostingLd({ ...update, slug: 'igcse-chemistry-teacher-online', publishedAt: '2026-11-15T09:00:00Z' })
+  assert.strictEqual(ld['@type'], 'JobPosting')
+  assert.strictEqual(ld.datePosted, '2026-11-15')
+  assert.strictEqual(ld.validThrough, '2026-12-20T23:59:59Z')
+  assert.strictEqual(ld.jobLocationType, 'TELECOMMUTE')
+  assert.deepStrictEqual(ld.applicantLocationRequirements.map(c => c.name), ['Kenya', 'South Africa'])
+  assert.match(ld.description, /<li>Teach live lessons<\/li>/)
+  assert.strictEqual(ld.url, 'https://smartioushomeschool.com/careers/igcse-chemistry-teacher-online')
+  const onsite = F.jobPostingLd({ ...update, workplace: 'onsite', city: 'Nairobi', country: 'Kenya', slug: 'x' })
+  assert.strictEqual(onsite.jobLocationType, undefined)
+  assert.strictEqual(onsite.jobLocation.address.addressLocality, 'Nairobi')
+})

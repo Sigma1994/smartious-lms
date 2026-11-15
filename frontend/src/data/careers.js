@@ -72,6 +72,73 @@ export const REVIEW_CRITERIA = [
   { key: 'assessment_feedback', label: 'Checking understanding and feedback' },
 ]
 
+// ── Job openings (backend models/JobOpening.js) ─────────────
+export const OPENING_STATUSES = [
+  { key: 'draft',  label: 'Draft',  color: '#374151', bg: '#E5E7EB' },
+  { key: 'open',   label: 'Open',   color: '#fff',    bg: '#15803D' },
+  { key: 'closed', label: 'Closed', color: '#991B1B', bg: '#FEE2E2' },
+]
+// `schema`: the schema.org employmentType search engines read.
+export const OPENING_EMPLOYMENT = [
+  { key: 'full_time', label: 'Full-time',  schema: 'FULL_TIME' },
+  { key: 'part_time', label: 'Part-time',  schema: 'PART_TIME' },
+  { key: 'contract',  label: 'Contract',   schema: 'CONTRACTOR' },
+  { key: 'either',    label: 'Full-time or part-time', schema: ['FULL_TIME', 'PART_TIME'] },
+]
+export const WORKPLACES = [
+  { key: 'remote', label: 'Remote' },
+  { key: 'onsite', label: 'On site' },
+  { key: 'hybrid', label: 'Hybrid' },
+]
+// Stages that email the applicant (backend lib/careerEmails.js).
+export const EMAILED_STATUSES = ['screening', 'shortlisted', 'demo_review', 'interview', 'offer', 'hired', 'on_hold', 'rejected', 'withdrawn']
+
+export const CAREERS_META = {
+  title: 'Careers: Open Positions at Smartious',
+  desc: 'Open positions at Smartious: teach Cambridge, Pearson Edexcel, IB and AP live online, or join our team. Apply for a role or for future consideration.',
+}
+export const employmentLabel = (k) => OPENING_EMPLOYMENT.find(e => e.key === k)?.label || ''
+export const openingPath = (o) => '/careers/' + o.slug
+export function openingLocation(o) {
+  const place = [o.city, o.country].filter(Boolean).join(', ')
+  if (o.workplace === 'remote') return 'Remote' + (o.applicantCountries?.length ? ' (' + o.applicantCountries.join(', ') + ')' : '')
+  return (o.workplace === 'hybrid' ? 'Hybrid, ' : '') + (place || 'On site')
+}
+export const openingDate = (d) => d ? new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }) : ''
+export const openingMeta = (o) => ({
+  title: `${o.title} | Careers at Smartious`,
+  desc: o.summary || `${o.title}: ${openingLocation(o)}, ${employmentLabel(o.employment)}. Read the job description and apply online.`,
+})
+
+/** schema.org JobPosting for one opening: the page and the static build both use it. */
+export function jobPostingLd(o, origin = 'https://smartioushomeschool.com') {
+  const e = (v) => String(v == null ? '' : v).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]))
+  const ul = (title, rows) => rows?.length ? `<p><strong>${title}</strong></p><ul>${rows.map(r => `<li>${e(r)}</li>`).join('')}</ul>` : ''
+  const description = String(o.description || o.summary || '').split(/\n{2,}/).filter(Boolean).map(t => `<p>${e(t)}</p>`).join('') +
+    ul('What you will do', o.responsibilities) + ul('What we require', o.requirements) + ul('Good to have', o.niceToHave) + ul('What we offer', o.offer)
+  const day = (d) => new Date(d).toISOString().slice(0, 10)
+  const ld = {
+    '@context': 'https://schema.org', '@type': 'JobPosting',
+    title: o.title, description,
+    identifier: { '@type': 'PropertyValue', name: 'Smartious', value: o.slug },
+    datePosted: day(o.publishedAt || o.updatedAt || Date.now()),
+    employmentType: OPENING_EMPLOYMENT.find(x => x.key === o.employment)?.schema || 'FULL_TIME',
+    hiringOrganization: { '@type': 'Organization', name: 'Smartious Homeschool & eSchool', sameAs: origin, logo: origin + '/favicon-512x512.png' },
+    directApply: true, url: origin + openingPath(o),
+  }
+  if (o.closingDate) ld.validThrough = day(o.closingDate) + 'T23:59:59Z'
+  if (o.department) ld.industry = 'Education'
+  if (o.imageUrl) ld.image = o.imageUrl
+  if (o.workplace !== 'onsite') {
+    ld.jobLocationType = 'TELECOMMUTE'
+    if (o.applicantCountries?.length) ld.applicantLocationRequirements = o.applicantCountries.map(name => ({ '@type': 'Country', name }))
+  }
+  if (o.workplace !== 'remote' && o.country) {
+    ld.jobLocation = { '@type': 'Place', address: { '@type': 'PostalAddress', ...(o.city ? { addressLocality: o.city } : {}), addressCountry: o.country } }
+  }
+  return ld
+}
+
 // ── Partnerships ───────────────────────────────────────────
 const YESNO = ['Yes', 'No', 'Not sure']
 export const PARTNERSHIP_STATUSES = [

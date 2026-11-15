@@ -7,6 +7,8 @@
  *   cleanApplication(body, appId)                  → { update, errors }
  *   flags(app)                                     → { docsComplete, hasDemo, missingDocs }
  *   avgScore(reviews)                              → mean of each review's mean, 1 dp
+ *   cleanOpening(body)                             → { update, errors } for a job opening
+ *   isOpenNow(opening)                             → listed on the website today
  *   cleanDetails(obj)                              → a partnership's type-specific answers
  *   partnerUploadKey(category, fileName)           → partnerships/uploads/<uuid>/<category>-<name>
  *   signKey(key) / cleanPartnerDocs(list)          → the partner's uploaded documents, checked:
@@ -18,6 +20,7 @@ const {
   POSITIONS, TEACHING_POSITIONS, APPLICANT_DOCS, requiredDocsFor, PENDING_OK, REVIEW_CRITERIA,
   DOC_MIME, VIDEO_MIME, DOC_MAX_BYTES, VIDEO_MAX_BYTES,
   PARTNER_DOCS, REQUIRED_PARTNER_DOCS, PARTNER_MAX_FILES,
+  OPENING_STATUSES, OPENING_EMPLOYMENT, WORKPLACES, IMAGE_MIME, IMAGE_MAX_BYTES,
 } = require('../constants/careers')
 
 const str = (v, n) => String(v == null ? '' : v).trim().slice(0, n)
@@ -147,6 +150,58 @@ function avgScore(reviews = []) {
   return means.length ? Math.round(10 * means.reduce((a, b) => a + b, 0) / means.length) / 10 : null
 }
 
+const safeName = (f) => String(f || 'file').toLowerCase().replace(/[^a-z0-9._-]+/g, '-').replace(/^-+|-+$/g, '').slice(-80) || 'file'
+
+// ── Job openings ─────────────────────────────────────────────
+const OPENING_IMAGE_PREFIX = 'site-media/careers/'
+const slugify = (t) => String(t || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+  .replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 80).replace(/-+$/, '')
+
+function checkImage({ mimeType, fileSize }) {
+  const size = Number(fileSize) || 0
+  if (!IMAGE_MIME.includes(mimeType)) return 'The picture must be a PNG, JPG or WebP image.'
+  if (size <= 0 || size > IMAGE_MAX_BYTES) return 'The picture must be under 5 MB.'
+  return ''
+}
+const openingImageKey = (fileName) => `${OPENING_IMAGE_PREFIX}${crypto.randomUUID()}-${safeName(fileName)}`
+
+/** What staff typed for an opening, cleaned, with every error that stops it being saved. */
+function cleanOpening(body = {}) {
+  const errors = []
+  const rows = (v) => (Array.isArray(v) ? v : String(v || '').split('\n')).map(x => str(String(x).replace(/^[\s•*-]+/, ''), 400)).filter(Boolean).slice(0, 30)
+  const update = {
+    title: str(body.title, 140),
+    position: POSITIONS.includes(body.position) ? body.position : undefined,
+    department: str(body.department, 80),
+    employment: OPENING_EMPLOYMENT.includes(body.employment) ? body.employment : 'full_time',
+    workplace: WORKPLACES.includes(body.workplace) ? body.workplace : 'remote',
+    city: str(body.city, 80), country: str(body.country, 80),
+    applicantCountries: list(Array.isArray(body.applicantCountries) ? body.applicantCountries : String(body.applicantCountries || '').split(','), 40),
+    pay: str(body.pay, 160),
+    summary: str(body.summary, 320), description: str(body.description, 6000),
+    responsibilities: rows(body.responsibilities), requirements: rows(body.requirements),
+    niceToHave: rows(body.niceToHave), offer: rows(body.offer),
+    closingDate: body.closingDate && !isNaN(new Date(body.closingDate)) ? new Date(body.closingDate) : null,
+    status: OPENING_STATUSES.includes(body.status) ? body.status : 'draft',
+  }
+  const key = str(body.image?.key, 300)
+  update.image = { key: key.startsWith(OPENING_IMAGE_PREFIX) ? key : '', alt: str(body.image?.alt, 200) }
+  if (!update.title) errors.push('Give the position a title.')
+  if (!update.position) errors.push('Choose which application form the position uses.')
+  if (update.workplace !== 'remote' && !update.country) errors.push('Enter the country where the role is based.')
+  // An advertised position has to tell a candidate what the job is.
+  if (update.status === 'open') {
+    if (!update.summary) errors.push('Write a one or two sentence summary before publishing.')
+    if (update.description.length < 80) errors.push('Write the job description (at least a short paragraph) before publishing.')
+    if (!update.responsibilities.length) errors.push('List what the person will do before publishing.')
+    if (!update.requirements.length) errors.push('List what you require before publishing.')
+  }
+  return { update, errors }
+}
+
+/** Listed on the website: published, and not past its closing date (the whole closing day counts). */
+const isOpenNow = (o, now = new Date()) => !!o && o.status === 'open' && (!o.closingDate || new Date(o.closingDate).getTime() + 86400000 > now.getTime())
+
 /** A partnership type's answers: flat strings, numbers, booleans and short lists only. */
 function cleanDetails(obj) {
   const out = {}
@@ -167,7 +222,6 @@ const hashToken = (t) => crypto.createHash('sha256').update(String(t)).digest('h
 
 // ── Partnership documents ────────────────────────────────────
 const PARTNER_PREFIX = 'partnerships/uploads/'
-const safeName = (f) => String(f || 'file').toLowerCase().replace(/[^a-z0-9._-]+/g, '-').replace(/^-+|-+$/g, '').slice(-80) || 'file'
 function partnerUploadKey(category, fileName) {
   return `${PARTNER_PREFIX}${crypto.randomUUID()}/${category}-${safeName(fileName)}`
 }
@@ -188,4 +242,4 @@ function cleanPartnerDocs(input) {
   return { docs, missing }
 }
 
-module.exports = { partnerUploadKey, signKey, cleanPartnerDocs, PARTNER_PREFIX, checkUpload, uploadKey, cleanFile, cleanApplication, flags, avgScore, cleanDetails, ref, hashToken, isEmail, isUrl, str }
+module.exports = { slugify, checkImage, openingImageKey, cleanOpening, isOpenNow, OPENING_IMAGE_PREFIX, partnerUploadKey, signKey, cleanPartnerDocs, PARTNER_PREFIX, checkUpload, uploadKey, cleanFile, cleanApplication, flags, avgScore, cleanDetails, ref, hashToken, isEmail, isUrl, str }

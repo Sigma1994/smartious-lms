@@ -73,7 +73,7 @@ import { COUNTRY_PLATES, ALL_COUNTRIES } from '../src/data/countriesListing.js'
 import { HUB_TITLES, guideTitle, nairobiAreaTitle, fitTitle, fitDesc } from '../src/data/seoTitles.js'
 import { ARTICLES_INDEX } from '../src/data/generated/articlesIndex.js'
 import { CONTINENTAL_SERIES, guideCountryRows, aboutGuideText, fmtMonthYear } from '../src/data/continentalGuides.js'
-import { POSITIONS as JOB_POSITIONS, APPLICANT_DOCS, PARTNERSHIP_TYPES } from '../src/data/careers.js'
+import { POSITIONS as JOB_POSITIONS, APPLICANT_DOCS, PARTNERSHIP_TYPES, CAREERS_META, openingMeta, openingPath, openingLocation, openingDate, employmentLabel, jobPostingLd } from '../src/data/careers.js'
 import { PARTNERSHIP_PAGES } from '../src/data/partnershipPages.js'
 import { BOARD_SCHOOLS } from '../src/data/boardSchools.js'
 import { A_LEVEL_ADMISSION } from '../src/data/aLevelAdmissions2027.js'
@@ -568,11 +568,46 @@ for (const [key, b] of Object.entries(BOARD_SCHOOLS)) {
 
 // Careers and Partnerships (pages/CareersPage.jsx, pages/PartnershipsPage.jsx)
 {
-  add({ path: '/careers', title: 'Careers: Teach Online with Smartious', desc: 'Teach Cambridge, Pearson Edexcel, IB and AP live online to students in 40+ countries. Apply with your documents and a demo lesson.',
-    h1: 'Teach live, small classes of motivated students, from wherever you are', src: ['src/data/careers.js', 'src/pages/CareersPage.jsx'],
+  // The positions advertised now come from the API when the site builds
+  // (the backend asks Netlify for a build when one is published or closed).
+  // CAREERS_OPENINGS_FILE: a JSON file of openings instead, for local builds.
+  let OPENINGS = []
+  if (!NOINDEX_ONLY) {
+    try {
+      if (process.env.CAREERS_OPENINGS_FILE) OPENINGS = JSON.parse(readFileSync(process.env.CAREERS_OPENINGS_FILE, 'utf8'))
+      else if (process.env.VITE_API_URL) {
+        const r = await fetch(process.env.VITE_API_URL.replace(/\/$/, '') + '/api/careers/openings', { signal: AbortSignal.timeout(45000) })
+        if (!r.ok) throw new Error('HTTP ' + r.status)
+        OPENINGS = (await r.json())?.data?.items || []
+      }
+      OPENINGS = (Array.isArray(OPENINGS) ? OPENINGS : []).filter(o => o && /^[a-z0-9-]+$/.test(o.slug || '') && o.title)
+      console.log('seo-static: ' + OPENINGS.length + ' open position' + (OPENINGS.length === 1 ? '' : 's') + ' on /careers')
+    } catch (e) { OPENINGS = []; console.warn('seo-static: could not read the open positions (' + e.message + '); /careers is written without them') }
+  }
+  const absImg = (o) => (/^https:\/\//.test(o.imageUrl || '') ? `<p><img src="${esc(o.imageUrl)}" alt="${esc(o.imageAlt || o.title)}" loading="lazy" style="max-width:100%;height:auto"/></p>` : '')
+  for (const o of OPENINGS) {
+    const m = openingMeta(o)
+    const rows = (t, list) => (list?.length ? h2(t) + `<ul>${list.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '')
+    add({ path: openingPath(o), title: m.title, desc: m.desc, h1: o.title, src: ['src/data/careers.js', 'src/pages/CareersPage.jsx'],
+      absImage: /^https:\/\//.test(o.imageUrl || '') ? { src: o.imageUrl, alt: o.imageAlt || o.title } : null, noReviews: true, lastmod: String(o.updatedAt || '').slice(0, 10),
+      crumbs: [['Careers', '/careers'], [o.title, openingPath(o)]],
+      body: [absImg(o), p(o.summary),
+        `<p>${[openingLocation(o), employmentLabel(o.employment), o.closingDate ? 'Apply by ' + openingDate(o.closingDate) : 'Open until filled', o.pay].filter(Boolean).map(esc).join(' · ')}</p>`,
+        h2('About the role'), ...String(o.description || '').split(/\n{2,}/).filter(Boolean).map(p),
+        rows('What you will do', o.responsibilities), rows('What we require', o.requirements), rows('Good to have', o.niceToHave), rows('What we offer', o.offer),
+        h2('How to apply'), p('Apply online on this page with your details and documents. We email you when your application is received and at each stage after that, including when an application is not taken forward.')],
+      related: [h2('More at Smartious'), links([{ href: '/careers', label: 'All open positions' }, ...OPENINGS.filter(x => x.slug !== o.slug).slice(0, 8).map(x => ({ href: openingPath(x), label: x.title, note: openingLocation(x) }))])],
+      ld: [jobPostingLd(o, ORIGIN)] })
+  }
+  add({ path: '/careers', title: CAREERS_META.title, desc: CAREERS_META.desc,
+    h1: 'Teach live, small classes of motivated students, from wherever you are', src: ['src/data/careers.js', 'src/pages/CareersPage.jsx'], noReviews: true,
     body: [
       p('Smartious teaches Cambridge, Pearson Edexcel, IB and AP students in more than forty countries, live. We hire subject specialists who teach well on camera, mark carefully and care about each learner.'),
-      h2('Positions'), links(JOB_POSITIONS.map(x => ({ href: '/careers', label: x.label, note: x.hint }))),
+      h2('Open positions'),
+      OPENINGS.length ? links(OPENINGS.map(o => ({ href: openingPath(o), label: o.title, note: [openingLocation(o), employmentLabel(o.employment), o.summary].filter(Boolean).join('. ') })))
+        : p('We have no advertised positions today. You can still apply for future consideration.'),
+      h2('Apply for future consideration'), p('If your role is not listed, apply without choosing a position. We keep your application on file and contact you when a teaching or non-teaching role that matches your experience opens.'),
+      h2('Kinds of role'), links(JOB_POSITIONS.map(x => ({ href: '/careers', label: x.label, note: x.hint }))),
       h2('How we hire'), p('Apply with your details, subjects, documents and a demo lesson; we screen qualifications and documents; subject leads review the demo lesson; we interview; and we make an offer once safeguarding checks are complete.'),
       h2('Documents to have ready'), links(APPLICANT_DOCS.map(d => ({ href: '/careers', label: d.label + (d.required ? '' : ' (optional)'), note: d.hint }))),
       p('And a demo lesson of 10 to 20 minutes taught online, as a video file or a link.'),
@@ -1011,6 +1046,12 @@ function render(pg) {
     // The hero image is the largest thing on the page: fetch it early.
     html = html.replace('</head>', () => `  <link rel="preload" as="image" href="${esc(pg.image.src)}" fetchpriority="high"/>\n</head>`)
   }
+  if (pg.absImage) {
+    html = setMeta(html, 'property', 'og:image', pg.absImage.src)
+    html = setMeta(html, 'property', 'og:image:alt', pg.absImage.alt)
+    html = setMeta(html, 'name', 'twitter:image', pg.absImage.src)
+    html = html.replace(/\s*<meta property="og:image:(width|height)" content="[^"]*"\s*\/?>/g, '')
+  }
   const alt = (ALTERNATES.get(pg.path) || []).map(a => `<link rel="alternate" hreflang="${a.hreflang}" href="${a.href}"/>`).join('\n  ')
   const lds = [crumbLd(pg), faqLd(pg.faqs), ...(pg.ld || [])].filter(Boolean).map(ldTag).join('\n  ')
   html = html.replace('</head>', () => `  <link rel="canonical" href="${url}"/>\n  ${alt ? alt + '\n  ' : ''}${lds}\n  ${STYLE}\n</head>`)
@@ -1022,7 +1063,7 @@ function render(pg) {
   // Visible rating and one parent quote (text only, no review markup).
   const rv = GOOGLE_REVIEWS[reviewOffset(pg.path)]
   const reviews = ar ? '' : `${h2('What parents say')}<p>Rated ${GOOGLE_RATING.stars} out of 5 on Google from ${GOOGLE_RATING.count}+ reviews. <a href="${GOOGLE_PROFILE_URL}" rel="noopener">Read our Google reviews</a></p><blockquote>&ldquo;${esc(rv.text)}&rdquo; &mdash; ${esc(rv.name)}, Google review</blockquote>`
-  const body = `<div id="seo-static"${ar ? ' lang="ar" dir="rtl"' : ''}>${nav}<main>${main}${reviews}</main>${h2(ar ? 'ابدأ مع Smartious' : 'Start with Smartious')}${links(CTA_LINKS)}${foot}</div>`
+  const body = `<div id="seo-static"${ar ? ' lang="ar" dir="rtl"' : ''}>${nav}<main>${main}${pg.noReviews ? '' : reviews}</main>${h2(ar ? 'ابدأ مع Smartious' : 'Start with Smartious')}${links(CTA_LINKS)}${foot}</div>`
   // Function replacements: page text may contain "$`" or "$'", which a
   // string replacement expands into the rest of the document.
   return html.replace('<div id="root"></div>', () => body + '<div id="root"></div>')
@@ -1054,7 +1095,7 @@ const gitDate = (file) => {
   }
   return GIT_DATES.get(file)
 }
-const lastmod = (pg) => (pg.src && pg.src.length ? pg.src : ['src/pages/LandingPage.jsx']).map(gitDate).sort().pop()
+const lastmod = (pg) => /^\d{4}-\d{2}-\d{2}$/.test(pg.lastmod || '') ? pg.lastmod : (pg.src && pg.src.length ? pg.src : ['src/pages/LandingPage.jsx']).map(gitDate).sort().pop()
 const sm = '<?xml version="1.0" encoding="UTF-8"?>\n' +
   '<!-- GENERATED by scripts/seo-static.mjs at build time: every indexable page with static HTML. Do not edit by hand. -->\n' +
   '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n' +
