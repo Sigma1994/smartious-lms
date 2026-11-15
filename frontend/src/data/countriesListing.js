@@ -26,6 +26,7 @@ export const COUNTRY_PLATES = [
   { slug: 'morocco', name: 'Morocco', region: 'North Africa', cities: 'Casablanca, Rabat, Marrakech', code: 'MA' },
   { slug: 'tanzania', name: 'Tanzania', region: 'East Africa', cities: 'Dar es Salaam, Arusha, Dodoma', code: 'TZ' },
   { slug: 'belgium', name: 'Belgium', region: 'Europe', cities: 'Brussels, Antwerp, Ghent', code: 'BE' },
+  { slug: 'bolivia', name: 'Bolivia', region: 'South America', cities: 'La Paz, Santa Cruz, Cochabamba', code: 'BO' },
   { slug: 'albania', name: 'Albania', region: 'Europe', cities: 'Tirana, Durrës, Vlorë', code: 'AL' },
   { slug: 'algeria', name: 'Algeria', region: 'North Africa', cities: 'Algiers, Oran, Hassi Messaoud', code: 'DZ' },
   { slug: 'angola', name: 'Angola', region: 'Southern Africa', cities: 'Luanda, Lobito, Benguela', code: 'AO' },
