@@ -13894,37 +13894,16 @@ export default function LandingPage() {
 
       {page === 'virtual-school-kenya' && (
         <>
-          {/* HERO */}
-          <section className="sec" style={{position:'relative',background:`linear-gradient(135deg, ${V.ink} 0%, ${V.cr} 100%)`,color:'#fff',padding:'80px 0 64px',overflow:'hidden'}}>
-            <div className="wrap" style={{maxWidth:1080,margin:'0 auto',position:'relative',zIndex:2}}>
-              <div className="eyebrow" style={{color:V.gold3,marginBottom:12,letterSpacing:'.14em'}}>Online school founded in Nairobi in 2018 &middot; Virtual school &middot; Homeschool</div>
-              <h1 style={{fontFamily:"'Source Serif 4',Georgia,serif",fontSize:'clamp(2.4rem, 5vw, 3.6rem)',fontWeight:400,color:'#fff',lineHeight:1.05,marginBottom:22,letterSpacing:'-.01em',maxWidth:920}}>
-                <em style={{color:V.gold3,fontStyle:'italic'}}>Online &amp; Virtual School</em> in Kenya for <em style={{color:V.gold3,fontStyle:'italic'}}>CBC, IGCSE, A-Level &amp; IB</em>
-              </h1>
-              <p style={{fontSize:17,color:'rgba(255,255,255,.92)',lineHeight:1.7,maxWidth:820,marginBottom:32}}>
-                Kenya-based, Kenya-founded, Kenya-operating. Live small-group classes 4-6 students. Cambridge IGCSE, A-Level, Pearson Edexcel International, IB Diploma, American AP, Ontario OSSD, and Kenya CBC. Two Nairobi centres for in-person supplementation. Taught from Nairobi on the Kenyan school day.
-              </p>
-              <div style={{display:'flex',gap:14,flexWrap:'wrap',marginBottom:24}}>
-                <a className="lp-btnlink" href={'/assessment'} onClick={linkClick(() => nav('/assessment'))}
-                  style={{background:V.gold3,color:V.ink,border:'none',padding:'18px 36px',borderRadius:10,fontSize:16,fontWeight:800,cursor:'pointer',display:'inline-flex',alignItems:'center',gap:10,boxShadow:'0 8px 24px rgba(201,151,58,.35)',transition:'all .18s ease'}}
-                  onMouseEnter={(e) => { e.currentTarget.style.transform = 'translateY(-2px)'; e.currentTarget.style.boxShadow = '0 12px 32px rgba(201,151,58,.5)' }}
-                  onMouseLeave={(e) => { e.currentTarget.style.transform = 'translateY(0)'; e.currentTarget.style.boxShadow = '0 8px 24px rgba(201,151,58,.35)' }}>
-                  Book assessment
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-                </a>
-                <a className="lp-btnlink" href={'/assessment'} onClick={linkClick(() => nav('/assessment'))}
-                  style={{background:'transparent',color:'#fff',border:'2px solid rgba(255,255,255,.55)',padding:'16px 32px',borderRadius:10,fontSize:16,fontWeight:700,cursor:'pointer',display:'inline-flex',alignItems:'center',gap:10,transition:'all .18s ease'}}
-                  onMouseEnter={(e) => { e.currentTarget.style.borderColor = V.gold3; e.currentTarget.style.color = V.gold3 }}
-                  onMouseLeave={(e) => { e.currentTarget.style.borderColor = 'rgba(255,255,255,.55)'; e.currentTarget.style.color = '#fff' }}>
-                  Book Free Consultation
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-                </a>
-              </div>
-              <div style={{fontSize:13,color:'rgba(255,255,255,.7)',letterSpacing:'.02em'}}>
-                Established in 2018 &middot; Over 3,421 students educated &middot; Families in more than 40 countries &middot; Two Nairobi centres (Diamond Plaza, Parklands &amp; Karen West) &middot; From USD 423/month personalized
-              </div>
-            </div>
-          </section>
+          {/* HERO (components/CountryArtHero.jsx; the Kenya artwork, public/images/countries/kenya-art-*.webp) */}
+          <CountryArtHero nav={nav} slug="kenya"
+            eyebrow="Founded in Nairobi in 2018 · Online school · Virtual school · Homeschool"
+            lead="Online & Virtual School in" name="Kenya"
+            subhead="Live small-group classes of 4-6 students in CBC, Cambridge IGCSE and A-Level, Pearson Edexcel, IB and American AP, taught from Nairobi on the Kenyan school day. Two Nairobi centres for in-person support."
+            cities={['CBC', 'IGCSE', 'A-Level', 'Edexcel', 'IB', 'American AP']} chipsLabel="Curricula we teach"
+            primary={{ label: 'Book assessment', href: '/assessment' }}
+            secondary={{ label: 'View pricing', href: '/pricing' }}
+            note="Established in 2018 · Two Nairobi centres (Diamond Plaza, Parklands and Karen West) · From USD 423/month"
+            alt="Online and virtual school in Kenya: live classes with expert teachers"/>
 
           {/* THE 10 WAYS SMARTIOUS WINS */}
           <section className="sec" style={{background:V.bone,paddingTop:64,paddingBottom:48}}><div className="wrap">
