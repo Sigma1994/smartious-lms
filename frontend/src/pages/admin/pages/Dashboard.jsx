@@ -51,6 +51,7 @@ import ClubsModule from './modules/ClubsModule.jsx'
 import AnnouncementsModule from './modules/AnnouncementsModule.jsx'
 import StudioModule from './modules/StudioModule.jsx'
 import LeadsModule from './modules/LeadsModule.jsx'
+import DownloadsModule from './modules/DownloadsModule.jsx'
 import SettingsModule from './modules/SettingsModule.jsx'
 import { LeaveModule, ProgrammesModule, GroupRoomsModule, WebsiteModule, MshauriModule, SuggestionsModule } from './modules/MiscModules.jsx'
 
@@ -91,7 +92,7 @@ const NAV_SECTIONS = {
     { label: 'Teaching',    items: ['liveclasses', 'clubs', 'grouprooms', 'curriculum', 'oversight', 'dosattend', 'exams', 'virtuallab'] },
     { label: 'Question Bank', items: ['questionbank'] },
     { label: 'Quality',     items: ['qaoverview', 'teacherprofiles', 'tdp', 'accreditations'] },
-    { label: 'Marketing',   items: ['leads', 'studio'] },
+    { label: 'Marketing',   items: ['leads', 'downloads', 'studio'] },
     { label: 'System',      items: ['userlogs', 'billing', 'website', 'settings', 'ai', 'suggestions'] },
     { label: 'Me',          items: ['myprofile', 'mypayslips', 'mystafffile'] },
   ],
@@ -104,7 +105,7 @@ const NAV_SECTIONS = {
   ],
   sales: [
     { label: 'Overview',    items: ['dashboard', 'salesperf'] },
-    { label: 'CRM',         items: ['crm', 'leads'] },
+    { label: 'CRM',         items: ['crm', 'leads', 'downloads'] },
     { label: 'Billing',     items: ['billing'] },
     { label: 'Admissions',  items: ['assessment', 'frontdesk', 'communication'] },
     { label: 'Content',     items: ['documents'] },
@@ -486,6 +487,7 @@ export default function AdminDashboard({ page, setPage, userStats, pendingAlloca
         {safePage === 'careers' && <CareersModule toast={toast} />}
         {safePage === 'partnerships' && <PartnershipsModule toast={toast} />}
         {safePage === 'leads' && <LeadsModule toast={toast} />}
+        {safePage === 'downloads' && <DownloadsModule toast={toast} />}
         {safePage === 'teaching' && <TeachingLauncher />}
         {safePage === 'documents' && <DocumentsModule toast={toast} />}
         {safePage === 'teacherprofiles' && <TeamProfilesModule toast={toast} />}

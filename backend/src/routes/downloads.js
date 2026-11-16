@@ -249,11 +249,15 @@ router.get('/', auth, STAFF, async (req, res) => {
     const f = staffFilter(req.query)
     const page = Math.max(1, parseInt(req.query.page, 10) || 1), size = 50
     const D = Download()
-    const [rows, total] = await Promise.all([
+    // The three tiles count across the current document and search, whatever the marketing filter.
+    const base = staffFilter({ ...req.query, consent: 'all' })
+    const [rows, total, all, consent] = await Promise.all([
       D.find(f).sort({ lastDownloadAt: -1 }).skip((page - 1) * size).limit(size).lean(),
       D.countDocuments(f),
+      D.countDocuments(base),
+      D.countDocuments({ ...base, consent: true }),
     ])
-    return ok(res, { items: rows.map(shape), total, page, pages: Math.ceil(total / size), docs: Object.entries(DOCS).map(([key, d]) => ({ key, title: d.title })) })
+    return ok(res, { items: rows.map(shape), total, page, pages: Math.ceil(total / size) || 1, counts: { all, consent, noConsent: all - consent }, docs: Object.entries(DOCS).map(([key, d]) => ({ key, title: d.title })) })
   } catch (e) { return fail(res, 500, 'Could not load downloads.') }
 })
 
