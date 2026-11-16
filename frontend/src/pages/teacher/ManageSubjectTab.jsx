@@ -20,6 +20,7 @@
  * exposes `api` differently, adjust the import.
  */
 
+import RecordingPlayer from '../../components/RecordingPlayer.jsx'
 import { useState, useEffect, useMemo, useCallback } from 'react'
 import { api } from '../../context/ctx.jsx'
 // Notes preview renders with the SAME engine as the student Lesson
@@ -1729,9 +1730,9 @@ function StudentPreviewModal({ lesson, subjectName, onClose }) {
           <div style={{ borderRadius: 14, overflow: 'hidden', border: '1px solid rgba(228,198,137,.12)' }}>
             <div style={{ width: '100%', ...(pane === 'notes' ? { height: 'min(68vh, 680px)', background: '#525659', display: 'flex' } : { aspectRatio: '16 / 9', background: '#000' }) }}>
               {pane === 'video' && active && active.source === 'recording' && (
-                <video key={active.r2Url} src={active.r2Url} poster={active.posterUrl || undefined}
-                  controls controlsList="nodownload" playsInline
-                  style={{ width: '100%', height: '100%', display: 'block', background: '#000', objectFit: 'contain' }} />
+                <RecordingPlayer key={active.r2Url} src={active.r2Url} poster={active.posterUrl}
+                  title={active.title || lesson.title}
+                  durationSec={active.durationSec || (active.durationMins || 0) * 60} />
               )}
               {pane === 'video' && active && active.source !== 'recording' && (
                 <iframe key={active.embedId}
