@@ -59,6 +59,8 @@ export const HUB_TITLES = Object.fromEntries(HUBS.map(([slug, name, h]) => ['/on
 HUB_TITLES['/online-school/uae'] = 'Online School & Home Schooling in UAE | Fees from AED 1,553'
 HUB_TITLES['/online-school/singapore'] = 'Online School & Homeschool in Singapore | Live IGCSE & A-Level'
 HUB_TITLES['/online-school/united-kingdom'] = 'Online School UK | Live British IGCSE & A-Level Classes'
+// Rwanda's own tuned title (src/data/rwandaCities.js RWANDA_COUNTRY.seoTitle).
+HUB_TITLES['/online-school/rwanda'] = 'Homeschooling & Online School in Rwanda | Live IGCSE'
 // USA and Canada lead with the American curriculum and the OSSD (src/data/naFocus.js).
 HUB_TITLES['/online-school/usa'] = 'K-12 Online School in the USA | American Curriculum & AP'
 HUB_TITLES['/online-school/canada'] = 'Online OSSD School & Homeschool in Canada | Smartious'

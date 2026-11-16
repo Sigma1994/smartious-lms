@@ -497,4 +497,108 @@ export const ARTICLES_PART_9 = {
       { name: 'Best Homeschooling Curriculum in Kenya: CBC vs Cambridge', slug: 'cbc-vs-cambridge-kenya', note: 'A side-by-side comparison.' },
     ],
   },
+  // ═══════════════ SAUDI ARABIA: HOW TO COMPARE ONLINE SCHOOLS (Nov 2026) ═══════════════
+  // Targets "best online school in Saudi Arabia" and "online schools in Saudi Arabia". No
+  // ranking and no claim to be the best, like the Kenya guide above.
+  'best-online-schools-saudi-arabia': {
+    cat: 'online-school', country: 'saudi-arabia',
+    img: 'linear-gradient(135deg,#0A1A10,#8B1A2E)', splash: IMG_GULF, splashAlt: 'A student in Saudi Arabia in a live online lesson at home',
+    t: 'Best Online Schools in Saudi Arabia: How to Compare Them (2026)',
+    date: 'November 2026 · 9 min read',
+    ...AUTHOR,
+    metaTitle: 'Best Online Schools in Saudi Arabia: How to Compare (2026)',
+    metaDesc: 'How to choose the best online school in Saudi Arabia: live teaching, American or British curriculum, exams, equivalency, timetable and fees. A parent checklist.',
+    intro: "Parents searching for the best online school in Saudi Arabia find lists that disagree with each other, and many are written by the schools themselves. This guide does not crown a winner. It gives you the eight checks that separate a serious online school from a weak one, with the questions to ask, and says plainly where Smartious stands on each so you can compare us on the same terms as anyone else.",
+    sections: [
+      { h: "First: are you looking for your child’s own school online?", p: "Some parents search for online school because their child’s school has moved lessons online for a day or a week. If that is you, the place to look is your school’s own platform or messages from the school, or the Ministry’s Madrasati platform for schools that use it. This guide is for families choosing a full-time online school, where a child is taught live at home all year instead of attending a campus." },
+      { h: "What “best” should mean", p: "There is no official ranking of online schools in Saudi Arabia, and no single school is best for every child. A list that names a winner is usually written by the winner. The useful question is which school is best for your child, and that comes down to a handful of things you can check yourself before paying anything." },
+      { h: "1. Who teaches, and is it live?", p: "Ask how many lessons a week are taught live by a teacher, and how many are recorded videos or self-study. Ask whether the same subject teacher stays with the class all term, and what the teachers’ qualifications are. A school that teaches live on a timetable can show you that timetable. At Smartious every lesson is live with a qualified subject teacher, and every lesson is recorded so a student can catch up." },
+      { h: "2. Which curriculum, and where does it lead?", p: "Families in Saudi Arabia usually choose between the British route (Cambridge or Pearson Edexcel IGCSE and A Level), the American curriculum with AP, and the IB. The right one depends on where your child may study later and on what a future school would accept if you move. Ask each school which exam boards its students sit, and ask for the subject list for your child’s year. Smartious teaches Cambridge, Pearson Edexcel, IB and American programmes." },
+      { h: "3. What is the school’s standing in Saudi Arabia?", p: "Schools in Saudi Arabia are licensed by the Ministry of Education. An online school based abroad is not a licensed school in Saudi Arabia, whatever its website suggests, so ask every provider where it is registered and whether it claims any approval here. Smartious is based in Nairobi, Kenya, and does not claim licensing or approval from the Saudi Ministry of Education. If your child may later join a school or university in Saudi Arabia, check the Ministry’s certificate equivalency rules early, at moe.gov.sa, and ask the school or university what it will need." },
+      { h: "4. How are exams handled?", p: "Written exams are sat in person. Students of online schools sit Cambridge and Pearson Edexcel exams as private candidates at authorised centres, such as the British Council in Saudi Arabia, and receive the same certificates as school candidates. Ask who makes the entry, where your child will sit, what it costs and when the deadline falls. Some centres cannot offer practical, speaking or coursework components to private candidates, so check before choosing subjects." },
+      { h: "5. Does the timetable fit your week?", p: "Ask for lesson times in local time, and how the timetable fits the Sunday to Thursday week. Saudi Arabia is on Arabia Standard Time, the same clock as Nairobi, so Smartious lessons run in the Riyadh school day. Ask what happens when a lesson is missed, and whether recordings are available." },
+      { h: "6. How will you know it is working?", p: "Look for regular tests, marked work returned with comments, and a written report each term. Ask to see a sample report, and ask what records of study the school provides, because a future school or the Ministry may ask for them. Smartious families get weekly tests, an end-of-term examination, a written report and a parent portal." },
+      { h: "7. How big are the classes?", p: "Ask for the usual class size and the largest it can reach. Small groups let a teacher notice a child who has gone quiet, which is harder to do on screen than in a room. One-to-one lessons suit a child with specific gaps or an exam close by." },
+      { h: "8. What does it really cost?", p: "Ask for the full cost for your child’s level for a year: tuition, registration, books, exam entry fees and any extras, and whether fees are monthly or termly. Compare schools on the same basis. Smartious fees start from USD 423 a month for Primary, payable termly, and vary by curriculum and level. With the riyal at SAR 3.75 to the dollar, that is about SAR 1,586 a month (approximate, October 2026). Exam board fees are paid separately to the centre." },
+      { h: "A short checklist to take to any school", p: "Is every lesson live, and who teaches it? Which curriculum and exam board? Where is the school registered, and does it claim any approval in Saudi Arabia? Who enters my child for exams, and where? What time are lessons in local time? What reports and records will I receive? What is the full yearly cost? If a school answers all seven clearly, it deserves to be on your shortlist." },
+    ],
+    faqs: [
+      { q: "Which is the best online school in Saudi Arabia?", a: "There is no official ranking, and the best school depends on your child. Compare schools on live teaching, curriculum, exam arrangements, timetable, reports, class size and total cost, and ask where each is registered. Smartious teaches live classes in Cambridge, Pearson Edexcel, IB and American programmes on the same clock as Riyadh and Jeddah." },
+      { q: "Is an online school recognised in Saudi Arabia?", a: "An online school based abroad is not licensed by the Saudi Ministry of Education, and Smartious does not claim to be. What a university or school looks at is the qualification, such as IGCSE, A Level or AP results, and the Ministry’s equivalency rules. Check those rules at moe.gov.sa and with the institution your child may join." },
+      { q: "How much do online schools in Saudi Arabia cost?", a: "Fees vary widely. Smartious starts from USD 423 a month for Primary, payable termly, about SAR 1,586 (approximate, October 2026). Fees vary by curriculum and level, and exam board fees are separate." },
+      { q: "Where do online school students sit exams in Saudi Arabia?", a: "As private candidates at authorised centres, such as the British Council in Saudi Arabia. The family registers with the centre; we help plan subjects, series and deadlines." },
+      { q: "How do we start with Smartious?", a: "Every student starts with a placement assessment, so we can place them at the right level. Book it on our assessment page, or message admissions on WhatsApp at +254 745 021 212. Our next intake is Term 2, starting on 5 January 2027." },
+    ],
+    conclusion: "The best online school in Saudi Arabia is the one that teaches your child live, in the curriculum that leads where they want to go, on a timetable that fits your week, and is straight with you about its standing, exams and cost. Ask every school the same questions, ours included. If you would like to see how we answer them for your child, book a placement assessment.",
+    countryLinksHeading: 'Smartious in Saudi Arabia',
+    countryLinks: [
+      { name: 'Online school and homeschooling in Saudi Arabia', slug: 'saudi-arabia', note: 'Programmes, timetable and fees for families in Saudi Arabia.' },
+    ],
+    pageLinksHeading: 'City pages and next steps',
+    pageLinks: [
+      { name: 'Online school in Riyadh', href: '/homeschool-riyadh-sa', note: 'Live classes for Riyadh families.' },
+      { name: 'Online school in Jeddah', href: '/homeschool-jeddah-sa', note: 'Live classes for Jeddah families.' },
+      { name: 'Online school in Al Khobar and Dammam', href: '/homeschool-al-khobar-sa', note: 'For the Eastern Province.' },
+      ASSESS, PRICING, WHATSAPP,
+    ],
+    articleLinksHeading: 'Read next',
+    articleLinks: [
+      { name: 'Saudi MoE Equivalency for IGCSE and A Level', slug: 'saudi-moe-equivalency-igcse', note: 'What to check, and when.' },
+      { name: 'Online School Fees in Saudi Arabia', slug: 'online-school-fees-saudi-arabia', note: 'What a year costs, in SAR.' },
+      { name: 'IGCSE Exam Centres in the Gulf', slug: 'igcse-exam-centres-gulf', note: 'How private candidates register.' },
+      { name: 'January 2027 Intake: Saudi Arabia', slug: 'january-2027-intake-saudi-arabia', note: 'Start on 5 January 2027.' },
+    ],
+  },
+
+  // ═══════════════ QATAR: HOW TO COMPARE ONLINE SCHOOLS (Nov 2026) ═══════════════
+  // Targets "best online school in Qatar" and "online schools in Qatar". No
+  // ranking and no claim to be the best, like the Kenya guide above.
+  'best-online-schools-qatar': {
+    cat: 'online-school', country: 'qatar',
+    img: 'linear-gradient(135deg,#0A1A10,#8B1A2E)', splash: IMG_GULF, splashAlt: 'A student in Qatar in a live online lesson at home',
+    t: 'Best Online Schools in Qatar: How to Compare Them (2026)',
+    date: 'November 2026 · 9 min read',
+    ...AUTHOR,
+    metaTitle: 'Best Online Schools in Qatar: How to Compare (2026)',
+    metaDesc: 'How to choose the best online school in Qatar: live teaching, American or British curriculum, exams, equivalency, timetable and fees. A parent checklist.',
+    intro: "Parents searching for the best online school in Qatar find lists that disagree with each other, and many are written by the schools themselves. This guide does not crown a winner. It gives you the eight checks that separate a serious online school from a weak one, with the questions to ask, and says plainly where Smartious stands on each so you can compare us on the same terms as anyone else.",
+    sections: [
+      { h: "First: are you looking for your child’s own school online?", p: "Some parents search for online school because their child’s school has moved lessons online for a day or a week. If that is you, the place to look is your school’s own platform or messages from the school. This guide is for families choosing a full-time online school, where a child is taught live at home all year instead of attending a campus." },
+      { h: "What “best” should mean", p: "There is no official ranking of online schools in Qatar, and no single school is best for every child. A list that names a winner is usually written by the winner. The useful question is which school is best for your child, and that comes down to a handful of things you can check yourself before paying anything." },
+      { h: "1. Who teaches, and is it live?", p: "Ask how many lessons a week are taught live by a teacher, and how many are recorded videos or self-study. Ask whether the same subject teacher stays with the class all term, and what the teachers’ qualifications are. A school that teaches live on a timetable can show you that timetable. At Smartious every lesson is live with a qualified subject teacher, and every lesson is recorded so a student can catch up." },
+      { h: "2. Which curriculum, and where does it lead?", p: "Families in Qatar usually choose between the British route (Cambridge or Pearson Edexcel IGCSE and A Level), the American curriculum with AP, and the IB. The right one depends on where your child may study later and on what a future school would accept if you move. Ask each school which exam boards its students sit, and ask for the subject list for your child’s year. Smartious teaches Cambridge, Pearson Edexcel, IB and American programmes." },
+      { h: "3. What is the school’s standing in Qatar?", p: "Schools in Qatar are licensed by the Ministry of Education and Higher Education (MOEHE). An online school based abroad is not a licensed school in Qatar, whatever its website suggests, so ask every provider where it is registered and whether it claims any approval here. Smartious is based in Nairobi, Kenya, and does not claim licensing or approval from the MOEHE. If your child may later join a school or university in Qatar, check the Ministry’s certificate equivalency rules early, at edu.gov.qa, and ask the school or university what it will need." },
+      { h: "4. How are exams handled?", p: "Written exams are sat in person. Students of online schools sit Cambridge and Pearson Edexcel exams as private candidates at authorised centres, such as the British Council in Qatar, and receive the same certificates as school candidates. Ask who makes the entry, where your child will sit, what it costs and when the deadline falls. Some centres cannot offer practical, speaking or coursework components to private candidates, so check before choosing subjects." },
+      { h: "5. Does the timetable fit your week?", p: "Ask for lesson times in local time, and how the timetable fits the Sunday to Thursday week. Qatar is on Arabia Standard Time, the same clock as Nairobi, so Smartious lessons run in the Doha school day. Ask what happens when a lesson is missed, and whether recordings are available." },
+      { h: "6. How will you know it is working?", p: "Look for regular tests, marked work returned with comments, and a written report each term. Ask to see a sample report, and ask what records of study the school provides, because a future school or the Ministry may ask for them. Smartious families get weekly tests, an end-of-term examination, a written report and a parent portal." },
+      { h: "7. How big are the classes?", p: "Ask for the usual class size and the largest it can reach. Small groups let a teacher notice a child who has gone quiet, which is harder to do on screen than in a room. One-to-one lessons suit a child with specific gaps or an exam close by." },
+      { h: "8. What does it really cost?", p: "Ask for the full cost for your child’s level for a year: tuition, registration, books, exam entry fees and any extras, and whether fees are monthly or termly. Compare schools on the same basis. Smartious fees start from USD 423 a month for Primary, payable termly, and vary by curriculum and level. With the riyal at QAR 3.64 to the dollar, that is about QAR 1,540 a month (approximate, October 2026). Exam board fees are paid separately to the centre." },
+      { h: "A short checklist to take to any school", p: "Is every lesson live, and who teaches it? Which curriculum and exam board? Where is the school registered, and does it claim any approval in Qatar? Who enters my child for exams, and where? What time are lessons in local time? What reports and records will I receive? What is the full yearly cost? If a school answers all seven clearly, it deserves to be on your shortlist." },
+    ],
+    faqs: [
+      { q: "Which is the best online school in Qatar?", a: "There is no official ranking, and the best school depends on your child. Compare schools on live teaching, curriculum, exam arrangements, timetable, reports, class size and total cost, and ask where each is registered. Smartious teaches live classes in Cambridge, Pearson Edexcel, IB and American programmes on the same clock as Doha." },
+      { q: "Is an online school recognised in Qatar?", a: "An online school based abroad is not licensed by the MOEHE, and Smartious does not claim to be. What a university or school looks at is the qualification, such as IGCSE, A Level or AP results, and the Ministry’s equivalency rules. Check those rules at edu.gov.qa and with the institution your child may join." },
+      { q: "How much do online schools in Qatar cost?", a: "Fees vary widely. Smartious starts from USD 423 a month for Primary, payable termly, about QAR 1,540 (approximate, October 2026). Fees vary by curriculum and level, and exam board fees are separate." },
+      { q: "Where do online school students sit exams in Qatar?", a: "As private candidates at authorised centres, such as the British Council in Qatar. The family registers with the centre; we help plan subjects, series and deadlines." },
+      { q: "How do we start with Smartious?", a: "Every student starts with a placement assessment, so we can place them at the right level. Book it on our assessment page, or message admissions on WhatsApp at +254 745 021 212. Our next intake is Term 2, starting on 5 January 2027." },
+    ],
+    conclusion: "The best online school in Qatar is the one that teaches your child live, in the curriculum that leads where they want to go, on a timetable that fits your week, and is straight with you about its standing, exams and cost. Ask every school the same questions, ours included. If you would like to see how we answer them for your child, book a placement assessment.",
+    countryLinksHeading: 'Smartious in Qatar',
+    countryLinks: [
+      { name: 'Online school and homeschooling in Qatar', slug: 'qatar', note: 'Programmes, timetable and fees for families in Qatar.' },
+    ],
+    pageLinksHeading: 'City pages and next steps',
+    pageLinks: [
+      { name: 'Online school in Doha', href: '/homeschool-doha-qa', note: 'Live classes for Doha families.' },
+      { name: 'Online school in Al Wakrah', href: '/homeschool-al-wakrah-qa', note: 'For Al Wakrah families.' },
+      { name: 'Online school in Lusail', href: '/homeschool-lusail-qa', note: 'For Lusail families.' },
+      ASSESS, PRICING, WHATSAPP,
+    ],
+    articleLinksHeading: 'Read next',
+    articleLinks: [
+      { name: 'Online School in Qatar: A Guide for Parents', slug: 'online-school-qatar-guide', note: 'Regulation, exams and the school day.' },
+      { name: 'IGCSE Exam Centres in the Gulf', slug: 'igcse-exam-centres-gulf', note: 'How private candidates register.' },
+      { name: 'Returning to School After Homeschooling in the Gulf', slug: 'return-to-school-after-homeschooling-gulf', note: 'Re-enrolment and transfer.' },
+    ],
+  },
 }

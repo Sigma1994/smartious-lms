@@ -4394,8 +4394,8 @@ export default function LandingPage() {
       metaDesc  = c.seoDesc || ''
     }
   } else if (page === 'homeschooling-rwanda') {
-    metaTitle = 'Online School, Virtual School & Homeschool for Rwandan Families — Cambridge IGCSE & A-Level | Smartious'
-    metaDesc  = 'Online, virtual school & homeschool. Live online Cambridge IGCSE and A-Level for Rwandan families across Kigali, Huye, Musanze, Rubavu. Green Hills Academy / ICS Kigali alternative. Kigali Smart City infrastructure. From USD 423/month.'
+    metaTitle = RWANDA_COUNTRY?.seoTitle || 'Homeschooling & Online School in Rwanda | Smartious'
+    metaDesc  = RWANDA_COUNTRY?.seoDesc || 'Live online Cambridge IGCSE and A-Level for Rwandan families across Kigali, Huye, Musanze, Rubavu. From USD 423/month.'
   } else if (page === 'rwanda-city' && currentRwandaCity) {
     const c = RWANDA_CITIES.find(x => x.slug === currentRwandaCity)
     if (c) {

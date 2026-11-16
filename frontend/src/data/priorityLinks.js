@@ -2,7 +2,7 @@
    priorityLinks.js — internal links to the priority markets
    ───────────────────────────────────────────────────────────────────
    The country hubs and main city pages for the January 2027 intake
-   markets (the Gulf, Nigeria and Kenya), plus Hong Kong, where the site
+   markets (the Gulf, Nigeria and Kenya), Rwanda, plus Hong Kong, where the site
    already ranks for "homeschool" and "online school", and Tbilisi and Atlanta
    (Georgia the country and Georgia, USA). The city links are used by the
    home page and the footer in LandingPage.jsx; both lists are used by
@@ -21,6 +21,7 @@ export const PRIORITY_HUB_LINKS = [
   ['/online-school/oman', 'Oman'],
   ['/online-school/nigeria', 'Nigeria'],
   ['/online-school/kenya', 'Kenya'],
+  ['/online-school/rwanda', 'Rwanda'],
 ]
 
 export const PRIORITY_CITY_LINKS = [
@@ -39,6 +40,7 @@ export const PRIORITY_CITY_LINKS = [
   ['/homeschool-port-harcourt-ng', 'Port Harcourt'],
   ['/homeschool-nairobi', 'Nairobi'],
   ['/homeschool-mombasa', 'Mombasa'],
+  ['/homeschool-kigali-rw', 'Kigali'],
   ['/homeschool-hong-kong-cn', 'Hong Kong'],
   ['/homeschool-tbilisi-ge', 'Tbilisi, Georgia'],
   ['/homeschool-atlanta-ga', 'Atlanta, Georgia (USA)'],
