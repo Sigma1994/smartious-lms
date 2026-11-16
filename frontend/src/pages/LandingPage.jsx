@@ -5558,10 +5558,10 @@ export default function LandingPage() {
                 </div>
               )}
             </div>
-            {/* Resources dropdown — Student Handbook (PDF), Careers, Partnerships, FAQ */}
+            {/* Resources dropdown — Student Handbook (PDF), Virtual Lab, Partnerships, FAQ */}
             <div ref={resourcesRef} style={{position:'relative'}}>
               <div
-                className={`nl${['careers','partnerships','partnership-type','faq'].includes(page) ? ' on' : ''}`}
+                className={`nl${['virtual-lab','partnerships','partnership-type','faq'].includes(page) ? ' on' : ''}`}
                 onClick={() => setResourcesMenuOpen(o => !o)}
                 style={{display:'inline-flex',alignItems:'center',gap:5}}
                 aria-expanded={resourcesMenuOpen}
@@ -5580,7 +5580,7 @@ export default function LandingPage() {
                 }}>
                   {[
                     {l:'Student Handbook 2027', file:'/smartious-student-handbook-2027.pdf', sub:'How school works at Smartious (PDF)'},
-                    {l:'Careers', id:'careers', sub:'Teach and work with us'},
+                    {l:'Virtual Lab', id:'virtual-lab', sub:'Experiments and 3D models'},
                     {l:'Partnerships', id:'partnerships', sub:'Schools, centres and organisations'},
                     {l:'FAQ', id:'faq', sub:'Answers to common questions'},
                   ].map(item => (
@@ -5599,7 +5599,7 @@ export default function LandingPage() {
                 </div>
               )}
             </div>
-            {[['Virtual Lab','virtual-lab'],['Our Team','teachers'],['Pricing','pricing']].map(([l,id]) => (
+            {[['Careers','careers'],['Our Team','teachers'],['Pricing','pricing']].map(([l,id]) => (
               <a key={id} href={pageToPath(id)} className={`nl${page===id?' on':''}`} onClick={e => { e.preventDefault(); P(id) }}>{l}</a>
             ))}
           </div>
