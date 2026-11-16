@@ -15,6 +15,7 @@ import { api } from '../context/ctx.jsx'
 
 const TITLES = {
   'student-handbook': 'Student Handbook 2027',
+  'fee-structure': 'Fee Structure 2027',
   'fee-guide': 'Fee Guide 2026 to 2027',
   'portfolio': 'Company Portfolio 2026',
 }

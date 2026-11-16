@@ -2476,7 +2476,7 @@ export default function LandingPage() {
   const openGate = (key) => (e) => { if (e) e.preventDefault(); setGateDoc(key) }
   useEffect(() => {
     const k = new URLSearchParams(window.location.search).get('download')
-    if (['student-handbook', 'fee-guide', 'portfolio'].includes(k)) setGateDoc(k)
+    if (['student-handbook', 'fee-structure', 'fee-guide', 'portfolio'].includes(k)) setGateDoc(k)
   }, [])
   const resourcesRef = useRef(null)
   const [scrolled, setScrolled] = useState(false)
@@ -11178,14 +11178,14 @@ export default function LandingPage() {
                 Fees, <em style={{color:V.gold3,fontStyle:'italic'}}>simply</em> stated
               </h1>
               <p style={{fontSize:16,color:'rgba(255,255,255,.92)',lineHeight:1.7,maxWidth:720,margin:'0 auto 24px'}}>
-                Online school and homeschool: from <strong style={{color:V.gold3}}>USD 423/month</strong> for Primary, varying by curriculum and level, paid termly. One-to-one tuition: <strong style={{color:V.gold3}}>USD 15/hour</strong> at every level.
+                Online school and homeschool: from <strong style={{color:V.gold3}}>USD 1,269 per term</strong> for Primary, which is USD 423 a month, varying by curriculum and level. One to one tuition: <strong style={{color:V.gold3}}>USD 15 an hour</strong> at every level.
               </p>
               <div style={{fontSize:13,color:'rgba(255,255,255,.65)',fontStyle:'italic'}}>
-                Free consultation call included · 10% sibling discount from the second child
+                Free consultation call included · 10% sibling discount for the second child, 15% for three or more
               </div>
-              <a href="/?download=fee-guide" rel="nofollow" onClick={openGate('fee-guide')}
+              <a href="/?download=fee-structure" rel="nofollow" onClick={openGate('fee-structure')}
                 style={{display:'inline-block',marginTop:18,padding:'10px 20px',borderRadius:8,border:`1.5px solid ${V.gold3}`,color:V.gold3,fontWeight:700,fontSize:13.5,textDecoration:'none'}}>
-                Download the 2026–27 fee guide (PDF)
+                Download the Fee Structure 2027 (PDF)
               </a>
             </div>
           </section>
@@ -11195,10 +11195,10 @@ export default function LandingPage() {
             <div style={{maxWidth:1080,margin:'0 auto'}}>
               <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(240px,1fr))',gap:20}}>
                 {[
-                  {h:'Online School & Homeschool',v:'From USD 423/month',sub:'Primary; secondary fees vary by curriculum and level. Paid termly. Live small-group classes 4-6 students. Cambridge, Edexcel, IB, American, Ontario OSSD, Kenya CBC.'},
+                  {h:'Online School & Homeschool',v:'From USD 1,269 per term',sub:'Primary, paid termly, which is USD 423 a month. Fees rise by level; the full schedule is below. Live classes of 4 to 6 students.'},
                   {h:'Private Tuition (1:1)',v:'USD 15/hour',sub:'Any subject, any level. One-on-one live online sessions scheduled to your family time zone.'},
                   {h:'Study Abroad & IUFP',v:'Custom pricing',sub:'International University Foundation Programme + university placement support.'},
-                  {h:'Application fee',v:'USD 38',sub:'One-time and non-refundable (KSh 5,000). Covers the placement test and admissions review; counts towards your first month\'s fees.'},
+                  {h:'Assessment fee',v:'USD 45',sub:'Paid once, before the placement assessment. Not refundable.'},
                 ].map(s => (
                   <div key={s.h} style={{background:'#fff',border:`1px solid ${V.bone3}`,borderRadius:12,padding:'24px 22px',boxShadow:'0 2px 10px rgba(8,12,20,.04)'}}>
                     <div style={{fontSize:11,fontWeight:700,letterSpacing:'.14em',textTransform:'uppercase',color:V.cr,marginBottom:10}}>{s.h}</div>
@@ -11209,7 +11209,125 @@ export default function LandingPage() {
               </div>
 
               <div style={{textAlign:'center',marginTop:32,fontSize:13,color:V.sl2,fontStyle:'italic',maxWidth:720,margin:'32px auto 0'}}>
-                <strong style={{fontStyle:'normal',color:V.ink}}>Payment terms:</strong> fees are paid termly. They are non-refundable once your child's assessment is done, the timetable is created and lessons have started. Examination board fees are separate. Every family signs our Admission Agreement before lessons begin. Ask for a written quote below and our admissions team will respond within 24 hours.
+                <strong style={{fontStyle:'normal',color:V.ink}}>Payment policy:</strong> fees are paid termly, or monthly at 5% more. They are non-refundable once your child's assessment is done, the timetable is created and lessons have started. Examination board fees are separate. Every family signs our Admission Agreement before lessons begin. Ask for a written quote below and our admissions team will respond within 24 hours.
+              </div>
+            </div>
+          </div></section>
+
+          {/* FEE STRUCTURE 2027 — the published schedule (matches the Fee Structure 2027 PDF) */}
+          <section className="sec" style={{background:V.white,paddingTop:56,paddingBottom:56}}><div className="wrap">
+            <div style={{maxWidth:980,margin:'0 auto'}}>
+              <div style={{textAlign:'center',marginBottom:34}}>
+                <div className="eyebrow" style={{color:V.cr,marginBottom:10}}>Fee Structure 2027</div>
+                <h2 style={{fontFamily:"'Source Serif 4',Georgia,serif",fontSize:'clamp(1.8rem,4vw,2.6rem)',fontWeight:400,color:V.ink,lineHeight:1.1,marginBottom:12,letterSpacing:'-.01em'}}>
+                  Fees for every pathway
+                </h2>
+                <p style={{fontSize:15,color:V.sl2,lineHeight:1.6,maxWidth:640,margin:'0 auto'}}>
+                  Per student, in US Dollars, from January 2027. A term is three months. Paying monthly costs 5% more than paying termly.
+                </p>
+              </div>
+
+              {[
+                {h:'Cambridge, Pearson Edexcel, American and Ontario OSSD', sub:'One fee for all four curricula, online or in person.', rows:[
+                  ['Primary','Cambridge Primary, Edexcel iPrimary, American Elementary','Years 1 to 6','USD 444','USD 1,269'],
+                  ['Lower Secondary','Cambridge and Edexcel Lower Secondary, American Middle School','Years 7 to 9','USD 565','USD 1,614'],
+                  ['IGCSE','Cambridge IGCSE, Edexcel IGCSE, American and OSSD Grades 9 to 10','Years 10 to 11','USD 687','USD 1,962'],
+                  ['A Level','Cambridge and Edexcel A Level, American, AP and OSSD Grades 11 to 12','Years 12 to 13','USD 807','USD 2,307'],
+                ]},
+                {h:'International Baccalaureate', sub:'A wider subject load, supervised coursework and the IB core.', rows:[
+                  ['Primary Years Programme','PYP','Years 1 to 6','USD 488','USD 1,395'],
+                  ['Middle Years Programme','MYP 1 to 3','Years 7 to 9','USD 622','USD 1,776'],
+                  ['Middle Years Programme','MYP 4 to 5','Years 10 to 11','USD 755','USD 2,157'],
+                  ['Diploma Programme','With Extended Essay, TOK and CAS','Years 12 to 13','USD 888','USD 2,538'],
+                ]},
+              ].map(t => (
+                <div key={t.h} style={{marginBottom:34}}>
+                  <h3 style={{fontFamily:"'Source Serif 4',Georgia,serif",fontSize:'1.35rem',fontWeight:400,color:V.ink,margin:'0 0 4px'}}>{t.h}</h3>
+                  <div style={{fontSize:13.5,color:V.sl2,marginBottom:12}}>{t.sub}</div>
+                  <div style={{overflowX:'auto',border:`1px solid ${V.bone3}`,borderRadius:12}}>
+                    <table style={{width:'100%',minWidth:560,borderCollapse:'collapse',fontSize:14}}>
+                      <thead>
+                        <tr style={{background:V.bone,textAlign:'left'}}>
+                          {['Level','Years','Monthly','Termly'].map((c,i) => (
+                            <th key={c} style={{padding:'11px 16px',fontSize:11,fontWeight:700,letterSpacing:'.12em',textTransform:'uppercase',color:V.cr,textAlign:i>1?'right':'left',whiteSpace:'nowrap',width:['52%','18%','15%','15%'][i]}}>{c}</th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {t.rows.map(r => (
+                          <tr key={r[0]+r[1]} style={{borderTop:`1px solid ${V.bone3}`}}>
+                            <td style={{padding:'13px 16px'}}>
+                              <div style={{fontWeight:700,color:V.ink}}>{r[0]}</div>
+                              <div style={{fontSize:12.5,color:V.sl2,marginTop:2}}>{r[1]}</div>
+                            </td>
+                            <td style={{padding:'13px 16px',color:V.sl2,whiteSpace:'nowrap'}}>{r[2]}</td>
+                            <td style={{padding:'13px 16px',textAlign:'right',color:V.sl2,whiteSpace:'nowrap'}}>{r[3]}</td>
+                            <td style={{padding:'13px 16px',textAlign:'right',whiteSpace:'nowrap',fontFamily:"'Source Serif 4',Georgia,serif",fontSize:'1.15rem',color:V.cr}}>{r[4]}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              ))}
+
+              <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(280px,1fr))',gap:20,marginBottom:34}}>
+                <div style={{background:V.bone,border:`1px solid ${V.bone3}`,borderRadius:12,padding:'24px 22px'}}>
+                  <div style={{fontSize:11,fontWeight:700,letterSpacing:'.14em',textTransform:'uppercase',color:V.cr,marginBottom:10}}>Kenya CBC Senior School</div>
+                  <div style={{fontFamily:"'Source Serif 4',Georgia,serif",fontSize:'1.9rem',color:V.ink,lineHeight:1.1}}>KSh 80,000</div>
+                  <div style={{fontSize:13,color:V.sl2,marginTop:6,lineHeight:1.55}}>Per term, per student, for Grades 10 to 12. The same fee applies online or at our Parklands and Karen West centres.</div>
+                </div>
+                <div style={{background:V.bone,border:`1px solid ${V.bone3}`,borderRadius:12,padding:'24px 22px'}}>
+                  <div style={{fontSize:11,fontWeight:700,letterSpacing:'.14em',textTransform:'uppercase',color:V.cr,marginBottom:10}}>Sibling discounts</div>
+                  <div style={{fontSize:14,color:V.ink,lineHeight:1.7}}><strong>10%</strong> off tuition for the second child.</div>
+                  <div style={{fontSize:14,color:V.ink,lineHeight:1.7}}><strong>15%</strong> family rate for three or more children.</div>
+                  <div style={{fontSize:13,color:V.sl2,marginTop:6}}>Discounts apply to tuition fees only.</div>
+                </div>
+              </div>
+
+              <h3 style={{fontFamily:"'Source Serif 4',Georgia,serif",fontSize:'1.35rem',fontWeight:400,color:V.ink,margin:'0 0 12px'}}>Other fees</h3>
+              <div style={{border:`1px solid ${V.bone3}`,borderRadius:12,marginBottom:34}}>
+                {[
+                  ['Assessment fee','All new students. Paid once, before the assessment. Not refundable.','USD 45'],
+                  ['Annual board fee','Cambridge and Edexcel students. Paid once a year, with the first term.','USD 100'],
+                  ['External examination fees','Paid before each entry, plus a USD 25 admin fee.','Board rate'],
+                  ['Additional language','A language added to your child\'s package, per lesson.','USD 20'],
+                  ['One to one private tuition','Any subject, online or in person, per hour.','USD 15'],
+                ].map((r,i) => (
+                  <div key={r[0]} style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:16,padding:'13px 16px',borderTop:i?`1px solid ${V.bone3}`:'none'}}>
+                    <div>
+                      <div style={{fontWeight:700,color:V.ink,fontSize:14}}>{r[0]}</div>
+                      <div style={{fontSize:12.5,color:V.sl2,marginTop:2,lineHeight:1.5}}>{r[1]}</div>
+                    </div>
+                    <div style={{fontFamily:"'Source Serif 4',Georgia,serif",fontSize:'1.15rem',color:V.cr,whiteSpace:'nowrap'}}>{r[2]}</div>
+                  </div>
+                ))}
+              </div>
+
+              <h3 style={{fontFamily:"'Source Serif 4',Georgia,serif",fontSize:'1.35rem',fontWeight:400,color:V.ink,margin:'0 0 12px'}}>Payment policy</h3>
+              <div style={{border:`1px solid ${V.bone3}`,borderRadius:12}}>
+                {[
+                  ['Billing','Fees are payable termly, in advance. Families who choose to pay monthly pay the monthly rate, which is 5% higher.'],
+                  ['Monthly billing','Monthly fees must be paid on or before the 5th of each month.'],
+                  ['Reminders','We send email reminders before the end of the month.'],
+                  ['Late payment','If a monthly fee is not paid by the 5th, the system closes for both the parent and the student until it is paid.'],
+                  ['How to pay','Through Paystack by M PESA, Visa, Mastercard, bank transfer or Apple Pay.'],
+                  ['Currency','You are invoiced in US Dollars, except for CBC Senior School, which is invoiced in Kenyan shillings.'],
+                  ['Refunds','Fees are not refundable once the assessment is done, the timetable is created and lessons have started.'],
+                ].map((r,i) => (
+                  <div key={r[0]} style={{display:'grid',gridTemplateColumns:'minmax(110px,170px) 1fr',gap:14,padding:'13px 16px',borderTop:i?`1px solid ${V.bone3}`:'none',fontSize:14,lineHeight:1.55}}>
+                    <div style={{fontWeight:700,color:V.ink}}>{r[0]}</div>
+                    <div style={{color:V.sl2}}>{r[1]}</div>
+                  </div>
+                ))}
+              </div>
+
+              <div style={{textAlign:'center',marginTop:30}}>
+                <a href="/?download=fee-structure" rel="nofollow" onClick={openGate('fee-structure')}
+                  style={{display:'inline-block',padding:'13px 26px',borderRadius:8,background:V.cr,color:'#fff',fontWeight:800,fontSize:14,textDecoration:'none'}}>
+                  Download the Fee Structure 2027 (PDF)
+                </a>
+                <div style={{fontSize:12.5,color:V.sl2,marginTop:10}}>Your child's level and fee are confirmed in writing after the placement assessment.</div>
               </div>
             </div>
           </div></section>
