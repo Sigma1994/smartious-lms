@@ -31,7 +31,7 @@ export const SERVICES = [
     svg: '<rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="3" x2="9" y2="21"/>',
     desc: 'Our supervised study centre at Diamond Plaza I Parklands Annex, 3rd Floor, Nairobi. Professional environment with peer interaction and specialist teachers on-site.',
     tags: ['Parklands & Karen West', 'Supervised', 'Science Laboratory', 'Peer Learning', 'Specialist Teachers'],
-    seoTitle: 'Homeschool Learning Centre in Parklands, Nairobi — Smartious',
+    seoTitle: 'Homeschooling Centre in Nairobi, Kenya | Parklands & Karen',
     seoDesc: 'Homeschool learning centre in Parklands and Karen, Nairobi: supervised study, specialist teachers and a modern science lab for hands-on practicals.',
     detail: {
       tagline: 'A supervised study centre in the heart of Parklands',

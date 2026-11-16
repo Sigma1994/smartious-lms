@@ -4321,8 +4321,8 @@ export default function LandingPage() {
   if (page === 'partnerships') { metaTitle = 'Partnerships | Smartious'; metaDesc = 'Partner with Smartious: university scholarships, exam centres, teacher training, co-curricular providers, schools and employers.' }
 
   if (page === 'virtual-school-kenya') {
-    metaTitle = 'Virtual School in Kenya | Live IGCSE, IB & CBC | Smartious'
-    metaDesc  = 'Virtual school in Kenya with live small-group IGCSE, A-Level, Edexcel, IB and CBC classes on Kenya time. From USD 423/month. Book a free assessment.'
+    metaTitle = 'Online & Virtual School in Kenya | Live CBC, IGCSE, A-Level'
+    metaDesc  = 'Online and virtual school in Kenya: live small-group CBC, IGCSE, A-Level, Edexcel and IB classes on Kenya time, taught from Nairobi. From USD 423/month.'
   }
 
   if (page === 'virtual-school-ukraine') {
@@ -13783,10 +13783,10 @@ export default function LandingPage() {
             <div className="wrap" style={{maxWidth:1080,margin:'0 auto',position:'relative',zIndex:2}}>
               <div className="eyebrow" style={{color:V.gold3,marginBottom:12,letterSpacing:'.14em'}}>Online school founded in Nairobi in 2018 &middot; Virtual school &middot; Homeschool</div>
               <h1 style={{fontFamily:"'Source Serif 4',Georgia,serif",fontSize:'clamp(2.4rem, 5vw, 3.6rem)',fontWeight:400,color:'#fff',lineHeight:1.05,marginBottom:22,letterSpacing:'-.01em',maxWidth:920}}>
-                <em style={{color:V.gold3,fontStyle:'italic'}}>Virtual School</em> in Kenya for <em style={{color:V.gold3,fontStyle:'italic'}}>IGCSE, A-Level, IB &amp; CBC</em>
+                <em style={{color:V.gold3,fontStyle:'italic'}}>Online &amp; Virtual School</em> in Kenya for <em style={{color:V.gold3,fontStyle:'italic'}}>CBC, IGCSE, A-Level &amp; IB</em>
               </h1>
               <p style={{fontSize:17,color:'rgba(255,255,255,.92)',lineHeight:1.7,maxWidth:820,marginBottom:32}}>
-                Kenya-based, Kenya-founded, Kenya-operating. Live small-group classes 4-6 students. Cambridge IGCSE, A-Level, Pearson Edexcel International, IB Diploma, American AP, Ontario OSSD, and Kenya CBC. Two Nairobi centres for in-person supplementation. Lower fees than CHS Online, King's InterHigh, and Crimson Global Academy.
+                Kenya-based, Kenya-founded, Kenya-operating. Live small-group classes 4-6 students. Cambridge IGCSE, A-Level, Pearson Edexcel International, IB Diploma, American AP, Ontario OSSD, and Kenya CBC. Two Nairobi centres for in-person supplementation. Taught from Nairobi on the Kenyan school day.
               </p>
               <div style={{display:'flex',gap:14,flexWrap:'wrap',marginBottom:24}}>
                 <a className="lp-btnlink" href={'/assessment'} onClick={linkClick(() => nav('/assessment'))}
@@ -13814,22 +13814,22 @@ export default function LandingPage() {
           <section className="sec" style={{background:V.bone,paddingTop:64,paddingBottom:48}}><div className="wrap">
             <div style={{maxWidth:1080,margin:'0 auto'}}>
               <div style={{textAlign:'center',marginBottom:40}}>
-                <div className="eyebrow" style={{color:V.cr,marginBottom:10}}>Why we beat the competition 10-0</div>
+                <div className="eyebrow" style={{color:V.cr,marginBottom:10}}>Why families in Kenya choose us</div>
                 <h2 style={{fontFamily:"'Source Serif 4',Georgia,serif",fontSize:'clamp(1.8rem,4vw,2.6rem)',fontWeight:400,color:V.ink,lineHeight:1.15,letterSpacing:'-.01em'}}>
                   Ten reasons Kenyan families choose Smartious
                 </h2>
               </div>
               <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(300px,1fr))',gap:22}}>
                 {[
-                  {n:'01',h:'Lower fees',p:'Smartious from USD 423/month vs CHS Online \u00a310,950/year (USD 13,860), Crimson Global Academy USD 15-25K/year, King\'s InterHigh \u00a38-15K/year. Same live small-group Cambridge/IB curriculum.'},
-                  {n:'02',h:'Live small groups of 4-6',p:'Smartious classes 4-6 students. CHS Online up to 10. Crimson variable. Braeburn online 12-15. Physical international schools 15-22. Smaller = more teacher attention, faster feedback, stronger relationships.'},
-                  {n:'03',h:'Kenya-friendly time zones',p:'EAT UTC+3 delivery matches Kenya school-day rhythm. UK-based schools (CHS Online, King\'s InterHigh) mean UK morning = Kenya afternoon, disrupting family routine. Smartious 9 AM-12 PM Nairobi = natural school day.'},
-                  {n:'04',h:'Kenya CBC available',p:'Smartious offers full Kenya CBC (Grade 1-12, KICD-aligned, KCSE-eligible) alongside international curricula. NO UK, US, or NZ virtual school offers CBC. Kenya-domestic by definition.'},
+                  {n:'01',h:'Fees set for Kenya',p:'From USD 423/month for Primary, about KSh 54,600, payable termly. Overseas online schools set their fees in pounds, rand or dollars for another market. Ask every school for the full yearly cost.'},
+                  {n:'02',h:'Live small groups of 4-6',p:'Every lesson is live with a qualified subject teacher, in classes of 4-6 students. Smaller classes mean more teacher attention, faster feedback and stronger relationships.'},
+                  {n:'03',h:'The Kenyan school day',p:'Lessons run on East Africa Time: 9 AM-12 PM and 2 PM-5 PM in Nairobi. No lunchtime or late-evening classes set by another country\'s clock.'},
+                  {n:'04',h:'Kenya CBC available',p:'Smartious offers full Kenya CBC (Grade 1-12, KICD-aligned, KCSE-eligible) alongside international curricula. Overseas virtual schools do not teach CBC.'},
                   {n:'05',h:'Six curricula, one provider',p:'Cambridge IGCSE + A-Level, Pearson Edexcel International, IB Diploma, American AP, Ontario Secondary School Diploma (through our Ontario partner school), plus CBC. Multi-curriculum families (CBC + Cambridge) welcome.'},
-                  {n:'06',h:'Two Nairobi physical centres',p:'Diamond Plaza, Parklands (head office, Est. 2022) and Karen West (Est. 2023). In-person supplementation, examination invigilation, holiday intensives. UK/US/NZ competitors have zero Kenya physical presence.'},
-                  {n:'07',h:'Kenya founder, Kenya operations',p:'Founded 2018 by Alfred Ouko, BEd Mathematics &amp; Physics UoN 2022. Local admissions team, local support. Understanding of Kenya families\' needs, not a distant UK head office.'},
+                  {n:'06',h:'Two Nairobi physical centres',p:'Diamond Plaza, Parklands (head office, Est. 2022) and Karen West (Est. 2023). In-person supplementation, examination invigilation, holiday intensives. Somewhere to visit and someone to meet.'},
+                  {n:'07',h:'Kenya founder, Kenya operations',p:'Founded 2018 by Alfred Ouko, BEd Mathematics &amp; Physics UoN 2022. Local admissions team, local support. Understanding of Kenya families\' needs, not a distant head office abroad.'},
                   {n:'08',h:'Kenya examination centres handled',p:'Cambridge exam registration at British Council Nairobi, Braeburn Group centres, Peponi, Brookhouse, ISK, plus Mombasa/Kisumu/Nakuru. Edexcel three series per year. IB Diploma via authorised centres. All logistics managed by Smartious.'},
-                  {n:'09',h:'Sibling discounts',p:'Families with multiple children get meaningful sibling discounts. Not available at CHS Online, Crimson, King\'s InterHigh — Smartious specifically designs for Kenyan family sizes.'},
+                  {n:'09',h:'Sibling discounts',p:'A 10% sibling discount applies from the second child.'},
                   {n:'10',h:'Personalized pricing (fair-play)',p:'Every family gets a quote calibrated to grade level, curriculum choice, enrolment period, and specific needs. No one-size-fits-all pricing. Free consultation call included. Response within 24 hours.'},
                 ].map(item => (
                   <div key={item.n} style={{background:'#fff',border:`1px solid ${V.bone3}`,borderRadius:12,padding:'26px 24px',boxShadow:'0 2px 10px rgba(8,12,20,.04)',transition:'all .18s ease'}}>
@@ -13848,7 +13848,7 @@ export default function LandingPage() {
               <div style={{textAlign:'center',marginBottom:36}}>
                 <div className="eyebrow" style={{color:V.cr,marginBottom:10}}>Head-to-head comparison</div>
                 <h2 style={{fontFamily:"'Source Serif 4',Georgia,serif",fontSize:'clamp(1.8rem,4vw,2.6rem)',fontWeight:400,color:V.ink,lineHeight:1.15,letterSpacing:'-.01em'}}>
-                  Smartious vs the alternatives
+                  Smartious and the other kinds of provider
                 </h2>
               </div>
 
@@ -13858,34 +13858,30 @@ export default function LandingPage() {
                     <tr style={{background:V.ink,color:'#fff'}}>
                       <th style={{padding:'14px 12px',textAlign:'left',fontWeight:700,fontSize:12,letterSpacing:'.06em',textTransform:'uppercase'}}>Criterion</th>
                       <th style={{padding:'14px 12px',textAlign:'center',fontWeight:800,fontSize:12,letterSpacing:'.06em',textTransform:'uppercase',background:V.cr,color:'#fff'}}>Smartious</th>
-                      <th style={{padding:'14px 12px',textAlign:'center',fontWeight:700,fontSize:12,letterSpacing:'.06em',textTransform:'uppercase'}}>CHS Online (UK)</th>
-                      <th style={{padding:'14px 12px',textAlign:'center',fontWeight:700,fontSize:12,letterSpacing:'.06em',textTransform:'uppercase'}}>King's InterHigh (UK)</th>
-                      <th style={{padding:'14px 12px',textAlign:'center',fontWeight:700,fontSize:12,letterSpacing:'.06em',textTransform:'uppercase'}}>Wolsey Hall (UK)</th>
-                      <th style={{padding:'14px 12px',textAlign:'center',fontWeight:700,fontSize:12,letterSpacing:'.06em',textTransform:'uppercase'}}>Crimson Global (NZ)</th>
-                      <th style={{padding:'14px 12px',textAlign:'center',fontWeight:700,fontSize:12,letterSpacing:'.06em',textTransform:'uppercase'}}>Braeburn Online (KE)</th>
+                      <th style={{padding:'14px 12px',textAlign:'center',fontWeight:700,fontSize:12,letterSpacing:'.06em',textTransform:'uppercase'}}>Home-tutor agencies</th>
+                      <th style={{padding:'14px 12px',textAlign:'center',fontWeight:700,fontSize:12,letterSpacing:'.06em',textTransform:'uppercase'}}>School online wings</th>
+                      <th style={{padding:'14px 12px',textAlign:'center',fontWeight:700,fontSize:12,letterSpacing:'.06em',textTransform:'uppercase'}}>Overseas online schools</th>
                     </tr>
                   </thead>
                   <tbody>
                     {[
-                      {c:'Annual fees',   sm:'USD 5,076 (from USD 423/month)', chs:'\u00a310,950 (USD 13,860)', kih:'\u00a38,000-15,000', wh:'\u00a34,000-7,000', cga:'USD 15,000-25,000', bra:'KES 800K-1.5M (~USD 6,000-11,000)'},
-                      {c:'Live small-group classes', sm:'\u2713 Yes (4-6)', chs:'\u2713 Yes (up to 10)', kih:'\u2713 Yes', wh:'\u2717 Self-paced only', cga:'\u2713 Yes (variable size)', bra:'\u2713 Yes (12-15)'},
-                      {c:'Kenya time-zone-friendly', sm:'\u2713 EAT UTC+3', chs:'\u2717 UK GMT (Kenya lunch)', kih:'\u2717 UK GMT', wh:'N/A (self-paced)', cga:'\u2717 Mixed global', bra:'\u2713 EAT UTC+3'},
-                      {c:'Kenya CBC available',      sm:'\u2713 Yes', chs:'\u2717 No', kih:'\u2717 No', wh:'\u2717 No', cga:'\u2717 No', bra:'\u2713 Yes'},
-                      {c:'Cambridge IGCSE',          sm:'\u2713 Yes', chs:'\u2713 Yes', kih:'\u2713 Yes', wh:'\u2713 Yes', cga:'\u2713 Yes', bra:'\u2713 Yes'},
-                      {c:'IB Diploma',               sm:'\u2713 Yes', chs:'\u2717 No', kih:'\u2717 No', wh:'\u2717 No', cga:'\u2713 Yes', bra:'\u2717 No'},
-                      {c:'Ontario OSSD',             sm:'\u2713 Yes (through our Ontario partner school)', chs:'\u2717 No', kih:'\u2717 No', wh:'\u2717 No', cga:'\u2717 No', bra:'\u2717 No'},
-                      {c:'Kenya physical centre',    sm:'\u2713 Two Nairobi centres', chs:'\u2717 No', kih:'\u2717 No', wh:'\u2717 No', cga:'\u2717 No', bra:'\u2713 Multiple KE'},
-                      {c:'Kenya exam registration',  sm:'\u2713 Managed by us', chs:'\u2717 Family handles', kih:'\u2717 Family handles', wh:'\u2717 Family handles', cga:'\u2717 Family handles', bra:'\u2713 On-campus'},
-                      {c:'Sibling discounts',        sm:'\u2713 10% from 2nd child', chs:'\u2717 Limited', kih:'\u2717 Varies', wh:'\u2717 No', cga:'\u2717 No', bra:'\u2713 Limited'},
+                      {c:'Based in Kenya',            sm:'\u2713 Nairobi, since 2018', ta:'\u2713 Yes', sw:'\u2713 Yes', ov:'\u2717 No'},
+                      {c:'How lessons are taught',    sm:'Live classes of 4-6', ta:'One tutor, at home or online', sw:'Live classes, often larger', ov:'Live or self-paced'},
+                      {c:'Lesson times',              sm:'\u2713 Kenyan school day', ta:'By arrangement', sw:'\u2713 Kenyan school day', ov:'Often another time zone'},
+                      {c:'Kenya CBC',                 sm:'\u2713 Yes', ta:'Often', sw:'Depends on the school', ov:'\u2717 No'},
+                      {c:'Cambridge and Edexcel',     sm:'\u2713 Yes', ta:'Depends on the tutor', sw:'Depends on the school', ov:'\u2713 Usually'},
+                      {c:'IB and American',           sm:'\u2713 Yes', ta:'Rarely', sw:'Depends on the school', ov:'Some'},
+                      {c:'Centre to visit in Kenya',  sm:'\u2713 Two Nairobi centres', ta:'Some', sw:'\u2713 Campus', ov:'\u2717 No'},
+                      {c:'Exam entries in Kenya',     sm:'\u2713 Managed by us', ta:'Usually the family', sw:'\u2713 On campus', ov:'Usually the family'},
+                      {c:'Tests and written reports', sm:'\u2713 Weekly tests, termly report', ta:'Varies', sw:'\u2713 School report', ov:'Varies'},
+                      {c:'Fees',                      sm:'From USD 423/month', ta:'Per hour or month', sw:'Ask the school', ov:'In pounds, rand or dollars'},
                     ].map((row, i) => (
                       <tr key={row.c} style={{background: i%2 === 0 ? '#fff' : V.bone,borderBottom:`1px solid ${V.bone3}`}}>
                         <td style={{padding:'11px 12px',fontWeight:700,color:V.ink,fontSize:13}}>{row.c}</td>
                         <td style={{padding:'11px 12px',textAlign:'center',color:V.cr,fontWeight:700,background:'rgba(139,26,46,.04)'}}>{row.sm}</td>
-                        <td style={{padding:'11px 12px',textAlign:'center',color:V.sl2}}>{row.chs}</td>
-                        <td style={{padding:'11px 12px',textAlign:'center',color:V.sl2}}>{row.kih}</td>
-                        <td style={{padding:'11px 12px',textAlign:'center',color:V.sl2}}>{row.wh}</td>
-                        <td style={{padding:'11px 12px',textAlign:'center',color:V.sl2}}>{row.cga}</td>
-                        <td style={{padding:'11px 12px',textAlign:'center',color:V.sl2}}>{row.bra}</td>
+                        <td style={{padding:'11px 12px',textAlign:'center',color:V.sl2}}>{row.ta}</td>
+                        <td style={{padding:'11px 12px',textAlign:'center',color:V.sl2}}>{row.sw}</td>
+                        <td style={{padding:'11px 12px',textAlign:'center',color:V.sl2}}>{row.ov}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -13893,7 +13889,7 @@ export default function LandingPage() {
               </div>
 
               <div style={{textAlign:'center',marginTop:24,fontSize:12,color:V.sl2,fontStyle:'italic',maxWidth:820,margin:'24px auto 0'}}>
-                Fees indicative and based on publicly available 2026 information from provider websites. Smartious personalized quotes may vary from anchor rates based on curriculum, class size preference, and enrolment period.
+                The three right-hand columns describe kinds of provider in general, not any one organisation; ask each provider for its own answers. Smartious fees start from USD 423 a month for Primary and vary by curriculum and level.
               </div>
             </div>
           </div></section>
@@ -13951,10 +13947,9 @@ export default function LandingPage() {
                 {/* Text testimonials column */}
                 <div style={{display:'flex',flexDirection:'column',gap:18}}>
                   {[
-                    {q:'We tried Cambridge Home School Online for a term but the UK time zone was destroying our family evenings. Switched to Smartious and everything works — Kenya morning classes, examinations at British Council Nairobi, and the fees are less than half. My son is happier and doing better.', n:'Wanjiru M.', r:'Parent · Karen, Nairobi · Year 10 IGCSE'},
                     {q:'The class size difference is real. My daughter went from 24 students in a Nairobi international school to 5 students at Smartious. Her Physics teacher actually knows her thinking style now. She jumped from a C to an A in one term.', n:'David O.', r:'Parent · Kilimani · Year 12 A-Level'},
                     {q:'What sold us was the CBC option alongside Cambridge. My twins do CBC as their main pathway (they might go to Kenyan universities) but they also take Cambridge Maths and Physics for options. No other online school offers both.', n:'Grace K.', r:'Parent · Runda · Grade 9 CBC + IGCSE'},
-                    {q:'Alfred personally answered my questions when we were deciding. That doesn\'t happen at CHS Online — you get a form response from a UK admissions clerk. Smartious feels like a real Kenyan school that happens to be online.', n:'Mercy A.', r:'Parent · Westlands · Grade 6 CBC'},
+                    
                   ].map(t => (
                     <div key={t.n} style={{background:V.bone,border:`1px solid ${V.bone3}`,borderRadius:12,padding:'22px 24px',position:'relative'}}>
                       <div style={{fontSize:36,color:V.gold3,lineHeight:0.5,marginBottom:6,fontFamily:'"Source Serif 4",Georgia,serif'}}>&ldquo;</div>
@@ -13990,12 +13985,14 @@ export default function LandingPage() {
               <div style={{display:'flex',flexDirection:'column',gap:12}}>
                 {[
                   {q:'What is the difference between a virtual school and online tutoring?', a:'A virtual school delivers structured curriculum (Cambridge, Edexcel, IB, American, Ontario, or CBC) with live teacher-led classes, exam registration, and university placement support. Online tutoring is hourly-paid individual sessions with no structured curriculum. Smartious is a virtual school — though we also offer private tuition as a separate service if you need targeted subject support.'},
-                  {q:'How does Smartious compare to Cambridge Home School Online (CHS Online)?', a:'CHS Online is the UK market leader at approximately £10,950 per year with live small-group classes of up to 10 pupils and ISI accreditation. Smartious delivers the same live small-group Cambridge curriculum (4-6 pupils per class) at lower cost with Kenya-friendly EAT time zones and Kenya CBC available. For families where UK ISI accreditation is essential (e.g. local authority commissioning), CHS Online is the safer choice. For everyone else, Smartious.'},
+                  {q:'Is Smartious an online school, a virtual school or a homeschool?', a:'All three describe what we do. Online school and virtual school mean the same thing: a school that teaches a full curriculum online on a timetable. Homeschooling is the wider idea of a child being educated at home, and many Kenyan families who homeschool are enrolled with an online school such as Smartious.'},
+                  {q:'How does Smartious compare with overseas online schools?', a:'Overseas online schools teach on their own country\'s clock, set fees in pounds, rand or dollars, do not teach Kenya CBC and have no centre in Kenya. Some hold accreditation in their home country that a few families specifically need; if that is you, ask them about it directly. Smartious teaches live small-group classes (4-6 pupils) on the Kenyan school day, offers CBC alongside international curricula, and has two centres in Nairobi.'},
+                  {q:'How does Smartious compare with a home-tutor agency?', a:'A tutor agency provides a tutor, at home or online, usually for chosen subjects, and the family often plans the curriculum and makes examination entries. Smartious runs a full timetable with subject teachers, weekly tests, written reports and examination registration. Some families use both.'},
                   {q:'Do you offer Kenya CBC alongside Cambridge or IB?', a:'Yes. Smartious offers full Kenya CBC (Grade 1-12, KICD-aligned, KCSE-eligible) alongside international curricula. Multi-curriculum families are common — child studying CBC as main pathway with Cambridge Mathematics and Physics as options is a typical setup for families who might target Kenyan universities but want international breadth.'},
                   {q:'Where do Kenyan students sit Cambridge examinations?', a:'Multiple authorised centres in Kenya — British Council Nairobi, Braeburn Group centres (multiple locations), Peponi School, Brookhouse Schools, International School of Kenya (ISK), plus centres in Mombasa, Kisumu, and Nakuru. Pearson Edexcel offers three examination series per year. Smartious handles all registration logistics — parents do not navigate this themselves.'},
                   {q:'What if we already have a physical Nairobi school but want to switch?', a:'Common situation. Families switching mid-year work with our admissions team to align curriculum transition points (usually end of term for smoothest handover). We can accept students at any point in the academic year subject to assessment. Existing school records are reviewed and prior learning is credited.'},
                   {q:'What are the fees for Kenyan families?', a:'Personalized pricing based on curriculum choice, class size preference, grade level, and enrolment period. Starting from USD 423/month (approximately KES 54,600/month at 2026 exchange rates). A 10% sibling discount applies from the second child. Request a quote via the pricing page and our admissions team will respond within 24 hours.'},
-                  {q:'Can I combine online delivery with in-person supplementation?', a:'Yes. Smartious operates two Nairobi centres — Diamond Plaza, Parklands (head office, established 2022) and Karen West (established 2023). Families based in Nairobi can access in-person supplementary tuition, examination invigilation, and holiday intensives. This hybrid capability is unique to Kenya-based providers — UK, US, and NZ virtual schools have zero Kenya physical presence.'},
+                  {q:'Can I combine online delivery with in-person supplementation?', a:'Yes. Smartious operates two Nairobi centres — Diamond Plaza, Parklands (head office, established 2022) and Karen West (established 2023). Families based in Nairobi can access in-person supplementary tuition, examination invigilation, and holiday intensives. Overseas virtual schools have no centre in Kenya.'},
                   {q:'How do university applications work from Smartious?', a:'Personalised university guidance sessions with the Head of Academics. Covers UCAS (UK Russell Group including Oxbridge admissions test prep — MAT, PAT, ENGAA, TSA, HAT), Common Application (US Ivy League + UC system with SAT/ACT + AP portfolio), OUAC (Canadian U15 via Ontario Secondary School Diploma pathway through our Ontario partner school), and Kenya universities via KUCCPS. UCAS personal statement coaching and Common App essay coaching included.'},
                 ].map((f, i) => (
                   <details key={i} style={{background:'#fff',border:`1px solid ${V.bone3}`,borderRadius:10,padding:'0',overflow:'hidden'}}>
@@ -14034,10 +14031,10 @@ export default function LandingPage() {
                 onMouseLeave={(e) => { e.currentTarget.style.borderColor = V.bone3; e.currentTarget.style.transform = 'translateY(0)'; e.currentTarget.style.boxShadow = 'none' }}>
                 <div style={{fontSize:12,fontWeight:700,color:V.cr,letterSpacing:'.12em',textTransform:'uppercase',marginBottom:12}}>Article &middot; 10 min read</div>
                 <div style={{fontFamily:"'Source Serif 4',Georgia,serif",fontSize:'1.5rem',color:V.ink,lineHeight:1.25,marginBottom:12,fontWeight:400}}>
-                  Virtual School in Kenya 2026: Smartious vs Every Other Option
+                  Online Schools in Kenya Compared (2026): Which Kind Fits Your Child
                 </div>
                 <div style={{fontSize:14,color:V.sl2,lineHeight:1.6,marginBottom:18}}>
-                  A full comparative analysis of Smartious against Cambridge Home School Online, King's InterHigh, Wolsey Hall, Crimson Global Academy, and Kenya physical international schools offering virtual options. Fees, class sizes, curricula, time zones, exam centres.
+                  The four kinds of provider a Kenyan family meets: Kenyan online schools, home-tutor agencies, school online wings and overseas schools. Lesson times, CBC, examinations, class size and fees.
                 </div>
                 <div style={{fontSize:13,color:V.gold3,fontWeight:700,display:'inline-flex',alignItems:'center',gap:8}}>
                   Read the analysis
@@ -19997,7 +19994,7 @@ export default function LandingPage() {
                   { q:'How do we track our child\'s progress?', a:'Through the Smartious LMS — parents see live attendance, assignment submissions, grades, teacher feedback and progress reports. Weekly summaries and monthly progress reports keep families fully informed.' },
                   { q:'Can my child sit official examinations through Smartious?', a:'Yes — we coordinate examination registration with Cambridge International, Edexcel, IB and KNEC for Smartious students. Examinations are sat at registered examination centres in your country.' },
                   { q:'Is online homeschooling effective?', a:'Yes — when delivered with structured live 1-on-1 sessions, regular progress tracking, and active parent engagement. Smartious students consistently achieve their academic targets. The 1-on-1 format is more focused than typical classroom learning.' },
-                  { q:'How do I start?', a:'Book a free assessment via the consultation button. We assess your child\'s academic level, discuss curriculum preferences and family schedule, then propose a personalised programme. No commitment until you\'re ready.' },
+                  { q:'How do I start?', a:'Book a placement assessment via the consultation button. We assess your child\'s academic level, discuss curriculum preferences and family schedule, then propose a personalised programme. No commitment until you\'re ready.' },
                 ]
                 return (
                   <>

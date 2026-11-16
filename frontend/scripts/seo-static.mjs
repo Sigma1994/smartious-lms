@@ -290,7 +290,7 @@ const UAE_PRODUCT_LINKS = [
   { href: '/online-school/uae', label: 'Online school in Abu Dhabi, Sharjah and the rest of the UAE', note: 'Every emirate we teach in' },
 ]
 const CTA_LINKS = [
-  { href: '/assessment', label: 'Book a free assessment' },
+  { href: '/assessment', label: 'Book a placement assessment' },
   { href: '/pricing', label: 'Fees' },
   { href: '/contact', label: 'Contact admissions' },
 ]
