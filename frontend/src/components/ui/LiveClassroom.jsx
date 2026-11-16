@@ -620,6 +620,13 @@ export default function LiveClassroom({ liveClassId, user, onLeave }) {
   useEffect(() => { sharingLiveRef.current = sharing }, [sharing])
   useEffect(() => { mainViewRef.current = mainView }, [mainView])
   useEffect(() => { camOnRef.current = camOn }, [camOn])
+  // The open book and the open practical, and the book's page canvas, so
+  // the recording can show them exactly as the class sees them.
+  const openBookRef = useRef(null)
+  const openSimRef = useRef(null)
+  const bookCanvasRef = useRef(null)
+  useEffect(() => { openBookRef.current = openBook }, [openBook])
+  useEffect(() => { openSimRef.current = openSim }, [openSim])
   // Data saver, for weak connections: my camera is sent smaller, other
   // learners' cameras are not downloaded, the teacher's video comes at
   // the lowest quality, and the room is told (state.saver) so a mesh
@@ -2046,7 +2053,11 @@ export default function LiveClassroom({ liveClassId, user, onLeave }) {
 
   // ═══ LESSON RECORDING (teacher) ════════════════════════════
   // Client-side capture: a 1280x720 compositor canvas repaints the
-  // board (or the shared screen while presenting) ~10 times a second,
+  // stage ~10 times a second. The stage is whatever the class is
+  // looking at: the shared screen while presenting, otherwise the
+  // whiteboard, with the open book or notes page beside it when one is
+  // open, or a title card while a practical is running. Cameras sit in
+  // a rail beside the stage,
   // and a Web Audio graph mixes the teacher's mic with every
   // student's audio. MediaRecorder emits 5-second WebM chunks that
   // upload as they are produced (a sequential chain keeps byte
@@ -2184,12 +2195,57 @@ export default function LiveClassroom({ liveClassId, user, onLeave }) {
               const w = v.videoWidth * sc, h = v.videoHeight * sc
               cctx.drawImage(v, gap + (stageW - w) / 2, gap + (H - gap * 2 - h) / 2, w, h)
             }
+          } else if (mainViewRef.current === 'sim' && openSimRef.current) {
+            // A practical is open. Each person runs their own copy inside a
+            // frame the recorder cannot read, so the recording says what is
+            // happening instead of showing a board nobody is looking at.
+            const sh = H - gap * 2
+            cctx.fillStyle = '#FBFAF5'; cctx.fillRect(gap, gap, stageW, sh)
+            cctx.textAlign = 'center'; cctx.textBaseline = 'middle'
+            cctx.fillStyle = '#7D1025'; cctx.font = '700 15px system-ui'
+            cctx.fillText('PRACTICAL IN PROGRESS', gap + stageW / 2, gap + sh / 2 - 34)
+            cctx.fillStyle = '#1F1C18'; cctx.font = '800 30px system-ui'
+            cctx.fillText(String(openSimRef.current.title || 'Practical').slice(0, 48), gap + stageW / 2, gap + sh / 2 + 4)
+            cctx.fillStyle = '#6B6B6B'; cctx.font = '500 15px system-ui'
+            cctx.fillText('Each student is working on their own copy. Share your screen to record a demonstration.', gap + stageW / 2, gap + sh / 2 + 42)
           } else if (canvasRef.current) {
+            const sh = H - gap * 2
+            let bx = gap, bw = stageW
+            // A book or lesson notes open beside the board: record the part
+            // of the page the teacher has on screen, at the same share of
+            // the stage as in the live room, then the board beside it.
+            const book = mainViewRef.current === 'board' ? openBookRef.current : null
+            if (book) {
+              const pw = Math.round(stageW * .44), head = 28, pad = 6
+              cctx.fillStyle = '#F4F2ED'; cctx.fillRect(gap, gap, pw, sh)
+              cctx.fillStyle = '#2A2A2E'; cctx.font = '800 13px system-ui'
+              cctx.textAlign = 'left'; cctx.textBaseline = 'middle'
+              cctx.fillText(String(book.title || 'Coursebook').slice(0, 40), gap + 10, gap + head / 2)
+              cctx.textAlign = 'right'; cctx.fillStyle = '#4B4B55'; cctx.font = '700 12px system-ui'
+              cctx.fillText('Page ' + (book.page || 1), gap + pw - 10, gap + head / 2)
+              const pc = bookCanvasRef.current
+              if (pc && pc.width && pc.height && pc.clientWidth) {
+                const holder = pc.parentElement
+                const r = pc.width / pc.clientWidth                    // canvas pixels per screen pixel
+                const dw = pw - pad * 2, maxDh = sh - head - pad
+                const k = dw / pc.width                                // recording pixels per canvas pixel
+                const sy0 = Math.max(0, Math.min((holder ? holder.scrollTop : 0) * r, pc.height - 1))
+                const srcH = Math.min(pc.height - sy0, (holder ? holder.clientHeight : pc.clientHeight) * r, maxDh / k)
+                cctx.fillStyle = '#fff'; cctx.fillRect(gap + pad, gap + head, dw, srcH * k)
+                try { cctx.drawImage(pc, 0, sy0, pc.width, srcH, gap + pad, gap + head, dw, srcH * k) } catch (e) { /* page mid-render */ }
+              } else {
+                cctx.textAlign = 'center'; cctx.fillStyle = '#6B6B6B'; cctx.font = '500 13px system-ui'
+                cctx.fillText('Opening book...', gap + pw / 2, gap + sh / 2)
+              }
+              bx = gap + pw + 2; bw = stageW - pw - 2
+            }
+            cctx.save(); cctx.beginPath(); cctx.rect(bx, gap, bw, sh); cctx.clip()
             cctx.fillStyle = themeRef.current.board
-            cctx.fillRect(gap, gap, stageW, H - gap * 2)
+            cctx.fillRect(bx, gap, bw, sh)
             const bc = canvasRef.current
-            const sc = Math.min(stageW / bc.width, (H - gap * 2) / bc.height)
-            cctx.drawImage(bc, gap, gap, bc.width * sc, bc.height * sc)
+            const sc = Math.min(bw / bc.width, sh / bc.height)
+            cctx.drawImage(bc, bx, gap, bc.width * sc, bc.height * sc)
+            cctx.restore()
           }
           cctx.restore()
           // Camera rail: up to 5 tiles, teacher/self first.
@@ -2848,6 +2904,7 @@ export default function LiveClassroom({ liveClassId, user, onLeave }) {
             {openBook && mainView === 'board' && (
               <BookReader
                 book={openBook}
+                recCanvasRef={bookCanvasRef}
                 canControl={isTeacher}
                 onPage={(pg) => { setOpenBook(b => b && { ...b, page: pg }); sendOpLive({ kind: 'book', bookId: openBook.id, title: openBook.title, page: pg }) }}
                 onClose={() => { setOpenBook(null); sendOpLive({ kind: 'book', bookId: null }) }}
@@ -3086,7 +3143,7 @@ function LibraryPagePicker({ onClose, onOpenBook }) {
 // even on 80 MB books) shown beside the whiteboard. The teacher
 // turns pages; students follow. "To board" stamps the current page
 // onto the whiteboard for annotation.
-function BookReader({ book, canControl, onPage, onClose, onStamp }) {
+function BookReader({ book, canControl, onPage, onClose, onStamp, recCanvasRef }) {
   const canvasRef = useRef(null)
   const docRef = useRef(null)
   const [numPages, setNumPages] = useState(0)
@@ -3179,7 +3236,7 @@ function BookReader({ book, canControl, onPage, onClose, onStamp }) {
       <div style={{ flex: 1, overflow: 'auto', display: 'flex', justifyContent: 'center', alignItems: 'flex-start', padding: 6 }}>
         {status
           ? <div style={{ color: '#6B6B6B', fontSize: 12.5, padding: 24 }}>{status}</div>
-          : <canvas ref={canvasRef} style={{ boxShadow: '0 4px 18px rgba(0,0,0,.18)', borderRadius: 4 }} />}
+          : <canvas ref={(el) => { canvasRef.current = el; if (recCanvasRef) recCanvasRef.current = el }} style={{ boxShadow: '0 4px 18px rgba(0,0,0,.18)', borderRadius: 4 }} />}
       </div>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, padding: '7px 10px', borderTop: '1px solid rgba(0,0,0,.08)' }}>
         {canControl ? (<>
