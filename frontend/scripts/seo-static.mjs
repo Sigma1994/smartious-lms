@@ -74,6 +74,7 @@ import { HUB_TITLES, guideTitle, nairobiAreaTitle, fitTitle, fitDesc } from '../
 import { ARTICLES_INDEX } from '../src/data/generated/articlesIndex.js'
 import { CONTINENTAL_SERIES, guideCountryRows, aboutGuideText, fmtMonthYear } from '../src/data/continentalGuides.js'
 import { POSITIONS as JOB_POSITIONS, APPLICANT_DOCS, PARTNERSHIP_TYPES, CAREERS_META, openingMeta, openingPath, openingLocation, openingDate, employmentLabel, jobPostingLd } from '../src/data/careers.js'
+import { PRESS, PRESS_HEADING } from '../src/data/press.js'
 import { PARTNERSHIP_PAGES } from '../src/data/partnershipPages.js'
 import { BOARD_SCHOOLS } from '../src/data/boardSchools.js'
 import { A_LEVEL_ADMISSION } from '../src/data/aLevelAdmissions2027.js'
@@ -306,6 +307,9 @@ const contactBlock = () => h2('Contact Smartious') +
   `Email: <a href="mailto:${CONTACT.email}">${CONTACT.email}</a></p></address>` +
   `<p>Follow Smartious: ${SOCIAL_LINKS.map(s => `<a href="${s.href}" target="_blank" rel="noopener noreferrer" aria-label="Smartious on ${s.name}">${s.name}</a>`).join(' · ')}</p>`
 
+// Articles about Smartious on other websites (src/data/press.js).
+const pressBlock = () => h2(PRESS_HEADING) + `<ul>${PRESS.map(a => `<li><a href="${esc(a.href)}" rel="noopener">${esc(a.outlet)}</a>: ${esc(a.title)}</li>`).join('')}</ul>`
+
 // ── Page registry ────────────────────────────────────────────
 // { path, title, desc, h1, body[], related[], faqs[], ld[], crumbs[[name,path]],
 //   noindex, lang, locale, alternates[], kind, file }
@@ -504,7 +508,7 @@ for (const [id, s] of Object.entries(STATIC_META)) {
   add({ path: s.path, title: m.title, desc: m.desc, h1: x.h1 || m.title.split(/ [|—–] /)[0], body: [p(m.desc), ...x.html], faqs: x.faqs,
     related: isCa ? [h2('Homeschooling in Canada'), links([{ href: '/online-school/canada', label: 'Online school for Canadian families' },
       ...Object.entries(STATIC_META).filter(([k]) => k.endsWith('-funding') && k !== id).map(([, v]) => ({ href: v.path, label: v.title.split(' | ')[0] }))])]
-      : id === 'virtual-school-kenya' ? [h2('More for Kenyan families'), links([{ href: '/online-school/kenya', label: 'Homeschooling and online school in Kenya' }, { href: '/tuition-nairobi', label: 'Tuition in Nairobi' }])]
+      : id === 'virtual-school-kenya' ? [pressBlock(), h2('More for Kenyan families'), links([{ href: '/online-school/kenya', label: 'Homeschooling and online school in Kenya' }, { href: '/tuition-nairobi', label: 'Tuition in Nairobi' }])]
       : [h2('More for Ukrainian families'), links([{ href: '/online-school/ukraine', label: 'Online school in Ukraine' }])],
     ld: [serviceLd({ name: x.h1 || m.title, desc: m.desc, path: s.path, area: isCa ? 'Canada' : id.includes('kenya') ? 'Kenya' : 'Ukraine' })] })
 }
@@ -729,7 +733,7 @@ for (const { file, country: c, cities } of CITY_FILES) {
       c.legalFramework?.length ? h2('Homeschool laws and regulation in ' + name) + p(c.legalFrameworkIntro) + c.legalFramework.map(x => h3(x.h) + p(x.p)).join('') : '',
       c.whySmartious?.length ? h2('Why ' + name + ' families choose Smartious') + c.whySmartious.map(x => x && x.h ? h3(x.h) + p(x.p) : p(itemText(x))).join('') : '',
       h2('Fees and admission'), p(FEE_SCHOOL + '. One-to-one tuition: ' + FEE_TUITION + '.'),
-      c.slug === 'kenya' ? h2('More for Kenyan families') + links([{ href: '/virtual-school-kenya', label: 'Virtual school in Kenya' }, { href: '/tuition-nairobi', label: 'Tuition in Nairobi' }]) : '',
+      c.slug === 'kenya' ? pressBlock() + h2('More for Kenyan families') + links([{ href: '/virtual-school-kenya', label: 'Virtual school in Kenya' }, { href: '/tuition-nairobi', label: 'Tuition in Nairobi' }]) : '',
       c.slug === 'ukraine' ? h2('Virtual school for Ukrainian families') + links([{ href: '/virtual-school-ukraine', label: 'Virtual school for Ukrainian families in Ukraine and abroad' }]) : '',
     ], faqs: c.faqs, related: guideLinks(c.hub, '', 'Guides for families in this country'), crumbs: [[name, c.hub]], src: ['src/data/' + file],
     ld: [serviceLd({ name: (c.slug === 'kenya' ? 'Homeschooling and online school in ' : 'Online school and homeschool in ') + name, desc: (m && m.desc) || c.heroSubhead, path: c.hub, area: name })] })

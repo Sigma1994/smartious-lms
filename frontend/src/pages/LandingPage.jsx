@@ -356,6 +356,7 @@ const VirtualLabPage = lazyPage(() => import('./VirtualLabPage.jsx'))
 // Careers and Partnerships load only on /careers and /partnerships.
 const CareersPage = lazyPage(() => import('./CareersPage.jsx'))
 import { CAREERS_META } from '../data/careers.js'
+import PressStrip from '../components/PressStrip.jsx'
 const PartnershipsPage = lazyPage(() => import('./PartnershipsPage.jsx'))
 // /cambridge-online-school and /pearson-edexcel-online-school (data/boardSchools.js).
 const BoardSchoolPage = lazyPage(() => import('./BoardSchoolPage.jsx'))
@@ -14009,6 +14010,9 @@ export default function LandingPage() {
             </div>
           </div></section>
 
+          {/* IN THE PRESS (components/PressStrip.jsx) */}
+          <PressStrip />
+
           {/* SOCIAL PROOF */}
           <section className="sec" style={{background:V.bone,paddingTop:56,paddingBottom:56}}><div className="wrap">
             <div style={{maxWidth:920,margin:'0 auto',textAlign:'center'}}>
@@ -18860,6 +18864,9 @@ export default function LandingPage() {
             </div></section>
 
             {country.slug !== 'kenya' && <CountryVideo V={V} countryName={country.name} />}
+
+            {/* ─── IN THE PRESS (components/PressStrip.jsx) ─── */}
+            <PressStrip />
 
             {/* ─── COMPREHENSIVE FAQ ─── */}
             <section className="sec" style={{background:V.bone,paddingTop:56,paddingBottom:56}}><div className="wrap">
