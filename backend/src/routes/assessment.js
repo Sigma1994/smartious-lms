@@ -143,16 +143,7 @@ function validatePayload(body) {
 // EMAIL A — Admin notification
 // ═══════════════════════════════════════════════════════════
 // Our social pages, shown at the foot of the parent emails so families can follow us.
-const SOCIALS = [
-  ['Instagram', 'https://www.instagram.com/smartioushomeschool/'],
-  ['Facebook',  'https://www.facebook.com/profile.php?id=61586131976856'],
-  ['YouTube',   'https://www.youtube.com/@smartioushomeschoolglobal'],
-  ['LinkedIn',  'https://www.linkedin.com/company/104610069/'],
-  ['TikTok',    'https://www.tiktok.com/@smartioushomeschool'],
-  ['X',         'https://x.com/Smahomeschool'],
-];
-const socialsHTML = () => `<p style="font-size:12px;line-height:1.55;color:#6b6b6b;margin:0 0 10px;">Follow us: ${SOCIALS.map(([n, u]) => `<a href="${u}" style="color:#8B1A2E;font-weight:700;text-decoration:none;">${n}</a>`).join(' &nbsp;·&nbsp; ')}</p>`;
-const socialsText = () => ['Follow us:', ...SOCIALS.map(([n, u]) => `${n}: ${u}`)];
+const { followHTML: socialsHTML, followText: socialsText } = require('../lib/socials');
 
 function buildAdminEmailHTML(reqDoc) {
   const r = reqDoc;

@@ -11,6 +11,7 @@
 //   EMAIL_FROM     = Smartious Homeschool <hello@smartioushomeschool.com>
 
 const nodemailer = require('nodemailer')
+const { followHTML, followText } = require('./socials')
 
 // Create reusable transporter (lazy — only instantiate when first email sends)
 let transporter = null
@@ -41,13 +42,15 @@ const getTransporter = () => {
 // ─────────────────────────────────────────────────────────
 // Shared footer snippet — reused across templates
 // ─────────────────────────────────────────────────────────
-const emailFooter = () => `
+// follow: true adds the "Follow us" social links (welcome email, admission pack).
+const emailFooter = ({ follow = false } = {}) => `
   <tr><td style="background: #FBFAF5; padding: 22px 36px; border-top: 1px solid #f0e8e8;">
     <p style="font-size: 12px; line-height: 1.55; color: #6b6b6b; margin: 0 0 8px;">
       Questions? Contact us at
       <a href="mailto:hello@smartioushomeschool.com" style="color: #7D1025;">hello@smartioushomeschool.com</a>
       or call admissions on +254 745 021 212 (academic matters: +254 182 071 920).
     </p>
+    ${follow ? followHTML({ link: '#7D1025' }) : ''}
     <p style="font-size: 11px; color: #999; margin: 0;">
       © ${new Date().getFullYear()} Smartious E-School · Nairobi, Kenya ·
       <a href="https://smartioushomeschool.com" style="color: #999;">smartioushomeschool.com</a>
@@ -148,7 +151,7 @@ const buildWelcomeHTML = ({ name, role, username, tempPassword, admissionNumber,
           <p style="font-size: 13px; line-height: 1.65; color: #6b6b6b; margin: 0 0 6px;">If the button above doesn't work, copy and paste this link into your browser:</p>
           <p style="font-size: 12px; line-height: 1.55; color: #7D1025; word-break: break-all; margin: 0;"><a href="${loginUrl}" style="color: #7D1025;">${loginUrl}</a></p>
         </td></tr>
-        ${emailFooter()}
+        ${emailFooter({ follow: true })}
       </table>
     </td></tr>
   </table>
@@ -174,6 +177,7 @@ const buildWelcomeText = ({ name, role, username, tempPassword, admissionNumber,
   lines.push('If you have any questions, reply to this email or contact hello@smartioushomeschool.com.')
   lines.push('')
   lines.push('— Smartious E-School')
+  lines.push('', ...followText())
   return lines.join('\n')
 }
 
@@ -629,7 +633,7 @@ const sendAdmissionPackEmail = async ({ to, name, role, studentName, attachmentP
           </table>
           <p style="font-size: 13.5px; line-height: 1.65; color: #2c2c2c; margin: 0;">Questions about admission or fees: <strong>+254 745 021 212</strong> (call or WhatsApp). Academic questions: <strong>+254 182 071 920</strong>.</p>
         </td></tr>
-        ${emailFooter()}
+        ${emailFooter({ follow: true })}
       </table>
     </td></tr>
   </table>
@@ -645,6 +649,8 @@ const sendAdmissionPackEmail = async ({ to, name, role, studentName, attachmentP
     'Admissions and fees: +254 745 021 212 (call or WhatsApp). Academic questions: +254 182 071 920.',
     '',
     '— Smartious E-School',
+    '',
+    ...followText(),
   ].join('\n')
   try {
     const info = await t.sendMail({

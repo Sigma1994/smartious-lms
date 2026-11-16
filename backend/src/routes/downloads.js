@@ -29,6 +29,7 @@ const path = require('path')
 const fs = require('fs')
 const rateLimit = require('express-rate-limit')
 const { auth, requireRole } = require('../middleware/auth')
+const { followHTML, followText } = require('../lib/socials')
 
 const router = express.Router()
 const STAFF = requireRole('admin', 'sales')
@@ -149,13 +150,14 @@ router.post('/request', requestLimit, async (req, res) => {
       from: process.env.EMAIL_FROM || 'Smartious <hello@smartioushomeschool.com>',
       to: email,
       subject: `${code} is your Smartious download code`,
-      text: `Hello ${name},\n\nYour code for the ${DOCS[doc].title} is ${code}.\n\nIt works for 15 minutes. If you did not ask for this, you can ignore this email.\n\nSmartious Homeschool`,
+      text: `Hello ${name},\n\nYour code for the ${DOCS[doc].title} is ${code}.\n\nIt works for 15 minutes. If you did not ask for this, you can ignore this email.\n\nSmartious Homeschool\n\n${followText().join('\n')}`,
       html: `<div style="font-family:sans-serif;max-width:520px;margin:0 auto;padding:24px;color:#2c2c2c;line-height:1.65">
 <h2 style="color:#7D1025;margin:0 0 12px">Your download code</h2>
 <p>Hello ${esc(name)}, here is your code for the <strong>${esc(DOCS[doc].title)}</strong>.</p>
 <p style="font-size:30px;font-weight:700;letter-spacing:6px;color:#7D1025;margin:18px 0">${code}</p>
 <p>Type it on the Smartious website to start your download. It works for 15 minutes.</p>
 <p style="font-size:12px;color:#777">If you did not ask for this, you can ignore this email.</p>
+${followHTML({ margin: '18px 0 0' })}
 </div>`,
     })
     return ok(res, { sent: true }, 'We have emailed you a six digit code.')
