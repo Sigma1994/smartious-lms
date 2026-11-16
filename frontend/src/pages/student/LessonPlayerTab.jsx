@@ -22,6 +22,7 @@
  * there is no mastery for the teacher.
  */
 
+import RecordingPlayer from '../../components/RecordingPlayer.jsx'
 import HeroPanelVideo from '../../components/HeroPanelVideo.jsx'
 import { useState, useEffect, useMemo, useCallback, useRef } from 'react'
 import { api } from '../../context/ctx.jsx'
@@ -731,9 +732,9 @@ function LessonDetailView({ lesson, subject, teacher, mastered, onBack, lessons 
             ...(pane === 'notes' ? { height: 'min(74vh, 780px)', background: '#525659', display: 'flex' } : { aspectRatio: '16 / 9', background: '#000' }),
           }}>
             {pane === 'video' && hasVideo && activeVideo && activeVideo.source === 'recording' && (
-              <video key={activeVideo.r2Url} src={activeVideo.r2Url} poster={activeVideo.posterUrl || undefined}
-                controls controlsList="nodownload" onContextMenu={e => e.preventDefault()} playsInline
-                style={{ width: '100%', height: '100%', display: 'block', background: '#000', objectFit: 'contain' }} />
+              <RecordingPlayer key={activeVideo.r2Url} src={activeVideo.r2Url} poster={activeVideo.posterUrl}
+                title={activeVideo.title || lesson.title}
+                durationSec={activeVideo.durationSec || (activeVideo.durationMins || 0) * 60} />
             )}
             {pane === 'video' && hasVideo && activeVideo && activeVideo.source !== 'recording' && (
               <iframe key={activeVideo.embedId}

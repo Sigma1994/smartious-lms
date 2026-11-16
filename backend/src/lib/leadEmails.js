@@ -18,6 +18,7 @@
  * Pure: no database, so it is unit-tested (test/leadEmails.test.js).
  */
 
+const { followLinks, followText } = require('./socials')
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]))
 const firstName = (n) => String(n || '').trim().split(/\s+/)[0] || ''
 const CONTACT_EMAIL = 'hello@smartioushomeschool.com'
@@ -167,6 +168,7 @@ function renderLeadEmail(key, lead = {}, opts = {}) {
     <p style="margin:0;font-size:15px;line-height:1.7;color:#2E3D55">Warm regards,<br><strong>The Admissions Team</strong><br><span style="color:#5A6577">Smartious Homeschool &middot; founded 2018 &middot; families in 40+ countries</span></p>
   </td></tr>
   <tr><td style="padding:18px 34px;background:#080C14;color:#9AA3B2;font-size:11.5px;line-height:1.7">
+    <div style="line-height:22px;margin-bottom:8px"><span style="vertical-align:middle">Follow us</span> ${followLinks('#E7C77A', { light: true })}</div>
     Smartious Homeschool &amp; eSchool &middot; Nairobi, Kenya &middot; <a href="${origin}" style="color:#E7C77A;text-decoration:none">smartioushomeschool.com</a><br>
     You are receiving this because you contacted Smartious about admission.${opts.unsubUrl ? ` <a href="${opts.unsubUrl}" style="color:#E7C77A">Unsubscribe from these emails</a>.` : ''}
   </td></tr>
@@ -183,6 +185,7 @@ function renderLeadEmail(key, lead = {}, opts = {}) {
     `${cta.label}: ${cta.href.startsWith('mailto:') ? CONTACT_EMAIL : cta.href}`,
     `Admissions: ${PHONE}`, '',
     'Warm regards,', 'The Admissions Team, Smartious Homeschool', '',
+    ...followText(), '',
     opts.unsubUrl ? `Unsubscribe: ${opts.unsubUrl}` : '',
   ].join('\n').replace(/\n{3,}/g, '\n\n').trim()
 

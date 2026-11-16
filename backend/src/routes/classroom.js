@@ -27,7 +27,9 @@ const { auth, requireRole } = require('../middleware/auth');
 const { roomStatus } = require('../realtime/classroom');
 
 // ── R2 client (same env vars as the Library) ───────────────
-const { S3Client, PutObjectCommand, DeleteObjectCommand } = require('@aws-sdk/client-s3');
+const { S3Client, PutObjectCommand, DeleteObjectCommand, GetObjectCommand } = require('@aws-sdk/client-s3');
+const { getSignedUrl } = require('@aws-sdk/s3-request-presigner');
+const { remuxWebm } = require('../lib/remuxWebm');
 const R2_READY = !!(process.env.R2_ACCOUNT_ID && process.env.R2_ACCESS_KEY_ID &&
   process.env.R2_SECRET_ACCESS_KEY && process.env.R2_BUCKET_NAME && process.env.R2_PUBLIC_URL);
 const r2 = R2_READY ? new S3Client({
@@ -133,6 +135,7 @@ async function attachRecordingToLesson(cls, rec, userId) {
     r2Url: rec.url,
     r2Key: rec.key || '',
     durationMins: Math.round((rec.durationSec || 0) / 60),
+    durationSec: rec.durationSec || 0,
     liveClassId: cls._id,
     recordedAt: rec.recordedAt,
     createdBy: userId || null,
@@ -165,22 +168,31 @@ router.post('/:liveClassId/recording/:recId/finish', auth, async (req, res) => {
       } });
     }
 
+    // A MediaRecorder file has no duration and no seek index, so players
+    // cannot move forward or back in it. Copy it through ffmpeg (no
+    // re-encoding) to add both. If that fails we upload the original.
+    const seekable = await remuxWebm(rec.path);
+    const uploadPath = seekable ? seekable.path : rec.path;
+    const uploadBytes = seekable ? seekable.bytes : rec.bytes;
+    if (!seekable) console.log('[recording finish] could not make the recording seekable; uploading it as recorded (class ' + rec.classId + ')');
+
     const key = `recordings/${rec.classId}/${req.params.recId}.webm`;
     await r2.send(new PutObjectCommand({
       Bucket: process.env.R2_BUCKET_NAME,
       Key: key,
-      Body: fs.createReadStream(rec.path),
+      Body: fs.createReadStream(uploadPath),
       ContentType: 'video/webm',
-      ContentLength: rec.bytes,
+      ContentLength: uploadBytes,
     }));
     fs.unlink(rec.path, () => {});
+    if (seekable) fs.unlink(seekable.path, () => {});
 
     const url = `${process.env.R2_PUBLIC_URL.replace(/\/$/, '')}/${key}`;
     const LiveClass = require('../models/LiveClass');
     const cls = await LiveClass.findById(rec.classId);
     if (!cls) return res.status(404).json({ success: false, message: 'Class not found.' });
     const sub = {
-      url, key, sizeBytes: rec.bytes,
+      url, key, sizeBytes: uploadBytes,
       durationSec,
       recordedAt: new Date(rec.startedAt),
       // Published on arrival: visible to parents on the class and,
@@ -200,7 +212,7 @@ router.post('/:liveClassId/recording/:recId/finish', auth, async (req, res) => {
     res.json({ success: true, data: { url, published: true } });
   } catch (e) {
     console.error('[recording finish]', e.message);
-    if (rec) fs.unlink(rec.path, () => {});
+    if (rec) { fs.unlink(rec.path, () => {}); fs.unlink(rec.path.replace(/\.webm$/i, '') + '.seekable.webm', () => {}); }
     res.status(500).json({ success: false, message: 'Could not save the recording.' });
   }
 });
@@ -386,6 +398,35 @@ router.get('/recordings/library', auth, async (req, res) => {
   }
 });
 
+// GET /api/classroom/:liveClassId/recordings/:recId/download  admin only
+// Returns a link, valid for ten minutes, that makes the browser save the
+// recording as a file instead of playing it. Signed with our R2 keys, so
+// it keeps working if the bucket is ever closed to the public.
+router.get('/:liveClassId/recordings/:recId/download', auth, requireRole('admin'), async (req, res) => {
+  try {
+    if (!mongoose.isValidObjectId(req.params.liveClassId) || !mongoose.isValidObjectId(req.params.recId))
+      return res.status(400).json({ success: false, message: 'Invalid id.' });
+    if (!r2) return res.status(503).json({ success: false, message: 'File storage is not configured.' });
+    const LiveClass = require('../models/LiveClass');
+    const cls = await LiveClass.findById(req.params.liveClassId).select('title recordings').lean();
+    const rec = cls && (cls.recordings || []).find(r => String(r._id) === req.params.recId);
+    if (!rec) return res.status(404).json({ success: false, message: 'Recording not found.' });
+    if (!rec.key) return res.status(409).json({ success: false, message: 'This recording has no stored file to download.' });
+    const day = rec.recordedAt ? new Date(rec.recordedAt).toISOString().slice(0, 10) : '';
+    const name = (String(rec.title || cls.title || 'Recorded class').replace(/[^\w.\- ]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 100) || 'Recorded class') + (day ? ' ' + day : '') + '.webm';
+    const url = await getSignedUrl(r2, new GetObjectCommand({
+      Bucket: process.env.R2_BUCKET_NAME,
+      Key: rec.key,
+      ResponseContentDisposition: `attachment; filename="${name}"`,
+      ResponseContentType: 'video/webm',
+    }), { expiresIn: 600 });
+    res.json({ success: true, data: { url, filename: name } });
+  } catch (e) {
+    console.error('[recordings download]', e.message);
+    res.status(500).json({ success: false, message: 'Could not prepare the download.' });
+  }
+});
+
 // PATCH /api/classroom/:liveClassId/recordings/:recId  admin: feature/rename.
 // Featuring a recording ATTACHES it as a video on the matching lesson, so it
 // appears in the Lesson Player (which already supports multiple videos per
@@ -428,6 +469,7 @@ router.patch('/:liveClassId/recordings/:recId', auth, requireRole(...ADMIN), asy
             r2Url: rec.url,
             r2Key: rec.key || '',
             durationMins: Math.round((rec.durationSec || 0) / 60),
+            durationSec: rec.durationSec || 0,
             liveClassId: cls._id,
             recordedAt: rec.recordedAt,
             createdBy: req.user._id,

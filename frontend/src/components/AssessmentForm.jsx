@@ -313,7 +313,7 @@ export default function AssessmentForm({ nav }) {
             {[
               {h:'Submit this request',                    p:`Complete the five sections below. No payment is collected at this stage.`},
               {h:'Admissions review',                      p:`Our Head of Admissions evaluates fit. We respond to every request within three business days regardless of decision.`},
-              {h:'Assessment fee invoiced on acceptance',  p:`USD ${ASSESSMENT_FEE_USD} (approx KES ${ASSESSMENT_FEE_KES.toLocaleString()}). Fee is credited against the first month's tuition on enrolment.`},
+              {h:'Assessment fee invoiced on acceptance',  p:`USD ${ASSESSMENT_FEE_USD} (approx KES ${ASSESSMENT_FEE_KES.toLocaleString()}), paid before the assessment is scheduled.`},
               {h:'Diagnostic assessment',                  p:`Structured testing across English, Mathematics and Science (~90 minutes), written report, and 30-minute consultation.`},
               {h:'Enrolment decision',                     p:`Admission is determined on assessment results, not this form alone.`},
             ].map((s,i) => (
@@ -529,7 +529,7 @@ export default function AssessmentForm({ nav }) {
           </p>
           <label id="af-feeAcknowledged" style={{display:'flex',alignItems:'flex-start',gap:12,padding:'14px 16px',background:'rgba(255,255,255,.06)',border:`1px solid ${errors.feeAcknowledged ? V.danger : 'rgba(255,255,255,.18)'}`,borderRadius:8,cursor:'pointer',fontSize:13.5,lineHeight:1.55,color:'rgba(255,255,255,.9)',marginBottom:14}}>
             <input type="checkbox" checked={form.feeAcknowledged} onChange={e => set('feeAcknowledged',e.target.checked)} style={{width:16,height:16,marginTop:3,flexShrink:0}}/>
-            <span>I understand this is an admissions request, not a confirmed booking. If accepted, I will pay the <strong style={{color:V.gold3}}>USD {ASSESSMENT_FEE_USD}</strong> assessment fee before the assessment is scheduled. The fee is credited against the first month's tuition on enrolment. <span style={{color:'rgba(255,255,255,.65)'}}>(Required to submit.)</span></span>
+            <span>I understand this is an admissions request, not a confirmed booking. If accepted, I will pay the <strong style={{color:V.gold3}}>USD {ASSESSMENT_FEE_USD}</strong> assessment fee before the assessment is scheduled. <span style={{color:'rgba(255,255,255,.65)'}}>(Required to submit.)</span></span>
           </label>
           {errors.feeAcknowledged && <div style={{...errMsgStyle,color:'#FCA5A5',marginBottom:14}}>{errors.feeAcknowledged}</div>}
 

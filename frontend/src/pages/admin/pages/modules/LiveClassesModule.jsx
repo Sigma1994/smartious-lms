@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react'
-import { api } from '../../../../context/ctx.jsx'
+import RecordingPlayer from '../../../../components/RecordingPlayer.jsx'
+import { api, useAuth } from '../../../../context/ctx.jsx'
 import { AnalyticsStrip } from '../shared/charts.jsx'
 import { TOKENS } from '../shared/tokens.js'
 import { joinClassroom } from '../../../../lib/joinClassroom.js'
@@ -29,6 +30,19 @@ export default function LiveClassesModule({ toast }) {
   const [autoInfo, setAutoInfo] = useState(null) // { count, sample } of auto-scheduled classes
   const [purging, setPurging] = useState(false)
   const [filter, setFilter] = useState('')
+  // Only the admin may save a copy of a recording to their own computer.
+  const isAdmin = useAuth()?.user?.role === 'admin'
+  const [downloading, setDownloading] = useState(null)   // recId being prepared
+  const download = async (rec) => {
+    setDownloading(rec.recId)
+    try {
+      const r = await api.get(`/classroom/${rec.liveClassId}/recordings/${rec.recId}/download`)
+      // The link carries "save as a file", so this starts a download and leaves the page where it is.
+      const a = document.createElement('a'); a.href = r.data.data.url; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove()
+      toast?.ok?.('Download started.')
+    } catch (e) { toast?.error?.(e?.response?.data?.message || 'Could not prepare the download.') }
+    setDownloading(null)
+  }
 
   const loadAuto = useCallback(() => {
     api.get('/liveclasses/auto/count')
@@ -146,8 +160,8 @@ export default function LiveClassesModule({ toast }) {
       {/* Player */}
       {playing && (
         <div style={{ ...card, padding: 0, overflow: 'hidden', background: '#0F1117' }}>
-          <video key={playing.url} src={playing.url} controls autoPlay
-            style={{ width: '100%', maxHeight: 460, display: 'block', background: '#000' }} />
+          <RecordingPlayer key={playing.url} src={playing.url} autoPlay title={playing.title}
+            durationSec={playing.durationSec} style={{ height: 'min(56vw, 460px)' }} />
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 16px' }}>
             <div style={{ color: '#F3EFE6', fontWeight: 700, fontSize: 14 }}>{playing.title}</div>
             <button onClick={() => setPlaying(null)} style={{ ...btn(), background: '#1B1F2B', color: '#9AA0AD', border: '1px solid rgba(255,255,255,.1)' }}>Close</button>
@@ -188,8 +202,11 @@ export default function LiveClassesModule({ toast }) {
                   </div>
                   <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                     <button style={btn('primary')} onClick={() => setPlaying(rec)}>Play</button>
-                  {rec.url && <a href={rec.url} download target="_blank" rel="noopener noreferrer" onClick={e => e.stopPropagation()}
-                    style={{ padding: '5px 12px', borderRadius: 7, border: '1px solid #E5DFD3', background: '#fff', color: '#7D1025', fontSize: 10.5, fontWeight: 800, textDecoration: 'none' }}>Download</a>}
+                    {isAdmin && rec.recId && (
+                      <button style={btn()} disabled={downloading === rec.recId} onClick={() => download(rec)}>
+                        {downloading === rec.recId ? 'Preparing...' : 'Download'}
+                      </button>
+                    )}
                     <button style={btn()} onClick={() => toggleFeature(rec)}>{rec.featured ? 'Remove from lesson' : 'Add to lesson'}</button>
                     <button style={btn()} onClick={() => rename(rec)}>Rename</button>
                     <button style={{ ...btn(), color: '#B91C1C', borderColor: '#FCA5A5' }} onClick={() => remove(rec)}>Delete</button>

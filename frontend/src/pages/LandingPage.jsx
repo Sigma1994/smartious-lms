@@ -1,5 +1,6 @@
 import SmartiousCrest from '../components/SmartiousCrest.jsx'
 import { useStore } from '../context/ctx.jsx'
+import DownloadGate from '../components/DownloadGate.jsx'
 import { useState, useEffect, useRef, Suspense } from 'react'
 import { lazyPage } from '../lib/chunkReload.js'
 import { VL_META } from '../data/virtualLab.js'
@@ -379,8 +380,7 @@ const V = {
 /* ── ENROLMENT DATA — curriculum × year levels for adaptive enrolment page ──
    Single source of truth for what each curriculum/year combination requires.
    Fees here are summaries — the full pricing page (/pricing) has all details.
-   When parents pick curriculum + year, this drives the displayed content.
-   The application fee (USD 38 / KES 5,000) is uniform across all combinations. */
+   When parents pick curriculum + year, this drives the displayed content. */
 const ENROLMENT_DATA = {
   cambridge: {
     label: 'Cambridge International',
@@ -2137,9 +2137,9 @@ const PRIVACY_POLICY = [
 const TERMS_OF_SERVICE = [
   {h:'1. About these terms',p:'These Terms of Service ("Terms") govern your use of smartioushomeschool.com and any educational services provided by Smartious E-School Ltd ("Smartious"). By enrolling a student, creating an account, or using any part of our website or services, you agree to these Terms. If you do not agree, please do not use our services.'},
   {h:'2. Eligibility',p:'To enrol a student, you must be the student\'s parent or legal guardian and at least 18 years old. Students under 18 cannot create an account without parental consent. We reserve the right to verify identity at any stage, particularly before releasing academic records or issuing predicted grades.'},
-  {h:'3. Enrolment and assessment',p:'Enrolment begins when you submit the enrolment form and pay the USD 38 (KSh 5,000) application fee. The assessment fee is non-refundable once the placement test has been served, but counts towards your first month of tuition if you proceed to enrol. We aim to match a tutor within 48 working hours of a completed assessment.'},
+  {h:'3. Enrolment and assessment',p:'Enrolment begins when you submit an assessment request. If it is accepted, you pay the USD 45 assessment fee before the placement assessment is scheduled. The assessment fee is not refundable once the placement test has been served. We aim to match a tutor within 48 working hours of a completed assessment.'},
   {h:'4. Fees and payment',p:'All fees are stated in US Dollars. Local currency equivalents (e.g. KES for Kenyan families) are shown for convenience but the dollar price is the contractual amount. Online school and homeschool fees start from USD 423 per month for Primary and vary by curriculum and level; the fee for each student is confirmed in writing after the assessment. Fees are payable termly in advance. One-to-one tuition is USD 15 per hour. Examination board fees are separate. Payments are processed via Paystack. We accept M-Pesa, Visa, Mastercard, bank transfer, and Apple Pay.'},
-  {h:'5. Cancellation and refunds',p:'Fees are non-refundable once the student\'s assessment has been done, the timetable has been created and lessons have started. This applies to the whole term paid for. If you cancel in writing before that point, we refund tuition paid in advance, less the application fee once the assessment has been served. To withdraw at the end of a term, tell us in writing before the next term\'s invoice is due; no further fees will then be charged.'},
+  {h:'5. Cancellation and refunds',p:'Fees are non-refundable once the student\'s assessment has been done, the timetable has been created and lessons have started. This applies to the whole term paid for. If you cancel in writing before that point, we refund tuition paid in advance, less the assessment fee once the assessment has been served. To withdraw at the end of a term, tell us in writing before the next term\'s invoice is due; no further fees will then be charged.'},
   {h:'6. Your obligations',p:'You agree to: (i) provide accurate information when enrolling; (ii) ensure your child attends scheduled lessons or gives reasonable notice for cancellations; (iii) provide a safe, supervised environment for home-visit tuition in Nairobi; (iv) treat Smartious staff, tutors, and our digital platforms with respect; (v) not share your portal login credentials with anyone outside your household; (vi) not record, reproduce, or redistribute our teaching materials or live lessons without written permission.'},
   {h:'7. Our obligations',p:'Smartious will: (i) deliver lessons, materials, and assessments as described in your enrolment package; (ii) provide qualified, background-checked tutors; (iii) keep academic records for at least 7 years; (iv) issue progress reports as specified in your plan; (v) communicate any material changes at least 30 days in advance; (vi) act in the student\'s best academic interests at all times.'},
   {h:'8. Intellectual property',p:'All content published by Smartious, teaching materials, lesson recordings, assessment banks, software, the Mshauri AI tutor, and the website itself, is the intellectual property of Smartious E-School Ltd or our licensors. You may use this content only within your own household for the enrolled student\'s education. Commercial use, redistribution, or resale is strictly prohibited and may result in termination of services and legal action. Past papers and marking schemes are the property of their respective exam boards (Cambridge, Edexcel, IB) and are reproduced under licence or fair-dealing provisions.'},
@@ -2468,6 +2468,16 @@ export default function LandingPage() {
   const curriculaRef = useRef(null)
   const [schoolLifeMenuOpen, setSchoolLifeMenuOpen] = useState(false)
   const schoolLifeRef = useRef(null)
+  const [resourcesMenuOpen, setResourcesMenuOpen] = useState(false)
+  // Gated brochure downloads (components/DownloadGate.jsx). Old direct PDF
+  // links redirect to /?download=<key>, which opens the form on arrival.
+  const [gateDoc, setGateDoc] = useState(null)
+  const openGate = (key) => (e) => { if (e) e.preventDefault(); setGateDoc(key) }
+  useEffect(() => {
+    const k = new URLSearchParams(window.location.search).get('download')
+    if (['student-handbook', 'fee-structure', 'fee-guide', 'portfolio'].includes(k)) setGateDoc(k)
+  }, [])
+  const resourcesRef = useRef(null)
   const [scrolled, setScrolled] = useState(false)
 
   // True while the header sits on top of the home page hero video: the
@@ -2525,6 +2535,16 @@ export default function LandingPage() {
     document.addEventListener('mousedown', handleClickOutside)
     return () => document.removeEventListener('mousedown', handleClickOutside)
   }, [schoolLifeMenuOpen])
+  useEffect(() => {
+    if (!resourcesMenuOpen) return
+    const handleClickOutside = (e) => {
+      if (resourcesRef.current && !resourcesRef.current.contains(e.target)) {
+        setResourcesMenuOpen(false)
+      }
+    }
+    document.addEventListener('mousedown', handleClickOutside)
+    return () => document.removeEventListener('mousedown', handleClickOutside)
+  }, [resourcesMenuOpen])
 
   // Preload Paystack inline.js so the payment modal opens instantly when user reaches Step 3
   useEffect(() => {
@@ -2766,13 +2786,12 @@ export default function LandingPage() {
   const [paystackStudentName, setPaystackStudentName] = useState('')
   const [paystackProcessing, setPaystackProcessing] = useState(false)
 
-  // Enrolment page — adaptive curriculum/year picker + application fee payment
+  // Enrolment page — adaptive curriculum/year picker
   const [enrolCurriculum, setEnrolCurriculum] = useState('cambridge')   // default to most common
   const [enrolLevel, setEnrolLevel] = useState(null)                     // selected level id, null until chosen
   const [enrolParentName, setEnrolParentName] = useState('')
   const [enrolStudentName, setEnrolStudentName] = useState('')
   const [enrolEmail, setEnrolEmail] = useState('')
-  const [enrolAppFeeProcessing, setEnrolAppFeeProcessing] = useState(false)
 
   // Wednesday activity modal — null when closed, else holds the selected activity object
   const [openActivity, setOpenActivity] = useState(null)
@@ -2881,70 +2900,6 @@ export default function LandingPage() {
     s.onerror = () => reject(new Error('Failed to load Paystack'))
     document.body.appendChild(s)
   })
-
-  // Application Fee — single Paystack inline payment of USD 38 (KES 5,000).
-  // Pattern mirrors the Malaysia trip handler but with a fixed amount and
-  // metadata pointing to the chosen curriculum + level instead of instalment.
-  const handlePayApplicationFee = async () => {
-    setEnrolAppFeeProcessing(true)
-    if (!enrolEmail || !enrolParentName || !enrolStudentName) {
-      alert('Please fill in your name, your child\'s name, and email before paying the application fee.')
-      setEnrolAppFeeProcessing(false)
-      return
-    }
-    if (!enrolLevel) {
-      alert('Please select a year / grade level before paying the application fee.')
-      setEnrolAppFeeProcessing(false)
-      return
-    }
-
-    const APP_FEE_KES = 5000  // KES 5,000 = USD ~38 at current rate
-    const ref = `applicationfee-${enrolCurriculum}-${enrolLevel}-${Date.now()}`
-    const curriculumLabel = (ENROLMENT_DATA[enrolCurriculum] || {}).label || enrolCurriculum
-    const levelObj = (ENROLMENT_DATA[enrolCurriculum]?.levels || []).find(l => l.id === enrolLevel)
-    const levelLabel = levelObj ? levelObj.label : enrolLevel
-
-    let paid = false
-
-    try {
-      const PaystackPop = await loadPaystack()
-      const handler = PaystackPop.setup({
-        key: PAYSTACK_PUBLIC_KEY,
-        email: enrolEmail,
-        amount: APP_FEE_KES * 100,    // amount in kobo (KES * 100)
-        currency: 'KES',
-        ref,
-        metadata: {
-          custom_fields: [
-            { display_name:'Type',         variable_name:'type',         value:'Application Fee' },
-            { display_name:'Curriculum',   variable_name:'curriculum',   value:curriculumLabel },
-            { display_name:'Year / Grade', variable_name:'level',        value:levelLabel },
-            { display_name:'Parent',       variable_name:'parent_name',  value:enrolParentName },
-            { display_name:'Student',      variable_name:'student_name', value:enrolStudentName },
-          ],
-        },
-        callback: (response) => {
-          paid = true
-          setTimeout(() => {
-            setEnrolAppFeeProcessing(false)
-            alert(`Application fee received. Reference: ${response.reference}\n\nOur admissions team will email you within 1 working day with the next steps.`)
-          }, 0)
-        },
-        onClose: () => {
-          setTimeout(() => {
-            setEnrolAppFeeProcessing(false)
-            if (!paid) {
-              alert('Payment window was closed before completing payment. Please try again when you\'re ready.')
-            }
-          }, 0)
-        },
-      })
-      handler.openIframe()
-    } catch (e) {
-      alert('Could not open Paystack. Please check your internet connection and try again.')
-      setEnrolAppFeeProcessing(false)
-    }
-  }
 
   const nav = useNavigate()
   const location = useLocation()
@@ -5546,7 +5501,48 @@ export default function LandingPage() {
                 </div>
               )}
             </div>
-            {[['Virtual Lab','virtual-lab'],['Our Team','teachers'],['FAQ','faq'],['Pricing','pricing']].map(([l,id]) => (
+            {/* Resources dropdown — Student Handbook (PDF), Virtual Lab, Partnerships, FAQ */}
+            <div ref={resourcesRef} style={{position:'relative'}}>
+              <div
+                className={`nl${['virtual-lab','partnerships','partnership-type','faq'].includes(page) ? ' on' : ''}`}
+                onClick={() => setResourcesMenuOpen(o => !o)}
+                style={{display:'inline-flex',alignItems:'center',gap:5}}
+                aria-expanded={resourcesMenuOpen}
+                aria-haspopup="true">
+                Resources
+                <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" style={{transform:resourcesMenuOpen?'rotate(180deg)':'rotate(0)',transition:'transform .2s'}}><polyline points="6 9 12 15 18 9"/></svg>
+              </div>
+              {/* Always in the DOM (hidden when closed) so crawlers see the links */}
+              {(
+                <div style={{
+                  display: resourcesMenuOpen ? 'block' : 'none',
+                  position:'absolute',top:'calc(100% + 6px)',left:0,
+                  background:'#0d1220',border:'1px solid rgba(201,151,58,.2)',
+                  borderRadius:8,minWidth:280,padding:'8px 0',zIndex:10000,
+                  boxShadow:'0 12px 40px rgba(0,0,0,.5)',
+                }}>
+                  {[
+                    {l:'Student Handbook 2027', gate:'student-handbook', sub:'How school works at Smartious (PDF)'},
+                    {l:'Virtual Lab', id:'virtual-lab', sub:'Experiments and 3D models'},
+                    {l:'Partnerships', id:'partnerships', sub:'Schools, centres and organisations'},
+                    {l:'FAQ', id:'faq', sub:'Answers to common questions'},
+                  ].map(item => (
+                    <a className="lp-divlink"
+                      key={item.l}
+                      {...(item.gate
+                        ? { href: '/?download=' + item.gate, rel: 'nofollow', onClick: (e) => { e.preventDefault(); setResourcesMenuOpen(false); setGateDoc(item.gate) } }
+                        : { href: pageToPath(item.id), onClick: linkClick(() => { setResourcesMenuOpen(false); P(item.id) }) })}
+                      style={{padding:'10px 16px',cursor:'pointer',borderLeft:'2px solid transparent',transition:'all .15s'}}
+                      onMouseEnter={e => { e.currentTarget.style.background = 'rgba(201,151,58,.08)'; e.currentTarget.style.borderLeftColor = V.gold3 }}
+                      onMouseLeave={e => { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.borderLeftColor = 'transparent' }}>
+                      <div style={{fontSize:13.5,fontWeight:700,color:'#fff'}}>{item.l}</div>
+                      <div style={{fontSize:11,color:'rgba(247,243,237,.5)',marginTop:2}}>{item.sub}</div>
+                    </a>
+                  ))}
+                </div>
+              )}
+            </div>
+            {[['Careers','careers'],['Our Team','teachers'],['Pricing','pricing']].map(([l,id]) => (
               <a key={id} href={pageToPath(id)} className={`nl${page===id?' on':''}`} onClick={e => { e.preventDefault(); P(id) }}>{l}</a>
             ))}
           </div>
@@ -5564,6 +5560,7 @@ export default function LandingPage() {
         </nav>
       </div>{/* /lp-header */}
 
+      {gateDoc && <DownloadGate doc={gateDoc} onClose={() => setGateDoc(null)} />}
       {/* Mobile slide-down menu — categorised, premium look */}
       {mobileMenuOpen && (
         <div style={{
@@ -5610,8 +5607,9 @@ export default function LandingPage() {
                 ['Photo Gallery','gallery'],
               ]},
               { cat:'Resources', items:[
-                ['Virtual Lab','virtual-lab'],
+                ['Student Handbook 2027','gate:student-handbook'],
                 ['Careers','careers'],
+                ['Virtual Lab','virtual-lab'],
                 ['Partnerships','partnerships'],
                 ['FAQ','faq'],
                 ['Services','services'],
@@ -5666,8 +5664,9 @@ export default function LandingPage() {
                       <a
                         key={id}
                         className="lp-btnlink"
-                        href={id.startsWith('curr:') ? '/curricula/' + id.slice(5) : pageToPath(id)}
-                        onClick={linkClick(() => {
+                        href={id.startsWith('gate:') ? '/?download=' + id.slice(5) : id.startsWith('curr:') ? '/curricula/' + id.slice(5) : pageToPath(id)}
+                        {...(id.startsWith('gate:') ? { rel: 'nofollow' } : {})}
+                        onClick={id.startsWith('gate:') ? ((e) => { e.preventDefault(); setMobileMenuOpen(false); setOpenCategory(null); setGateDoc(id.slice(5)) }) : linkClick(() => {
                           // Handle curriculum shorthand: curr:slug → openCurriculum(slug)
                           if (typeof id === 'string' && id.startsWith('curr:')) {
                             openCurriculum(id.slice(5))
@@ -5899,7 +5898,7 @@ export default function LandingPage() {
               { '@type': 'Question', 'name': 'What is Smartious Homeschool?',
                 'acceptedAnswer': { '@type': 'Answer', 'text': 'Smartious Homeschool & eSchool is an accredited international online school founded in Nairobi in 2018. We deliver Cambridge IGCSE, A-Level, IB Diploma, Pearson Edexcel and American High School curricula to students across Kenya, the UAE, UK, USA, Canada, Australia, Nigeria, South Africa, Qatar and 4 other countries. All classes are taught live by degree-qualified specialists.' } },
               { '@type': 'Question', 'name': 'How much does Smartious cost?',
-                'acceptedAnswer': { '@type': 'Answer', 'text': 'Smartious 1-on-1 tuition is USD 15 per hour at every level. Full online school and homeschool programmes start from USD 423 per month for Primary and vary by curriculum and level, paid termly. Fees are non-refundable once your child\'s assessment is done, the timetable is created and lessons have started. A non-refundable USD 38 application fee covers the placement test and is deducted from your first tuition invoice. 10 percent sibling discount on every additional child.' } },
+                'acceptedAnswer': { '@type': 'Answer', 'text': 'Smartious 1-on-1 tuition is USD 15 per hour at every level. Full online school and homeschool programmes start from USD 423 per month for Primary and vary by curriculum and level, paid termly. Fees are non-refundable once your child\'s assessment is done, the timetable is created and lessons have started. A USD 45 assessment fee, which is not refundable, covers the placement assessment. 10 percent sibling discount on every additional child.' } },
               { '@type': 'Question', 'name': 'Which countries does Smartious serve?',
                 'acceptedAnswer': { '@type': 'Answer', 'text': 'Smartious serves students worldwide with dedicated country support for the United Arab Emirates (Dubai, Abu Dhabi, Sharjah), United Kingdom, United States, Canada, Australia, Nigeria, South Africa, Qatar, Egypt, and Kenya. Live classes are scheduled to suit multiple time zones with full recording access for asynchronous review.' } },
               { '@type': 'Question', 'name': 'Will my child get a real qualification through Smartious?',
@@ -6500,7 +6499,7 @@ export default function LandingPage() {
             <div style={{maxWidth:780, margin:'36px auto 0'}}>
               {[
                 ['What is Smartious Homeschool?', 'Smartious Homeschool & eSchool is an international online school founded in Nairobi in 2018. We deliver Cambridge IGCSE, A-Level, IB Diploma, Pearson Edexcel, Kenya CBC and American Curriculum to students across 40+ countries. All classes are live, taught by degree-qualified specialists.'],
-                ['How much does Smartious cost?', '1-on-1 tuition USD 15/hour. Full homeschool programmes from USD 423/month for Primary, varying by curriculum and level, paid termly and non-refundable once the assessment is done, the timetable is created and lessons have started. USD 38 application fee. 10% sibling discount.'],
+                ['How much does Smartious cost?', '1-on-1 tuition USD 15/hour. Full homeschool programmes from USD 423/month for Primary, varying by curriculum and level, paid termly and non-refundable once the assessment is done, the timetable is created and lessons have started. USD 45 assessment fee. 10% sibling discount.'],
                 ['Will my child get a real qualification?', 'Yes. Students sit official Cambridge International, Pearson Edexcel, IB Diploma or American High School Diploma exams at British Council and Cambridge centres worldwide. Qualifications are identical to those from any other school.'],
                 ['Which countries do you serve?', 'Dedicated country pages and support for the UAE, UK, USA, Canada, Australia, Nigeria, South Africa, Qatar, Egypt and Kenya. Live classes scheduled across time zones with recordings for asynchronous catch-up.'],
                 ['How do online students socialise?', 'Daily live classes with international classmates. Wednesday enrichment programme (2–4 PM) with sports, clubs, leadership and arts. Active online clubs in debate, coding, AI, Model UN and journalism.'],
@@ -6813,8 +6812,7 @@ export default function LandingPage() {
                       <div style={{fontFamily:"'Source Serif 4',Georgia,serif",fontSize:'1.2rem',color:'#fff',lineHeight:1.2}}>Smartious Company Portfolio <em style={{color:V.gold3,fontStyle:'italic'}}>2026</em></div>
                       <div style={{fontSize:11.5,color:'rgba(255,255,255,.6)',marginTop:4}}>21 pages · PDF · 94 KB · The full picture of Smartious</div>
                     </div>
-                    <a href="/smartious-portfolio-2026.pdf"
-                      download
+                    <a href="/?download=portfolio" rel="nofollow" onClick={openGate('portfolio')}
                       style={{
                         background:V.gold3,color:V.ink,
                         padding:'12px 22px',borderRadius:8,
@@ -7128,8 +7126,7 @@ export default function LandingPage() {
                   <p style={{fontSize:13,color:'rgba(255,255,255,.6)',marginBottom:18}}>
                     These vision, mission and values are reflected in our full Company Portfolio.
                   </p>
-                  <a href="/smartious-portfolio-2026.pdf"
-                    download
+                  <a href="/?download=portfolio" rel="nofollow" onClick={openGate('portfolio')}
                     style={{
                       display:'inline-flex',alignItems:'center',gap:8,
                       background:'transparent',color:V.gold3,
@@ -7268,13 +7265,13 @@ export default function LandingPage() {
 
           {/* ═══════════════════════════════════════════
               ABOUT CTA — stronger pre-footer
-              Real fee (USD 38 / KSh 5,000), not the old $15.
+              Real fee (USD 45 assessment fee), not the old $15.
           ═══════════════════════════════════════════ */}
           <section className="cta-band">
             <div className="wrap"><div className="cta-in">
               <div className="eyebrow" style={{color:V.gold3,justifyContent:'center',marginBottom:18}}>Ready to start</div>
               <h2 className="cta-h">Give Your Child a <em>Real Education</em>. Not Just a School Day.</h2>
-              <p className="cta-sub">Book a free 30-minute consultation. We'll review your child's situation, current school reports if available, and recommend a Smartious pathway. From <strong style={{color:V.gold3}}>USD 15/hour</strong> tuition · <strong style={{color:V.gold3}}>From USD 423/month</strong> full homeschool. USD 38 / KSh 5,000 application fee applies only when you decide to enrol.</p>
+              <p className="cta-sub">Book a free 30-minute consultation. We'll review your child's situation, current school reports if available, and recommend a Smartious pathway. From <strong style={{color:V.gold3}}>USD 15/hour</strong> tuition · <strong style={{color:V.gold3}}>From USD 423/month</strong> full homeschool. The USD 45 assessment fee applies only when your assessment request is accepted.</p>
               <div className="cta-btns">
                 <a className="btn-p lp-btnlink" href={'/assessment'} onClick={linkClick(() => nav('/assessment'))}>Book assessment <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a>
 </div>
@@ -9019,7 +9016,7 @@ export default function LandingPage() {
                       {[
                         { n:'01', h:'Submit assessment request', p:'Book a 30-60 minute call with our admissions team. We assess your child\'s current academic level (school transcripts, sample work), discuss your family\'s timeline and target university destinations, and recommend a curriculum and pathway.' },
                         { n:'02', h:'Choose curriculum and pathway', p:'Most UAE families choose Cambridge IGCSE (Year 7-11) progressing to A-Level (Year 12-13) — well-recognised by UAE universities and globally. IB Diploma is also popular for university-bound students. American curriculum suits families targeting US universities. We match curriculum to your university goals.' },
-                        { n:'03', h:'Enrol with Smartious', p:'Pay the USD 38 one-time registration fee, pay the first term\'s fees (from USD 423/month, paid termly), and receive your child\'s LMS access. Rules can differ by emirate, so check your family\'s situation with KHDA, ADEK or the Ministry of Education before you start.' },
+                        { n:'03', h:'Enrol with Smartious', p:'Pay the USD 45 assessment fee, sit the placement assessment, pay the first term\'s fees (from USD 423/month, paid termly), and receive your child\'s LMS access. Rules can differ by emirate, so check your family\'s situation with KHDA, ADEK or the Ministry of Education before you start.' },
                         { n:'04', h:'Set up your learning environment', p:'A quiet space, laptop or tablet, stable internet, and noise-cancelling headphones. We provide a recommended equipment list. No expensive equipment needed.' },
                         { n:'05', h:'Begin live lessons', p:'Your child starts live online classes on their schedule. Classes run on UAE time (GMT+4) plus recorded sessions for flexibility. Mshauri AI provides 24/7 homework help between live sessions.' },
                         { n:'06', h:'Plan examination centres', p:'Cambridge, Edexcel and IB examinations are sat at registered centres in UAE — British Council Dubai, British Council Abu Dhabi, KHDA-approved centres, and specific schools that accept external candidates. We coordinate registration timing with your child\'s exam readiness.' },
@@ -11115,14 +11112,14 @@ export default function LandingPage() {
                 Fees, <em style={{color:V.gold3,fontStyle:'italic'}}>simply</em> stated
               </h1>
               <p style={{fontSize:16,color:'rgba(255,255,255,.92)',lineHeight:1.7,maxWidth:720,margin:'0 auto 24px'}}>
-                Online school and homeschool: from <strong style={{color:V.gold3}}>USD 423/month</strong> for Primary, varying by curriculum and level, paid termly. One-to-one tuition: <strong style={{color:V.gold3}}>USD 15/hour</strong> at every level.
+                Online school and homeschool: from <strong style={{color:V.gold3}}>USD 1,269 per term</strong> for Primary, which is USD 423 a month, varying by curriculum and level. One to one tuition: <strong style={{color:V.gold3}}>USD 15 an hour</strong> at every level.
               </p>
               <div style={{fontSize:13,color:'rgba(255,255,255,.65)',fontStyle:'italic'}}>
-                Free consultation call included · 10% sibling discount from the second child
+                Free consultation call included · 10% sibling discount for the second child, 15% for three or more
               </div>
-              <a href="/smartious-fees-2026-27.pdf" target="_blank" rel="noopener"
+              <a href="/?download=fee-structure" rel="nofollow" onClick={openGate('fee-structure')}
                 style={{display:'inline-block',marginTop:18,padding:'10px 20px',borderRadius:8,border:`1.5px solid ${V.gold3}`,color:V.gold3,fontWeight:700,fontSize:13.5,textDecoration:'none'}}>
-                Download the 2026–27 fee guide (PDF)
+                Download the Fee Structure 2027 (PDF)
               </a>
             </div>
           </section>
@@ -11132,10 +11129,10 @@ export default function LandingPage() {
             <div style={{maxWidth:1080,margin:'0 auto'}}>
               <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(240px,1fr))',gap:20}}>
                 {[
-                  {h:'Online School & Homeschool',v:'From USD 423/month',sub:'Primary; secondary fees vary by curriculum and level. Paid termly. Live small-group classes 4-6 students. Cambridge, Edexcel, IB, American, Ontario OSSD, Kenya CBC.'},
+                  {h:'Online School & Homeschool',v:'From USD 1,269 per term',sub:'Primary, paid termly, which is USD 423 a month. Fees rise by level; the full schedule is below. Live classes of 4 to 6 students.'},
                   {h:'Private Tuition (1:1)',v:'USD 15/hour',sub:'Any subject, any level. One-on-one live online sessions scheduled to your family time zone.'},
                   {h:'Study Abroad & IUFP',v:'Custom pricing',sub:'International University Foundation Programme + university placement support.'},
-                  {h:'Application fee',v:'USD 38',sub:'One-time and non-refundable (KSh 5,000). Covers the placement test and admissions review; counts towards your first month\'s fees.'},
+                  {h:'Assessment fee',v:'USD 45',sub:'Paid once, before the placement assessment. Not refundable.'},
                 ].map(s => (
                   <div key={s.h} style={{background:'#fff',border:`1px solid ${V.bone3}`,borderRadius:12,padding:'24px 22px',boxShadow:'0 2px 10px rgba(8,12,20,.04)'}}>
                     <div style={{fontSize:11,fontWeight:700,letterSpacing:'.14em',textTransform:'uppercase',color:V.cr,marginBottom:10}}>{s.h}</div>
@@ -11146,7 +11143,125 @@ export default function LandingPage() {
               </div>
 
               <div style={{textAlign:'center',marginTop:32,fontSize:13,color:V.sl2,fontStyle:'italic',maxWidth:720,margin:'32px auto 0'}}>
-                <strong style={{fontStyle:'normal',color:V.ink}}>Payment terms:</strong> fees are paid termly. They are non-refundable once your child's assessment is done, the timetable is created and lessons have started. Examination board fees are separate. Every family signs our Admission Agreement before lessons begin. Ask for a written quote below and our admissions team will respond within 24 hours.
+                <strong style={{fontStyle:'normal',color:V.ink}}>Payment policy:</strong> fees are paid termly, or monthly at 5% more. They are non-refundable once your child's assessment is done, the timetable is created and lessons have started. Examination board fees are separate. Every family signs our Admission Agreement before lessons begin. Ask for a written quote below and our admissions team will respond within 24 hours.
+              </div>
+            </div>
+          </div></section>
+
+          {/* FEE STRUCTURE 2027 — the published schedule (matches the Fee Structure 2027 PDF) */}
+          <section className="sec" style={{background:V.white,paddingTop:56,paddingBottom:56}}><div className="wrap">
+            <div style={{maxWidth:980,margin:'0 auto'}}>
+              <div style={{textAlign:'center',marginBottom:34}}>
+                <div className="eyebrow" style={{color:V.cr,marginBottom:10}}>Fee Structure 2027</div>
+                <h2 style={{fontFamily:"'Source Serif 4',Georgia,serif",fontSize:'clamp(1.8rem,4vw,2.6rem)',fontWeight:400,color:V.ink,lineHeight:1.1,marginBottom:12,letterSpacing:'-.01em'}}>
+                  Fees for every pathway
+                </h2>
+                <p style={{fontSize:15,color:V.sl2,lineHeight:1.6,maxWidth:640,margin:'0 auto'}}>
+                  Per student, in US Dollars, from January 2027. A term is three months. Paying monthly costs 5% more than paying termly.
+                </p>
+              </div>
+
+              {[
+                {h:'Cambridge, Pearson Edexcel, American and Ontario OSSD', sub:'One fee for all four curricula, online or in person.', rows:[
+                  ['Primary','Cambridge Primary, Edexcel iPrimary, American Elementary','Years 1 to 6','USD 444','USD 1,269'],
+                  ['Lower Secondary','Cambridge and Edexcel Lower Secondary, American Middle School','Years 7 to 9','USD 565','USD 1,614'],
+                  ['IGCSE','Cambridge IGCSE, Edexcel IGCSE, American and OSSD Grades 9 to 10','Years 10 to 11','USD 687','USD 1,962'],
+                  ['A Level','Cambridge and Edexcel A Level, American, AP and OSSD Grades 11 to 12','Years 12 to 13','USD 807','USD 2,307'],
+                ]},
+                {h:'International Baccalaureate', sub:'A wider subject load, supervised coursework and the IB core.', rows:[
+                  ['Primary Years Programme','PYP','Years 1 to 6','USD 488','USD 1,395'],
+                  ['Middle Years Programme','MYP 1 to 3','Years 7 to 9','USD 622','USD 1,776'],
+                  ['Middle Years Programme','MYP 4 to 5','Years 10 to 11','USD 755','USD 2,157'],
+                  ['Diploma Programme','With Extended Essay, TOK and CAS','Years 12 to 13','USD 888','USD 2,538'],
+                ]},
+              ].map(t => (
+                <div key={t.h} style={{marginBottom:34}}>
+                  <h3 style={{fontFamily:"'Source Serif 4',Georgia,serif",fontSize:'1.35rem',fontWeight:400,color:V.ink,margin:'0 0 4px'}}>{t.h}</h3>
+                  <div style={{fontSize:13.5,color:V.sl2,marginBottom:12}}>{t.sub}</div>
+                  <div style={{overflowX:'auto',border:`1px solid ${V.bone3}`,borderRadius:12}}>
+                    <table style={{width:'100%',minWidth:560,borderCollapse:'collapse',fontSize:14}}>
+                      <thead>
+                        <tr style={{background:V.bone,textAlign:'left'}}>
+                          {['Level','Years','Monthly','Termly'].map((c,i) => (
+                            <th key={c} style={{padding:'11px 16px',fontSize:11,fontWeight:700,letterSpacing:'.12em',textTransform:'uppercase',color:V.cr,textAlign:i>1?'right':'left',whiteSpace:'nowrap',width:['52%','18%','15%','15%'][i]}}>{c}</th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {t.rows.map(r => (
+                          <tr key={r[0]+r[1]} style={{borderTop:`1px solid ${V.bone3}`}}>
+                            <td style={{padding:'13px 16px'}}>
+                              <div style={{fontWeight:700,color:V.ink}}>{r[0]}</div>
+                              <div style={{fontSize:12.5,color:V.sl2,marginTop:2}}>{r[1]}</div>
+                            </td>
+                            <td style={{padding:'13px 16px',color:V.sl2,whiteSpace:'nowrap'}}>{r[2]}</td>
+                            <td style={{padding:'13px 16px',textAlign:'right',color:V.sl2,whiteSpace:'nowrap'}}>{r[3]}</td>
+                            <td style={{padding:'13px 16px',textAlign:'right',whiteSpace:'nowrap',fontFamily:"'Source Serif 4',Georgia,serif",fontSize:'1.15rem',color:V.cr}}>{r[4]}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              ))}
+
+              <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(280px,1fr))',gap:20,marginBottom:34}}>
+                <div style={{background:V.bone,border:`1px solid ${V.bone3}`,borderRadius:12,padding:'24px 22px'}}>
+                  <div style={{fontSize:11,fontWeight:700,letterSpacing:'.14em',textTransform:'uppercase',color:V.cr,marginBottom:10}}>Kenya CBC Senior School</div>
+                  <div style={{fontFamily:"'Source Serif 4',Georgia,serif",fontSize:'1.9rem',color:V.ink,lineHeight:1.1}}>KSh 80,000</div>
+                  <div style={{fontSize:13,color:V.sl2,marginTop:6,lineHeight:1.55}}>Per term, per student, for Grades 10 to 12. The same fee applies online or at our Parklands and Karen West centres.</div>
+                </div>
+                <div style={{background:V.bone,border:`1px solid ${V.bone3}`,borderRadius:12,padding:'24px 22px'}}>
+                  <div style={{fontSize:11,fontWeight:700,letterSpacing:'.14em',textTransform:'uppercase',color:V.cr,marginBottom:10}}>Sibling discounts</div>
+                  <div style={{fontSize:14,color:V.ink,lineHeight:1.7}}><strong>10%</strong> off tuition for the second child.</div>
+                  <div style={{fontSize:14,color:V.ink,lineHeight:1.7}}><strong>15%</strong> family rate for three or more children.</div>
+                  <div style={{fontSize:13,color:V.sl2,marginTop:6}}>Discounts apply to tuition fees only.</div>
+                </div>
+              </div>
+
+              <h3 style={{fontFamily:"'Source Serif 4',Georgia,serif",fontSize:'1.35rem',fontWeight:400,color:V.ink,margin:'0 0 12px'}}>Other fees</h3>
+              <div style={{border:`1px solid ${V.bone3}`,borderRadius:12,marginBottom:34}}>
+                {[
+                  ['Assessment fee','All new students. Paid once, before the assessment. Not refundable.','USD 45'],
+                  ['Annual board fee','Cambridge and Edexcel students. Paid once a year, with the first term.','USD 100'],
+                  ['External examination fees','Paid before each entry, plus a USD 25 admin fee.','Board rate'],
+                  ['Additional language','A language added to your child\'s package, per lesson.','USD 20'],
+                  ['One to one private tuition','Any subject, online or in person, per hour.','USD 15'],
+                ].map((r,i) => (
+                  <div key={r[0]} style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:16,padding:'13px 16px',borderTop:i?`1px solid ${V.bone3}`:'none'}}>
+                    <div>
+                      <div style={{fontWeight:700,color:V.ink,fontSize:14}}>{r[0]}</div>
+                      <div style={{fontSize:12.5,color:V.sl2,marginTop:2,lineHeight:1.5}}>{r[1]}</div>
+                    </div>
+                    <div style={{fontFamily:"'Source Serif 4',Georgia,serif",fontSize:'1.15rem',color:V.cr,whiteSpace:'nowrap'}}>{r[2]}</div>
+                  </div>
+                ))}
+              </div>
+
+              <h3 style={{fontFamily:"'Source Serif 4',Georgia,serif",fontSize:'1.35rem',fontWeight:400,color:V.ink,margin:'0 0 12px'}}>Payment policy</h3>
+              <div style={{border:`1px solid ${V.bone3}`,borderRadius:12}}>
+                {[
+                  ['Billing','Fees are payable termly, in advance. Families who choose to pay monthly pay the monthly rate, which is 5% higher.'],
+                  ['Monthly billing','Monthly fees must be paid on or before the 5th of each month.'],
+                  ['Reminders','We send email reminders before the end of the month.'],
+                  ['Late payment','If a monthly fee is not paid by the 5th, the system closes for both the parent and the student until it is paid.'],
+                  ['How to pay','Through Paystack by M PESA, Visa, Mastercard, bank transfer or Apple Pay.'],
+                  ['Currency','You are invoiced in US Dollars, except for CBC Senior School, which is invoiced in Kenyan shillings.'],
+                  ['Refunds','Fees are not refundable once the assessment is done, the timetable is created and lessons have started.'],
+                ].map((r,i) => (
+                  <div key={r[0]} style={{display:'grid',gridTemplateColumns:'minmax(110px,170px) 1fr',gap:14,padding:'13px 16px',borderTop:i?`1px solid ${V.bone3}`:'none',fontSize:14,lineHeight:1.55}}>
+                    <div style={{fontWeight:700,color:V.ink}}>{r[0]}</div>
+                    <div style={{color:V.sl2}}>{r[1]}</div>
+                  </div>
+                ))}
+              </div>
+
+              <div style={{textAlign:'center',marginTop:30}}>
+                <a href="/?download=fee-structure" rel="nofollow" onClick={openGate('fee-structure')}
+                  style={{display:'inline-block',padding:'13px 26px',borderRadius:8,background:V.cr,color:'#fff',fontWeight:800,fontSize:14,textDecoration:'none'}}>
+                  Download the Fee Structure 2027 (PDF)
+                </a>
+                <div style={{fontSize:12.5,color:V.sl2,marginTop:10}}>Your child's level and fee are confirmed in writing after the placement assessment.</div>
               </div>
             </div>
           </div></section>
@@ -15482,7 +15597,7 @@ export default function LandingPage() {
                 <div style={{display:'flex',gap:16,flexWrap:'wrap',fontSize:13.5,fontWeight:700}}>
                   <a href="/blog/online-school-fees-uae" onClick={linkClick(() => nav('/blog/online-school-fees-uae'))} style={{color:V.cr}}>Online school fees in the UAE explained →</a>
                   <a href="/pricing" onClick={linkClick(() => P('pricing'))} style={{color:V.cr}}>Full fee structure →</a>
-                  <a href="/smartious-fees-2026-27.pdf" target="_blank" rel="noopener" style={{color:V.cr}}>2026–27 fee guide (PDF) →</a>
+                  <a href="/?download=fee-guide" rel="nofollow" onClick={openGate('fee-guide')} style={{color:V.cr}}>2026–27 fee guide (PDF) →</a>
                 </div>
               </div>
             </div></section>
@@ -23407,7 +23522,7 @@ export default function LandingPage() {
                 ['Is Smartious recognised internationally?','Yes. We deliver Cambridge International (CIE), IB, Pearson Edexcel and American College Board curricula — all globally recognised. Students sit exams at registered centres in their country of residence.'],
                 ['Where do students sit their exams?','Students sit official Cambridge, IB or Edexcel examinations at accredited examination centres in their home country. We maintain a directory of approved centres across all 40+ countries and assist families with registration typically 6 months before the exam window.'],
                 ['How does virtual school work outside Kenya?','Our virtual school is fully online and timezone-flexible. Live classes are scheduled around your timezone, all sessions are recorded for catch-up, and Mshauri AI is available 24/7. All you need is a reliable internet connection and a laptop or tablet.'],
-                ['What is the USD 38 / KSh 5,000 application fee for?','The USD 38 / KSh 5,000 fee covers your child\'s diagnostic placement test, a written curriculum alignment report and the initial tutor matching process. It is a one-time, non-refundable charge that counts towards your first month\'s tuition.'],
+                ['What is the USD 45 assessment fee for?','The USD 45 fee covers your child\'s diagnostic placement test, a written curriculum alignment report and the initial tutor matching process. It is paid once and is not refundable.'],
                 ['Can I switch curricula mid-year?','Yes. We conduct a fresh placement assessment at no additional cost, prepare a topic bridge plan and assign a tutor with dual-curriculum expertise.'],
                 ['How is Mshauri AI different from ChatGPT?','Mshauri is built on Anthropic\'s Claude and uses the Socratic method — asking guiding questions rather than giving direct answers. It operates in English and Swahili and knows the specific curricula and exam formats our students prepare for.'],
                 ['What is the minimum age for enrolment?','We accept students from age 3 (IB PYP) through to adults resitting qualifications. Our primary programmes begin at Grade 1 (age 6). There is no upper age limit.'],
