@@ -2468,6 +2468,8 @@ export default function LandingPage() {
   const curriculaRef = useRef(null)
   const [schoolLifeMenuOpen, setSchoolLifeMenuOpen] = useState(false)
   const schoolLifeRef = useRef(null)
+  const [resourcesMenuOpen, setResourcesMenuOpen] = useState(false)
+  const resourcesRef = useRef(null)
   const [scrolled, setScrolled] = useState(false)
 
   // True while the header sits on top of the home page hero video: the
@@ -2525,6 +2527,16 @@ export default function LandingPage() {
     document.addEventListener('mousedown', handleClickOutside)
     return () => document.removeEventListener('mousedown', handleClickOutside)
   }, [schoolLifeMenuOpen])
+  useEffect(() => {
+    if (!resourcesMenuOpen) return
+    const handleClickOutside = (e) => {
+      if (resourcesRef.current && !resourcesRef.current.contains(e.target)) {
+        setResourcesMenuOpen(false)
+      }
+    }
+    document.addEventListener('mousedown', handleClickOutside)
+    return () => document.removeEventListener('mousedown', handleClickOutside)
+  }, [resourcesMenuOpen])
 
   // Preload Paystack inline.js so the payment modal opens instantly when user reaches Step 3
   useEffect(() => {
@@ -5546,7 +5558,48 @@ export default function LandingPage() {
                 </div>
               )}
             </div>
-            {[['Virtual Lab','virtual-lab'],['Our Team','teachers'],['FAQ','faq'],['Pricing','pricing']].map(([l,id]) => (
+            {/* Resources dropdown — Student Handbook (PDF), Careers, Partnerships, FAQ */}
+            <div ref={resourcesRef} style={{position:'relative'}}>
+              <div
+                className={`nl${['careers','partnerships','partnership-type','faq'].includes(page) ? ' on' : ''}`}
+                onClick={() => setResourcesMenuOpen(o => !o)}
+                style={{display:'inline-flex',alignItems:'center',gap:5}}
+                aria-expanded={resourcesMenuOpen}
+                aria-haspopup="true">
+                Resources
+                <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" style={{transform:resourcesMenuOpen?'rotate(180deg)':'rotate(0)',transition:'transform .2s'}}><polyline points="6 9 12 15 18 9"/></svg>
+              </div>
+              {/* Always in the DOM (hidden when closed) so crawlers see the links */}
+              {(
+                <div style={{
+                  display: resourcesMenuOpen ? 'block' : 'none',
+                  position:'absolute',top:'calc(100% + 6px)',left:0,
+                  background:'#0d1220',border:'1px solid rgba(201,151,58,.2)',
+                  borderRadius:8,minWidth:280,padding:'8px 0',zIndex:10000,
+                  boxShadow:'0 12px 40px rgba(0,0,0,.5)',
+                }}>
+                  {[
+                    {l:'Student Handbook 2027', file:'/smartious-student-handbook-2027.pdf', sub:'How school works at Smartious (PDF)'},
+                    {l:'Careers', id:'careers', sub:'Teach and work with us'},
+                    {l:'Partnerships', id:'partnerships', sub:'Schools, centres and organisations'},
+                    {l:'FAQ', id:'faq', sub:'Answers to common questions'},
+                  ].map(item => (
+                    <a className="lp-divlink"
+                      key={item.l}
+                      {...(item.file
+                        ? { href: item.file, target: '_blank', rel: 'noopener', onClick: () => setResourcesMenuOpen(false) }
+                        : { href: pageToPath(item.id), onClick: linkClick(() => { setResourcesMenuOpen(false); P(item.id) }) })}
+                      style={{padding:'10px 16px',cursor:'pointer',borderLeft:'2px solid transparent',transition:'all .15s'}}
+                      onMouseEnter={e => { e.currentTarget.style.background = 'rgba(201,151,58,.08)'; e.currentTarget.style.borderLeftColor = V.gold3 }}
+                      onMouseLeave={e => { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.borderLeftColor = 'transparent' }}>
+                      <div style={{fontSize:13.5,fontWeight:700,color:'#fff'}}>{item.l}</div>
+                      <div style={{fontSize:11,color:'rgba(247,243,237,.5)',marginTop:2}}>{item.sub}</div>
+                    </a>
+                  ))}
+                </div>
+              )}
+            </div>
+            {[['Virtual Lab','virtual-lab'],['Our Team','teachers'],['Pricing','pricing']].map(([l,id]) => (
               <a key={id} href={pageToPath(id)} className={`nl${page===id?' on':''}`} onClick={e => { e.preventDefault(); P(id) }}>{l}</a>
             ))}
           </div>
@@ -5610,8 +5663,9 @@ export default function LandingPage() {
                 ['Photo Gallery','gallery'],
               ]},
               { cat:'Resources', items:[
-                ['Virtual Lab','virtual-lab'],
+                ['Student Handbook 2027','file:/smartious-student-handbook-2027.pdf'],
                 ['Careers','careers'],
+                ['Virtual Lab','virtual-lab'],
                 ['Partnerships','partnerships'],
                 ['FAQ','faq'],
                 ['Services','services'],
@@ -5666,8 +5720,9 @@ export default function LandingPage() {
                       <a
                         key={id}
                         className="lp-btnlink"
-                        href={id.startsWith('curr:') ? '/curricula/' + id.slice(5) : pageToPath(id)}
-                        onClick={linkClick(() => {
+                        href={id.startsWith('file:') ? id.slice(5) : id.startsWith('curr:') ? '/curricula/' + id.slice(5) : pageToPath(id)}
+                        {...(id.startsWith('file:') ? { target: '_blank', rel: 'noopener' } : {})}
+                        onClick={id.startsWith('file:') ? (() => { setMobileMenuOpen(false); setOpenCategory(null) }) : linkClick(() => {
                           // Handle curriculum shorthand: curr:slug → openCurriculum(slug)
                           if (typeof id === 'string' && id.startsWith('curr:')) {
                             openCurriculum(id.slice(5))
