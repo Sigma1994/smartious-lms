@@ -757,7 +757,7 @@ function CountryHub({
             <ol style={{margin:0,paddingLeft:20,fontSize:13,color:'rgba(255,255,255,.82)',lineHeight:1.75}}>
               <li><strong style={{color:'#fff'}}>Submit the assessment request form.</strong> Full student and family details, curriculum interest, target universities. No payment at this stage.</li>
               <li><strong style={{color:'#fff'}}>Admissions reviews the request.</strong> Our Head of Admissions evaluates fit against current cohort, year-group capacity, and curriculum alignment. We respond to every request within three business days regardless of decision.</li>
-              <li><strong style={{color:'#fff'}}>Assessment fee invoiced on acceptance.</strong> If the request is accepted, the family receives an invoice for the assessment fee. The fee is required before the diagnostic is scheduled, and is credited against the first month's tuition if the family proceeds to enrolment.</li>
+              <li><strong style={{color:'#fff'}}>Assessment fee invoiced on acceptance.</strong> If the request is accepted, the family receives an invoice for the assessment fee. The fee is required before the diagnostic is scheduled.</li>
               <li><strong style={{color:'#fff'}}>Diagnostic assessment and curriculum recommendation.</strong> Structured testing across English, Mathematics and Science, written report, and a 30-minute consultation with the Head of Academics.</li>
               <li><strong style={{color:'#fff'}}>Enrolment decision.</strong> Admission is determined on the basis of the assessment results, not the form alone. Families that are a good fit receive a formal enrolment offer; families that aren't receive an honest recommendation of better-suited alternatives.</li>
             </ol>
