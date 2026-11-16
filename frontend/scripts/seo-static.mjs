@@ -1009,7 +1009,7 @@ const crumbLd = (pg) => {
     itemListElement: list.map(([name, path], i) => ({ '@type': 'ListItem', position: i + 1, name: clip(name, 80), item: ORIGIN + (path === '/' ? '/' : href(path)) })),
   }
 }
-const KEY_HUBS = ['kenya', 'uae', 'qatar', 'saudi-arabia', 'kuwait', 'bahrain', 'oman', 'nigeria', 'united-kingdom', 'usa', 'canada', 'south-africa', 'australia', 'india', 'germany', 'georgia']
+const KEY_HUBS = ['kenya', 'rwanda', 'uae', 'qatar', 'saudi-arabia', 'kuwait', 'bahrain', 'oman', 'nigeria', 'united-kingdom', 'usa', 'canada', 'south-africa', 'australia', 'india', 'germany', 'georgia']
 const FOOT_HUBS = KEY_HUBS.map(s => byPath.get('/online-school/' + s)).filter(Boolean)
   .map(pg => `<a href="${pg.path}">${esc(pg.crumbs?.[0]?.[0] || pg.path.split('/').pop())}</a>`).join(' · ')
 

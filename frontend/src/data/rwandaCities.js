@@ -6,6 +6,7 @@
 export const RWANDA_CITIES = [
   {
     slug: 'kigali-rw',
+    seoTitle: 'Online School & Homeschooling in Kigali | Live IGCSE',
     name: 'Kigali',
     county: 'Kigali City',
     region: 'Capital · Smart City · 1.7M residents',
@@ -14,7 +15,7 @@ export const RWANDA_CITIES = [
     intro: 'Live online Cambridge IGCSE, A-Level, Pearson Edexcel, IB Diploma and American AP for Kigali families — across Kacyiru, Kimihurura, Nyarutarama, Kibagabaga, Remera, Gisozi, Kimironko, Gacuriro, Kicukiro, Niboye, Gikondo, Nyamirambo and all Kigali sub-cities. Built for diplomatic missions, the African Leadership University (ALU) and Carnegie Mellon University Africa (CMU-Africa) professional community, Belgian/French diaspora returnees, and Rwandan families seeking international curriculum without USD 15,000-25,000 Green Hills Academy or ICS Kigali annual fees.',
     heroImg: 'https://images.unsplash.com/photo-1610891015291-3da53b71366c?w=1600&q=80&auto=format&fit=crop',
     altTexts: { hero: 'Kigali skyline showing the Kigali Convention Centre dome and city hills' },
-    seoDesc: 'Live online homeschooling for Kigali families. Cambridge IGCSE, A-Level, Pearson Edexcel, IB Diploma, American AP. From USD 423/month — meaningfully below Green Hills Academy, ICS Kigali, Riviera High School annual fees. Kigali Smart City infrastructure, CAT live class scheduling.',
+    seoDesc: 'Homeschooling and online school in Kigali: live Cambridge IGCSE, A-Level, IB and American classes on Kigali time. From USD 423/month. January 2027 intake.',
     challenges: [
       'International school tuition pressure: Green Hills Academy, International School of Kigali (ICS Kigali), Riviera High School, Wellspring Academy charge USD 12,000-25,000/year — a heavy cost for middle-class Rwandan families and diaspora-returnee households on transition budgets.',
       'Limited Cambridge/IB seat availability — the few Kigali international schools have constrained capacity, particularly for Year 10-13 (IGCSE/A-Level/IB Diploma) admissions where places are often allocated to existing students from earlier years.',
@@ -271,6 +272,8 @@ export const RWANDA_CITIES_LIST = RWANDA_CITIES.map(c => c.slug)
 // ═══════════════════════════════════════════════════════════════════
 export const RWANDA_COUNTRY = {
   slug: 'rwanda',
+  seoTitle: 'Homeschooling & Online School in Rwanda | Live IGCSE',
+  seoDesc: 'Homeschooling and online school in Rwanda: live Cambridge IGCSE, A-Level, IB and American classes on Kigali time. From USD 423/month. January 2027 intake.',
   name: 'Rwanda',
   longName: 'Republic of Rwanda',
   flag: '🇷🇼',
@@ -415,6 +418,38 @@ export const RWANDA_COUNTRY = {
   ],
 
   faqs: [
+    {
+      q: 'Which is the best online school in Rwanda?',
+      a: 'There is no official ranking of online schools in Rwanda, and the best school depends on your child. Compare schools on live teaching, curriculum and exam board, exam arrangements, lesson times in Kigali time, reports and the full yearly cost. Smartious teaches live Cambridge, Pearson Edexcel, IB and American classes on Central Africa Time.',
+    },
+    {
+      q: 'Is homeschooling legal in Rwanda?',
+      a: 'Rwanda has no homeschool registration process that we know of, and the Ministry of Education (MINEDUC) regulates physical schools. Families who learn with Smartious follow an international curriculum and keep our reports and records of study. If your child may later join a Rwandan school or university, ask MINEDUC and that institution what they will need.',
+    },
+    {
+      q: 'How much does online school cost in Rwanda?',
+      a: 'Smartious fees start from USD 423 a month for Primary, payable termly, and vary by curriculum and level. Fees are invoiced in US dollars. Exam board fees are paid separately to the exam centre.',
+    },
+    {
+      q: 'When can my child start?',
+      a: 'Our next intake is Term 2, starting on 5 January 2027. Every new student first takes a placement assessment, so that we place them at the right level.',
+    },
+    {
+      q: 'What time are lessons in Kigali?',
+      a: 'Live classes run during the school day on Central Africa Time (UTC+2), one hour behind Nairobi. We send the full timetable for your child\'s class before you accept a place.',
+    },
+    {
+      q: 'Which curricula can my child follow from Rwanda?',
+      a: 'Cambridge Primary, Lower Secondary, IGCSE and A Level, Pearson Edexcel, the IB and the American curriculum with AP. Which one fits depends on your child\'s age and where they may study later; we advise on this after the placement assessment.',
+    },
+    {
+      q: 'Do you teach primary-age children in Rwanda?',
+      a: 'Yes. We teach from the primary years to A Level, in small live classes with a qualified teacher.',
+    },
+    {
+      q: 'How do we start with Smartious from Rwanda?',
+      a: 'Book a placement assessment on our assessment page, or message admissions on WhatsApp at +254 745 021 212 with your child\'s age, current school year and curriculum.',
+    },
     {
       q: 'How does Smartious compare to Green Hills Academy, International School of Kigali (ISK), Riviera High School?',
       a: 'Green Hills Academy (USD 14,000-22,000/year — IB), International School of Kigali (USD 16,000-24,000/year — American/IB), Riviera High School (USD 8,000-14,000/year — British/Cambridge) provide physical campus education with established sports and arts programmes — all in Kigali. Smartious provides live online Cambridge, IB, or American curriculum from USD 5,076/year. Trade-off: no physical campus, but the same academic qualifications, immediate enrolment, smaller class sizes, accessibility from any Rwandan city.',

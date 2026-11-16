@@ -309,8 +309,8 @@ export const QATAR_CITIES_LIST = QATAR_CITIES.map(c => c.slug)
 // ═══════════════════════════════════════════════════════════════════
 export const QATAR_COUNTRY = {
   slug: 'qatar',
-  seoTitle: 'Homeschooling in Qatar | Online School from QAR 1,540/mo',
-  seoDesc: 'Homeschooling and online school in Qatar: live IGCSE, A-Level and American classes on Doha time. From USD 423/month (≈ QAR 1,540). January 2027 intake.',
+  seoTitle: 'Online School & Homeschooling in Qatar | From QAR 1,540/mo',
+  seoDesc: 'Online school and homeschooling in Qatar: live IGCSE, A-Level and American classes on Doha time. From USD 423/month (≈ QAR 1,540). January 2027 intake.',
   h1: 'Online school and homeschooling in Qatar',
   name: 'Qatar',
   longName: 'State of Qatar',
@@ -483,6 +483,10 @@ export const QATAR_COUNTRY = {
   ],
 
   faqs: [
+    {
+      q: 'Which is the best online school in Qatar?',
+      a: 'There is no official ranking of online schools in Qatar, and the best school depends on your child. Compare schools on live teaching, curriculum and exam board, where the school is registered, exam arrangements, lesson times in Doha time, reports and the full yearly cost. Smartious teaches live Cambridge, Pearson Edexcel, IB and American classes on the same clock as Doha, and does not claim licensing from MOEHE. Our guide "Best Online Schools in Qatar: How to Compare Them" sets out the questions to ask any school.',
+    },
     {
       q: 'How does Smartious compare to Doha College, ASD, Compass International, Sherborne Qatar, Newton British Academy?',
       a: 'Doha College (QAR 75,000-90,000+/year), ASD (USD 25,000-32,000+/year), Compass International (QAR 40,000-65,000/year), Sherborne Qatar (QAR 65,000-90,000/year), Newton British Academy (QAR 35,000-50,000/year), Qatar Academy (Qatar Foundation IB), DPS Modern Indian School (QAR 20,000-30,000/year) provide physical campus education with established sports, arts, and pastoral programmes. Smartious provides live online Cambridge, IB, or American curriculum from USD 423/month for Primary (≈ QAR 1,540, Oct 2026 rate). The trade-off: no physical campus, but the same internationally recognised academic qualifications, immediate enrolment without waiting lists, smaller class sizes (4-6 students vs typical 20-25), and meaningful cost savings even for employer-paid education allowances.',

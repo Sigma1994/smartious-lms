@@ -7,7 +7,7 @@
 export const SAUDI_ARABIA_CITIES = [
   {
     slug: 'riyadh-sa',
-    seoTitle: 'Online School & Home Schooling Riyadh | American, IGCSE',
+    seoTitle: 'Online School & Homeschooling in Riyadh | American, IGCSE',
     name: 'Riyadh',
     county: 'Riyadh Province',
     region: 'Capital · KAFD financial district · Diplomatic Quarter · 7.5M residents',
@@ -566,6 +566,10 @@ export const SAUDI_ARABIA_COUNTRY = {
   ],
 
   faqs: [
+    {
+      q: 'Which is the best online school in Saudi Arabia?',
+      a: 'There is no official ranking of online schools in Saudi Arabia, and the best school depends on your child. Compare schools on live teaching, curriculum and exam board, where the school is registered, exam arrangements, lesson times in Saudi time, reports and the full yearly cost. Smartious teaches live American (AP), Cambridge, Pearson Edexcel and IB classes on the same clock as Riyadh, and does not claim licensing from the Saudi Ministry of Education. Our guide "Best Online Schools in Saudi Arabia: How to Compare Them" sets out the questions to ask any school.',
+    },
     {
       q: 'How does Smartious compare to AISR, BISR, BISJ, Saudi Aramco Schools, Dhahran British Grammar School?',
       a: 'AISR (USD 22,000-30,000+/year), BISR (USD 18,000-27,000/year), BISJ (USD 18,000-25,000/year), Dhahran British Grammar School (USD 15,000-22,000/year), King Faisal School (USD 12,000-20,000/year), Saudi Aramco Schools (subsidised for Aramco employees) provide physical campus education. Smartious provides live online Cambridge, IB, or American curriculum from USD 423/month for Primary (≈ SAR 1,586, Oct 2026 rate). The trade-off: no physical campus, but the same internationally recognised academic qualifications, immediate enrolment without waiting lists, smaller class sizes (4-6 students vs typical 20-25), and curriculum credentials independent of employer affiliation (particularly meaningful for Aramco-adjacent families).',
