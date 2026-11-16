@@ -79,9 +79,9 @@ function put(url, file, onPct) {
 function OpeningImage({ o, ratio = '4 / 3', radius = 0 }) {
   if (o.imageUrl) return <img src={o.imageUrl} alt={o.imageAlt || o.title} loading="lazy" style={{ display: 'block', width: '100%', aspectRatio: ratio, objectFit: 'cover', objectPosition: 'top center', background: C.ink, borderRadius: radius }} />
   return (
-    <div aria-hidden="true" style={{ aspectRatio: ratio, borderRadius: radius, background: `linear-gradient(135deg, ${C.cr} 0%, #5A0B1B 100%)`, color: '#fff', display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', padding: 18, boxSizing: 'border-box' }}>
+    <div aria-hidden="true" style={{ aspectRatio: ratio, borderRadius: radius, background: C.bone2, borderBottom: `1px solid ${C.line}`, display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', padding: 18, boxSizing: 'border-box' }}>
       <div style={{ fontSize: 11, fontWeight: 800, letterSpacing: '.14em', textTransform: 'uppercase', color: C.gold }}>Smartious is hiring</div>
-      <div style={{ fontFamily: "'Source Serif 4',Georgia,serif", fontSize: 22, lineHeight: 1.2, marginTop: 6 }}>{o.title}</div>
+      <div style={{ fontFamily: "'Source Serif 4',Georgia,serif", fontSize: 22, lineHeight: 1.2, marginTop: 6, color: C.cr }}>{o.title}</div>
     </div>
   )
 }

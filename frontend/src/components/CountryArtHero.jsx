@@ -87,7 +87,7 @@ const Arrow = () => (
  * strip     — custom content for the strip under the hero
  * seeAlso   — [{ label, href }] links shown above the buttons
  */
-export default function CountryArtHero({ slug, tagline = 'Live classes with expert teachers', lead, name, eyebrow, subhead, valueProp, cities = [], primary, secondary, note, seeAlso = [], nav, alt, children, strip }) {
+export default function CountryArtHero({ slug, tagline = 'Live classes with expert teachers', lead, name, eyebrow, subhead, valueProp, cities = [], primary, secondary, note, seeAlso = [], nav, alt, children, strip, chipsLabel = 'Cities we serve' }) {
   const art = `/images/countries/${slug}-art-1920.webp`
   // A very long subhead would stretch the hero and over-zoom the artwork; it moves to the strip below.
   const longSub = (subhead || '').length > 500
@@ -106,7 +106,7 @@ export default function CountryArtHero({ slug, tagline = 'Live classes with expe
               </h1>
               {subhead && !longSub && <p className="cah-sub">{subhead}</p>}
               {cities.length > 0 && (
-                <ul className="cah-chips" aria-label="Cities we serve">
+                <ul className="cah-chips" aria-label={chipsLabel}>
                   {cities.map(c => <li key={c}>{c}</li>)}
                 </ul>
               )}
