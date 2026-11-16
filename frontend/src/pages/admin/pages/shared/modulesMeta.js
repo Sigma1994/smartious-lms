@@ -20,6 +20,7 @@ export const MODULES = {
   careers:      { label: 'Careers',      accent: TOKENS.accentTeal,  icon: 'teacher' },
   partnerships: { label: 'Partnerships', accent: TOKENS.gold,        icon: 'frontdesk' },
   leads:        { label: 'Leads & Campaigns', accent: TOKENS.crimson, icon: 'mail' },
+  downloads:    { label: 'Document Downloads', accent: TOKENS.gold, icon: 'documents' },
   teaching:     { label: 'Teaching', accent: TOKENS.crimson, icon: 'teacher' },
   payroll:     { label: 'Payroll',      accent: TOKENS.accentEmerald, icon: 'payroll' },
   leave:       { label: 'Leave',        accent: TOKENS.accentSlate, icon: 'leave' },

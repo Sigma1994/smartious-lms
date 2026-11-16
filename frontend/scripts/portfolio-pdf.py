@@ -3,7 +3,7 @@ portfolio-pdf.py — builds the Smartious Company Portfolio 2026 PDF.
 
     python3 frontend/scripts/portfolio-pdf.py
 
-Output: frontend/public/smartious-portfolio-2026.pdf (override with OUT=...)
+Output: backend/src/assets/downloads/company-portfolio-2026.pdf (override with OUT=...)
 
 A rebuild of the old "Smartious_Company_Portfolio_2026 (2).pdf" with the same
 sections and wording. Only the facts that had gone out of date were changed:
@@ -29,7 +29,8 @@ from reportlab.platypus import (BaseDocTemplate, PageTemplate, Frame, Paragraph,
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 FRONT = os.path.dirname(HERE)
-OUT = os.environ.get('OUT') or os.path.join(FRONT, 'public', 'smartious-portfolio-2026.pdf')
+# Gated download: served by backend/src/routes/downloads.js, not from public/.
+OUT = os.environ.get('OUT') or os.path.join(os.path.dirname(FRONT), 'backend', 'src', 'assets', 'downloads', 'company-portfolio-2026.pdf')
 LOGO = os.path.join(FRONT, 'public', 'brand', 'logo.png')
 LOGO_RATIO = 441 / 1200
 
