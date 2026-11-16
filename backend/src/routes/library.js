@@ -31,7 +31,7 @@
 const express  = require('express');
 const router   = express.Router();
 const mongoose = require('mongoose');
-const { S3Client, PutObjectCommand, DeleteObjectCommand } = require('@aws-sdk/client-s3');
+const { S3Client, PutObjectCommand, DeleteObjectCommand, GetObjectCommand } = require('@aws-sdk/client-s3');
 const { getSignedUrl } = require('@aws-sdk/s3-request-presigner');
 const { v4: uuidv4 } = require('uuid');
 
@@ -57,6 +57,27 @@ const r2 = new S3Client({
 
 const BUCKET      = process.env.R2_BUCKET_NAME;
 const PUBLIC_URL  = (process.env.R2_PUBLIC_URL || '').replace(/\/$/, '');
+
+// book.url used to be handed out as-is: the bucket's permanent public URL,
+// readable by anyone who ever sees the link, forever, with no login. GET
+// /:id/view now signs a fresh, short-lived link from book.r2Key instead and
+// never returns the permanent one. A book saved before R2 (no r2Key) keeps
+// whatever URL is already on its document.
+const VIEW_URL_TTL_SECONDS = 60 * 60; // 1 hour
+async function signedViewUrl(r2Key, fileName, fallbackUrl) {
+  if (!r2Key) return fallbackUrl;
+  try {
+    const name = String(fileName || 'book').replace(/[^\w.\- ]+/g, '_').slice(0, 120);
+    return await getSignedUrl(r2, new GetObjectCommand({
+      Bucket: BUCKET,
+      Key: r2Key,
+      ResponseContentDisposition: `inline; filename="${name}"`,
+    }), { expiresIn: VIEW_URL_TTL_SECONDS });
+  } catch (e) {
+    console.error('[library] could not sign view URL for', r2Key, ':', e.message);
+    return fallbackUrl;
+  }
+}
 
 // Presigned upload URL expires in 15 minutes — enough for any file size
 const PRESIGN_EXPIRES = 15 * 60;
@@ -353,6 +374,12 @@ router.get('/', auth, async (req, res) => {
       .sort({ createdAt: -1 })
       .lean();
 
+    // Strip the permanent R2 url here: it used to be sent out on every list
+    // load, readable forever by anyone who saw it, with no further login.
+    // LibraryViewer already falls back to GET /:id/view for a fresh signed
+    // link whenever book.url is empty, so this needs no frontend change.
+    books.forEach(b => { delete b.url });
+
     return ok(res, { books, count: books.length }, `${books.length} book(s).`);
   } catch (err) {
     console.error('[library list]', err.message);
@@ -372,6 +399,9 @@ router.get('/:id', auth, async (req, res) => {
     const filter = await visibilityFilterFor(req.user);
     const allowed = await LibraryBook.exists({ _id: book._id, ...filter });
     if (!allowed) return fail(res, 403, 'Access denied.');
+
+    // Same reasoning as the list route: don't hand out the permanent URL.
+    delete book.url;
 
     return ok(res, { book }, 'Book.');
   } catch (err) {
@@ -399,7 +429,7 @@ router.get('/:id/view', auth, r2Guard, async (req, res) => {
     LibraryBook.updateOne({ _id: book._id }, { $inc: { viewCount: 1 } }).catch(() => {});
 
     return ok(res, {
-      url: book.url,
+      url: await signedViewUrl(book.r2Key, book.fileName, book.url),
       fileName: book.fileName,
     }, 'View URL.');
   } catch (err) {

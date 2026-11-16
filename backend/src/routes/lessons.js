@@ -22,7 +22,8 @@
 const express  = require('express');
 const mongoose = require('mongoose');
 const multer   = require('multer');
-const { S3Client, PutObjectCommand } = require('@aws-sdk/client-s3');
+const { S3Client, PutObjectCommand, GetObjectCommand } = require('@aws-sdk/client-s3');
+const { getSignedUrl } = require('@aws-sdk/s3-request-presigner');
 const { v4: uuidv4 } = require('uuid');
 
 const Lesson  = require('../models/Lesson');
@@ -44,6 +45,51 @@ const r2 = new S3Client({
     secretAccessKey: process.env.R2_SECRET_ACCESS_KEY,
   },
 });
+
+// ─────────────────────────────────────────────────────────
+// Signed notes links
+// ─────────────────────────────────────────────────────────
+// A lesson's notesPdfUrl used to be the bucket's permanent public URL, so
+// anyone who ever saw the link (a browser's network tab, a forwarded
+// message) could read or redistribute the PDF forever, with no login.
+// We now sign a fresh, short-lived URL for every response instead, and
+// never store or return the permanent one. notesPdfPublicId (the R2 key)
+// stays private: it is used here to sign, but is stripped before the
+// response goes out. A lesson with no key (pre-R2 data) keeps whatever
+// URL is already on the document, unchanged.
+const NOTES_URL_TTL_SECONDS = 60 * 60; // 1 hour
+
+async function signNotesUrl(key, title) {
+  if (!key) return null;
+  try {
+    const name = String(title || 'notes').replace(/[^\w.\- ]+/g, '_').slice(0, 120);
+    return await getSignedUrl(r2, new GetObjectCommand({
+      Bucket: process.env.R2_BUCKET_NAME,
+      Key: key,
+      ResponseContentDisposition: `inline; filename="${name}.pdf"`,
+    }), { expiresIn: NOTES_URL_TTL_SECONDS });
+  } catch (e) {
+    console.error('[lessons] could not sign notes URL for', key, ':', e.message);
+    return null;
+  }
+}
+
+// Mutates one lesson or an array of lessons in place: replaces notesPdfUrl
+// with a freshly signed link when the file lives in R2. notesPdfPublicId
+// (the R2 key) is left on the lesson as before — the teacher edit form
+// (ManageSubjectTab) reads it back and resends it unchanged on every save
+// that doesn't replace the PDF, so removing it here would silently wipe
+// the file pointer on the next edit. Call this on every lesson (or list
+// of lessons) just before res.json().
+async function signNotes(lessonOrList) {
+  const list = Array.isArray(lessonOrList) ? lessonOrList : [lessonOrList];
+  await Promise.all(list.map(async (l) => {
+    if (!l || !l.notesPdfPublicId) return;
+    const signed = await signNotesUrl(l.notesPdfPublicId, l.title);
+    if (signed) l.notesPdfUrl = signed;
+  }));
+  return lessonOrList;
+}
 
 // Memory storage — we read the buffer then push to R2
 const uploadPdf = multer({
@@ -160,6 +206,7 @@ router.get('/subject/:subjectId', auth, requireRole('teacher', 'admin'), async (
       .populate('teacherId', 'firstName lastName')   // creator label only
       .lean();
 
+    await signNotes(lessons);
     res.json({ success: true, data: { lessons } });
   } catch (e) {
     console.error('[lessons by subject]', e.message);
@@ -355,6 +402,7 @@ router.get('/:id', auth, async (req, res) => {
     if (!canRead)
       return res.status(403).json({ success: false, message: 'You do not have access to this lesson.' });
 
+    await signNotes(lesson);
     res.json({ success: true, data: { lesson } });
   } catch (e) {
     console.error('[lessons get]', e.message);
@@ -544,6 +592,7 @@ router.get('/student/subject/:subjectId', auth, async (req, res) => {
       status: 'published',
     }).sort({ termIndex: 1, order: 1 }).lean();
 
+    await signNotes(lessons);
     res.json({
       success: true,
       data: {
