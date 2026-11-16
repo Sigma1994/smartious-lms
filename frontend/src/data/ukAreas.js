@@ -37,7 +37,7 @@ export const UK_AREAS = [
       'French Lycée Charles de Gaulle (South Kensington)',
     ],
     commuteNote: 'In-person tuition in Kensington W8, W11, and W14 postcodes is served via tutors travelling from Central London — typically 15-30 minute journey outside peak hours, up to 45 minutes during rush hour (particularly Kensington High Street congestion). Online delivery eliminates commute entirely and works via Kensington residential fibre (Virgin Media, BT Fibre) at 100+ Mbps typical residential speeds.',
-    pricingNote: 'Kensington pricing follows Smartious global rates: USD 15/hour at every level, primary to A-Level and IB Diploma. Full homeschool programmes from USD 423/month. In-person Kensington-area premium tier tuition available with mileage supplement outside base tutor territory. Non-refundable USD 38 application fee covers placement test.',
+    pricingNote: 'Kensington pricing follows Smartious global rates: USD 15/hour at every level, primary to A-Level and IB Diploma. Full homeschool programmes from USD 423/month. In-person Kensington-area premium tier tuition available with mileage supplement outside base tutor territory. A USD 45 assessment fee, which is not refundable, covers the placement assessment.',
     commonSubjects: [
       '11+ Common Entrance (Mathematics, English, Reasoning)',
       '13+ Common Entrance (Mathematics, English, Sciences, Languages)',

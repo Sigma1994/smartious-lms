@@ -333,7 +333,7 @@ export const COUNTRIES = [
           ],
         },
       ],
-      note: 'Fees are paid termly and are non-refundable once the assessment is done, the timetable is created and lessons have started. One-time registration fee USD 38 (≈ BHD 14) applies on enrolment. 10% sibling discount on every additional child. Payment in BHD accepted via card, bank transfer or international wire.',
+      note: 'Fees are paid termly and are non-refundable once the assessment is done, the timetable is created and lessons have started. Assessment fee USD 45 (≈ BHD 17), paid once before the placement assessment. 10% sibling discount on every additional child. Payment in BHD accepted via card, bank transfer or international wire.',
     },
     bahrainComparison: {
       heading: 'Smartious vs typical Bahrain international school',
@@ -453,7 +453,7 @@ export const COUNTRIES = [
           ],
         },
       ],
-      note: 'Fees are paid termly and are non-refundable once the assessment is done, the timetable is created and lessons have started. One-time registration fee USD 38 (≈ PKR 10,600) applies on enrolment. 10% sibling discount on every additional child. PKR payments accepted via bank transfer at the prevailing exchange rate. USD bank transfer and international wire also accepted.',
+      note: 'Fees are paid termly and are non-refundable once the assessment is done, the timetable is created and lessons have started. Assessment fee USD 45 (≈ PKR 12,600), paid once before the placement assessment. 10% sibling discount on every additional child. PKR payments accepted via bank transfer at the prevailing exchange rate. USD bank transfer and international wire also accepted.',
     },
     pakistanComparison: {
       heading: 'Smartious vs a typical Pakistani Cambridge school',
@@ -597,7 +597,7 @@ export const COUNTRIES = [
           ],
         },
       ],
-      note: 'Fees are paid termly and are non-refundable once the assessment is done, the timetable is created and lessons have started. One-time registration fee USD 38 (≈ CAD 52) applies on enrolment. 10% sibling discount on every additional child. CAD payments accepted via card, bank transfer or international wire.',
+      note: 'Fees are paid termly and are non-refundable once the assessment is done, the timetable is created and lessons have started. Assessment fee USD 45 (≈ CAD 62), paid once before the placement assessment. 10% sibling discount on every additional child. CAD payments accepted via card, bank transfer or international wire.',
     },
     canadaComparison: {
       heading: 'Smartious vs typical Canadian private schools',
@@ -741,7 +741,7 @@ export const COUNTRIES = [
           ],
         },
       ],
-      note: 'Fees are paid termly and are non-refundable once the assessment is done, the timetable is created and lessons have started. One-time registration fee USD 38 (≈ AUD 53) applies on enrolment. 10% sibling discount on every additional child. AUD payments accepted via card, bank transfer or international wire.',
+      note: 'Fees are paid termly and are non-refundable once the assessment is done, the timetable is created and lessons have started. Assessment fee USD 45 (≈ AUD 63), paid once before the placement assessment. 10% sibling discount on every additional child. AUD payments accepted via card, bank transfer or international wire.',
     },
     australiaComparison: {
       heading: 'Smartious vs typical Australian private schools',
@@ -862,14 +862,14 @@ export const COUNTRIES = [
           ],
         },
       ],
-      note: 'Fees are paid termly and are non-refundable once the assessment is done, the timetable is created and lessons have started. One-time registration fee USD 38 applies on enrolment. 10% sibling discount on every additional child. Naira payments accepted via Paystack, bank transfer or card at prevailing exchange rate. USD bank transfer and international wire also accepted for families abroad.',
+      note: 'Fees are paid termly and are non-refundable once the assessment is done, the timetable is created and lessons have started. Assessment fee USD 45, paid once before the placement assessment. 10% sibling discount on every additional child. Naira payments accepted via Paystack, bank transfer or card at prevailing exchange rate. USD bank transfer and international wire also accepted for families abroad.',
     },
     nigeriaComparison: {
       heading: 'Smartious vs a typical Lagos international school',
       intro: 'How we compare to a typical premium Lagos international school in 2026 — not because they are bad, but because they are built for a different problem than the one many Nigerian families now face.',
       rows: [
         { feature: 'Annual fees (Secondary)', traditional: '₦18,000,000–35,000,000+', smartious: 'From USD 423/month for Primary, payable termly; secondary fees vary by curriculum and level' },
-        { feature: 'Application fee', traditional: '₦1,000,000–2,000,000', smartious: 'USD 38 (≈₦53,000) one-time' },
+        { feature: 'Application or assessment fee', traditional: '₦1,000,000–2,000,000', smartious: 'USD 45 (≈₦63,000) assessment fee, paid once' },
         { feature: 'Waitlist', traditional: '1–4 years at top schools', smartious: 'None · admit year-round' },
         { feature: 'Class size', traditional: '20–28', smartious: '12 online · 1-on-1 in private tuition' },
         { feature: 'Daily commute', traditional: '60–180 min Lagos traffic', smartious: 'Zero' },
@@ -998,7 +998,7 @@ export const COUNTRIES = [
           ],
         },
       ],
-      note: 'Fees are paid termly and are non-refundable once the assessment is done, the timetable is created and lessons have started. One-time registration fee USD 38 (≈ ZAR 627) applies on enrolment. 10% sibling discount on every additional child. Cambridge and Pearson Edexcel examination fees are separate (typically R3,000-R6,000 per subject) and paid directly to the exam centre. ZAR payments accepted via bank transfer.',
+      note: 'Fees are paid termly and are non-refundable once the assessment is done, the timetable is created and lessons have started. Assessment fee USD 45 (≈ ZAR 742), paid once before the placement assessment. 10% sibling discount on every additional child. Cambridge and Pearson Edexcel examination fees are separate (typically R3,000-R6,000 per subject) and paid directly to the exam centre. ZAR payments accepted via bank transfer.',
     },
     saComparison: {
       heading: 'Smartious vs top SA private schools',
@@ -1130,7 +1130,7 @@ export const COUNTRIES = [
           ],
         },
       ],
-      note: 'Fees are paid termly and are non-refundable once the assessment is done, the timetable is created and lessons have started. One-time registration fee USD 38 applies on enrolment. 10% sibling discount on every additional child. Payment accepted in USD via card, bank transfer, ACH or international wire.',
+      note: 'Fees are paid termly and are non-refundable once the assessment is done, the timetable is created and lessons have started. Assessment fee USD 45, paid once before the placement assessment. 10% sibling discount on every additional child. Payment accepted in USD via card, bank transfer, ACH or international wire.',
     },
     usaComparison: {
       heading: 'Smartious vs typical US online private schools',
@@ -1245,7 +1245,7 @@ export const COUNTRIES = [
           ],
         },
       ],
-      note: 'Fees are paid termly and are non-refundable once the assessment is done, the timetable is created and lessons have started. One-time registration fee USD 38 (≈ £28) applies on enrolment. 10% sibling discount on every additional child. Payment in GBP accepted via card, bank transfer or international wire.',
+      note: 'Fees are paid termly and are non-refundable once the assessment is done, the timetable is created and lessons have started. Assessment fee USD 45 (≈ £33), paid once before the placement assessment. 10% sibling discount on every additional child. Payment in GBP accepted via card, bank transfer or international wire.',
     },
     ukComparison: {
       heading: 'Smartious vs a typical UK independent school',
@@ -1386,7 +1386,7 @@ export const COUNTRIES = [
           ],
         },
       ],
-      note: 'Fees are paid termly and are non-refundable once the assessment is done, the timetable is created and lessons have started. One-time registration fee USD 38 applies on enrolment. 10% sibling discount on every additional child.',
+      note: 'Fees are paid termly and are non-refundable once the assessment is done, the timetable is created and lessons have started. Assessment fee USD 45, paid once before the placement assessment. 10% sibling discount on every additional child.',
     },
     comparison: {
       heading: 'Smartious vs the traditional Nairobi school',
@@ -1534,7 +1534,7 @@ export const COUNTRIES = [
           ],
         },
       ],
-      note: 'Fees are paid termly and are non-refundable once the assessment is done, the timetable is created and lessons have started. One-time registration fee USD 38 (≈ UGX 142,500) applies on enrolment. 10% sibling discount on every additional child. Cambridge and Pearson Edexcel examination fees are separate (typically UGX 4-12 million per session) and paid directly to the exam centre. UGX payments accepted via bank transfer at the prevailing exchange rate.',
+      note: 'Fees are paid termly and are non-refundable once the assessment is done, the timetable is created and lessons have started. Assessment fee USD 45 (≈ UGX 168,800), paid once before the placement assessment. 10% sibling discount on every additional child. Cambridge and Pearson Edexcel examination fees are separate (typically UGX 4-12 million per session) and paid directly to the exam centre. UGX payments accepted via bank transfer at the prevailing exchange rate.',
     },
     ugandaComparison: {
       heading: 'Smartious vs Kampala international schools',
@@ -1655,7 +1655,7 @@ export const COUNTRIES = [
           ],
         },
       ],
-      note: 'Fees are paid termly and are non-refundable once the assessment is done, the timetable is created and lessons have started. One-time registration fee USD 38 applies on enrolment. 10% sibling discount on every additional child. Cambridge and Pearson Edexcel examination fees are separate (paid directly to the exam centre — Mogadishu schools or British Council Nairobi). USD payments accepted via bank transfer, international wire, mobile money (provider-dependent) or hawala remittance.',
+      note: 'Fees are paid termly and are non-refundable once the assessment is done, the timetable is created and lessons have started. Assessment fee USD 45, paid once before the placement assessment. 10% sibling discount on every additional child. Cambridge and Pearson Edexcel examination fees are separate (paid directly to the exam centre — Mogadishu schools or British Council Nairobi). USD payments accepted via bank transfer, international wire, mobile money (provider-dependent) or hawala remittance.',
     },
     somaliaComparison: {
       heading: 'Smartious vs typical Mogadishu international school',
@@ -1777,7 +1777,7 @@ export const COUNTRIES = [
           ],
         },
       ],
-      note: 'Fees are paid termly and are non-refundable once the assessment is done, the timetable is created and lessons have started. One-time registration fee USD 38 (≈ TZS 99,000) applies on enrolment. 10% sibling discount on every additional child. Cambridge and Pearson Edexcel examination fees are separate (typically TZS 2.5-8 million per session) and paid directly to the exam centre. TZS payments accepted via bank transfer at the prevailing exchange rate.',
+      note: 'Fees are paid termly and are non-refundable once the assessment is done, the timetable is created and lessons have started. Assessment fee USD 45 (≈ TZS 117,200), paid once before the placement assessment. 10% sibling discount on every additional child. Cambridge and Pearson Edexcel examination fees are separate (typically TZS 2.5-8 million per session) and paid directly to the exam centre. TZS payments accepted via bank transfer at the prevailing exchange rate.',
     },
     tanzaniaComparison: {
       heading: 'Smartious vs Tanzania international schools',

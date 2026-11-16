@@ -380,8 +380,7 @@ const V = {
 /* ── ENROLMENT DATA — curriculum × year levels for adaptive enrolment page ──
    Single source of truth for what each curriculum/year combination requires.
    Fees here are summaries — the full pricing page (/pricing) has all details.
-   When parents pick curriculum + year, this drives the displayed content.
-   The application fee (USD 38 / KES 5,000) is uniform across all combinations. */
+   When parents pick curriculum + year, this drives the displayed content. */
 const ENROLMENT_DATA = {
   cambridge: {
     label: 'Cambridge International',
@@ -2138,9 +2137,9 @@ const PRIVACY_POLICY = [
 const TERMS_OF_SERVICE = [
   {h:'1. About these terms',p:'These Terms of Service ("Terms") govern your use of smartioushomeschool.com and any educational services provided by Smartious E-School Ltd ("Smartious"). By enrolling a student, creating an account, or using any part of our website or services, you agree to these Terms. If you do not agree, please do not use our services.'},
   {h:'2. Eligibility',p:'To enrol a student, you must be the student\'s parent or legal guardian and at least 18 years old. Students under 18 cannot create an account without parental consent. We reserve the right to verify identity at any stage, particularly before releasing academic records or issuing predicted grades.'},
-  {h:'3. Enrolment and assessment',p:'Enrolment begins when you submit the enrolment form and pay the USD 38 (KSh 5,000) application fee. The assessment fee is non-refundable once the placement test has been served, but counts towards your first month of tuition if you proceed to enrol. We aim to match a tutor within 48 working hours of a completed assessment.'},
+  {h:'3. Enrolment and assessment',p:'Enrolment begins when you submit an assessment request. If it is accepted, you pay the USD 45 assessment fee before the placement assessment is scheduled. The assessment fee is not refundable once the placement test has been served. We aim to match a tutor within 48 working hours of a completed assessment.'},
   {h:'4. Fees and payment',p:'All fees are stated in US Dollars. Local currency equivalents (e.g. KES for Kenyan families) are shown for convenience but the dollar price is the contractual amount. Online school and homeschool fees start from USD 423 per month for Primary and vary by curriculum and level; the fee for each student is confirmed in writing after the assessment. Fees are payable termly in advance. One-to-one tuition is USD 15 per hour. Examination board fees are separate. Payments are processed via Paystack. We accept M-Pesa, Visa, Mastercard, bank transfer, and Apple Pay.'},
-  {h:'5. Cancellation and refunds',p:'Fees are non-refundable once the student\'s assessment has been done, the timetable has been created and lessons have started. This applies to the whole term paid for. If you cancel in writing before that point, we refund tuition paid in advance, less the application fee once the assessment has been served. To withdraw at the end of a term, tell us in writing before the next term\'s invoice is due; no further fees will then be charged.'},
+  {h:'5. Cancellation and refunds',p:'Fees are non-refundable once the student\'s assessment has been done, the timetable has been created and lessons have started. This applies to the whole term paid for. If you cancel in writing before that point, we refund tuition paid in advance, less the assessment fee once the assessment has been served. To withdraw at the end of a term, tell us in writing before the next term\'s invoice is due; no further fees will then be charged.'},
   {h:'6. Your obligations',p:'You agree to: (i) provide accurate information when enrolling; (ii) ensure your child attends scheduled lessons or gives reasonable notice for cancellations; (iii) provide a safe, supervised environment for home-visit tuition in Nairobi; (iv) treat Smartious staff, tutors, and our digital platforms with respect; (v) not share your portal login credentials with anyone outside your household; (vi) not record, reproduce, or redistribute our teaching materials or live lessons without written permission.'},
   {h:'7. Our obligations',p:'Smartious will: (i) deliver lessons, materials, and assessments as described in your enrolment package; (ii) provide qualified, background-checked tutors; (iii) keep academic records for at least 7 years; (iv) issue progress reports as specified in your plan; (v) communicate any material changes at least 30 days in advance; (vi) act in the student\'s best academic interests at all times.'},
   {h:'8. Intellectual property',p:'All content published by Smartious, teaching materials, lesson recordings, assessment banks, software, the Mshauri AI tutor, and the website itself, is the intellectual property of Smartious E-School Ltd or our licensors. You may use this content only within your own household for the enrolled student\'s education. Commercial use, redistribution, or resale is strictly prohibited and may result in termination of services and legal action. Past papers and marking schemes are the property of their respective exam boards (Cambridge, Edexcel, IB) and are reproduced under licence or fair-dealing provisions.'},
@@ -2787,13 +2786,12 @@ export default function LandingPage() {
   const [paystackStudentName, setPaystackStudentName] = useState('')
   const [paystackProcessing, setPaystackProcessing] = useState(false)
 
-  // Enrolment page — adaptive curriculum/year picker + application fee payment
+  // Enrolment page — adaptive curriculum/year picker
   const [enrolCurriculum, setEnrolCurriculum] = useState('cambridge')   // default to most common
   const [enrolLevel, setEnrolLevel] = useState(null)                     // selected level id, null until chosen
   const [enrolParentName, setEnrolParentName] = useState('')
   const [enrolStudentName, setEnrolStudentName] = useState('')
   const [enrolEmail, setEnrolEmail] = useState('')
-  const [enrolAppFeeProcessing, setEnrolAppFeeProcessing] = useState(false)
 
   // Wednesday activity modal — null when closed, else holds the selected activity object
   const [openActivity, setOpenActivity] = useState(null)
@@ -2902,70 +2900,6 @@ export default function LandingPage() {
     s.onerror = () => reject(new Error('Failed to load Paystack'))
     document.body.appendChild(s)
   })
-
-  // Application Fee — single Paystack inline payment of USD 38 (KES 5,000).
-  // Pattern mirrors the Malaysia trip handler but with a fixed amount and
-  // metadata pointing to the chosen curriculum + level instead of instalment.
-  const handlePayApplicationFee = async () => {
-    setEnrolAppFeeProcessing(true)
-    if (!enrolEmail || !enrolParentName || !enrolStudentName) {
-      alert('Please fill in your name, your child\'s name, and email before paying the application fee.')
-      setEnrolAppFeeProcessing(false)
-      return
-    }
-    if (!enrolLevel) {
-      alert('Please select a year / grade level before paying the application fee.')
-      setEnrolAppFeeProcessing(false)
-      return
-    }
-
-    const APP_FEE_KES = 5000  // KES 5,000 = USD ~38 at current rate
-    const ref = `applicationfee-${enrolCurriculum}-${enrolLevel}-${Date.now()}`
-    const curriculumLabel = (ENROLMENT_DATA[enrolCurriculum] || {}).label || enrolCurriculum
-    const levelObj = (ENROLMENT_DATA[enrolCurriculum]?.levels || []).find(l => l.id === enrolLevel)
-    const levelLabel = levelObj ? levelObj.label : enrolLevel
-
-    let paid = false
-
-    try {
-      const PaystackPop = await loadPaystack()
-      const handler = PaystackPop.setup({
-        key: PAYSTACK_PUBLIC_KEY,
-        email: enrolEmail,
-        amount: APP_FEE_KES * 100,    // amount in kobo (KES * 100)
-        currency: 'KES',
-        ref,
-        metadata: {
-          custom_fields: [
-            { display_name:'Type',         variable_name:'type',         value:'Application Fee' },
-            { display_name:'Curriculum',   variable_name:'curriculum',   value:curriculumLabel },
-            { display_name:'Year / Grade', variable_name:'level',        value:levelLabel },
-            { display_name:'Parent',       variable_name:'parent_name',  value:enrolParentName },
-            { display_name:'Student',      variable_name:'student_name', value:enrolStudentName },
-          ],
-        },
-        callback: (response) => {
-          paid = true
-          setTimeout(() => {
-            setEnrolAppFeeProcessing(false)
-            alert(`Application fee received. Reference: ${response.reference}\n\nOur admissions team will email you within 1 working day with the next steps.`)
-          }, 0)
-        },
-        onClose: () => {
-          setTimeout(() => {
-            setEnrolAppFeeProcessing(false)
-            if (!paid) {
-              alert('Payment window was closed before completing payment. Please try again when you\'re ready.')
-            }
-          }, 0)
-        },
-      })
-      handler.openIframe()
-    } catch (e) {
-      alert('Could not open Paystack. Please check your internet connection and try again.')
-      setEnrolAppFeeProcessing(false)
-    }
-  }
 
   const nav = useNavigate()
   const location = useLocation()
@@ -5964,7 +5898,7 @@ export default function LandingPage() {
               { '@type': 'Question', 'name': 'What is Smartious Homeschool?',
                 'acceptedAnswer': { '@type': 'Answer', 'text': 'Smartious Homeschool & eSchool is an accredited international online school founded in Nairobi in 2018. We deliver Cambridge IGCSE, A-Level, IB Diploma, Pearson Edexcel and American High School curricula to students across Kenya, the UAE, UK, USA, Canada, Australia, Nigeria, South Africa, Qatar and 4 other countries. All classes are taught live by degree-qualified specialists.' } },
               { '@type': 'Question', 'name': 'How much does Smartious cost?',
-                'acceptedAnswer': { '@type': 'Answer', 'text': 'Smartious 1-on-1 tuition is USD 15 per hour at every level. Full online school and homeschool programmes start from USD 423 per month for Primary and vary by curriculum and level, paid termly. Fees are non-refundable once your child\'s assessment is done, the timetable is created and lessons have started. A non-refundable USD 38 application fee covers the placement test and is deducted from your first tuition invoice. 10 percent sibling discount on every additional child.' } },
+                'acceptedAnswer': { '@type': 'Answer', 'text': 'Smartious 1-on-1 tuition is USD 15 per hour at every level. Full online school and homeschool programmes start from USD 423 per month for Primary and vary by curriculum and level, paid termly. Fees are non-refundable once your child\'s assessment is done, the timetable is created and lessons have started. A USD 45 assessment fee, which is not refundable, covers the placement assessment. 10 percent sibling discount on every additional child.' } },
               { '@type': 'Question', 'name': 'Which countries does Smartious serve?',
                 'acceptedAnswer': { '@type': 'Answer', 'text': 'Smartious serves students worldwide with dedicated country support for the United Arab Emirates (Dubai, Abu Dhabi, Sharjah), United Kingdom, United States, Canada, Australia, Nigeria, South Africa, Qatar, Egypt, and Kenya. Live classes are scheduled to suit multiple time zones with full recording access for asynchronous review.' } },
               { '@type': 'Question', 'name': 'Will my child get a real qualification through Smartious?',
@@ -6565,7 +6499,7 @@ export default function LandingPage() {
             <div style={{maxWidth:780, margin:'36px auto 0'}}>
               {[
                 ['What is Smartious Homeschool?', 'Smartious Homeschool & eSchool is an international online school founded in Nairobi in 2018. We deliver Cambridge IGCSE, A-Level, IB Diploma, Pearson Edexcel, Kenya CBC and American Curriculum to students across 40+ countries. All classes are live, taught by degree-qualified specialists.'],
-                ['How much does Smartious cost?', '1-on-1 tuition USD 15/hour. Full homeschool programmes from USD 423/month for Primary, varying by curriculum and level, paid termly and non-refundable once the assessment is done, the timetable is created and lessons have started. USD 38 application fee. 10% sibling discount.'],
+                ['How much does Smartious cost?', '1-on-1 tuition USD 15/hour. Full homeschool programmes from USD 423/month for Primary, varying by curriculum and level, paid termly and non-refundable once the assessment is done, the timetable is created and lessons have started. USD 45 assessment fee. 10% sibling discount.'],
                 ['Will my child get a real qualification?', 'Yes. Students sit official Cambridge International, Pearson Edexcel, IB Diploma or American High School Diploma exams at British Council and Cambridge centres worldwide. Qualifications are identical to those from any other school.'],
                 ['Which countries do you serve?', 'Dedicated country pages and support for the UAE, UK, USA, Canada, Australia, Nigeria, South Africa, Qatar, Egypt and Kenya. Live classes scheduled across time zones with recordings for asynchronous catch-up.'],
                 ['How do online students socialise?', 'Daily live classes with international classmates. Wednesday enrichment programme (2–4 PM) with sports, clubs, leadership and arts. Active online clubs in debate, coding, AI, Model UN and journalism.'],
@@ -7331,13 +7265,13 @@ export default function LandingPage() {
 
           {/* ═══════════════════════════════════════════
               ABOUT CTA — stronger pre-footer
-              Real fee (USD 38 / KSh 5,000), not the old $15.
+              Real fee (USD 45 assessment fee), not the old $15.
           ═══════════════════════════════════════════ */}
           <section className="cta-band">
             <div className="wrap"><div className="cta-in">
               <div className="eyebrow" style={{color:V.gold3,justifyContent:'center',marginBottom:18}}>Ready to start</div>
               <h2 className="cta-h">Give Your Child a <em>Real Education</em>. Not Just a School Day.</h2>
-              <p className="cta-sub">Book a free 30-minute consultation. We'll review your child's situation, current school reports if available, and recommend a Smartious pathway. From <strong style={{color:V.gold3}}>USD 15/hour</strong> tuition · <strong style={{color:V.gold3}}>From USD 423/month</strong> full homeschool. USD 38 / KSh 5,000 application fee applies only when you decide to enrol.</p>
+              <p className="cta-sub">Book a free 30-minute consultation. We'll review your child's situation, current school reports if available, and recommend a Smartious pathway. From <strong style={{color:V.gold3}}>USD 15/hour</strong> tuition · <strong style={{color:V.gold3}}>From USD 423/month</strong> full homeschool. The USD 45 assessment fee applies only when your assessment request is accepted.</p>
               <div className="cta-btns">
                 <a className="btn-p lp-btnlink" href={'/assessment'} onClick={linkClick(() => nav('/assessment'))}>Book assessment <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a>
 </div>
@@ -9082,7 +9016,7 @@ export default function LandingPage() {
                       {[
                         { n:'01', h:'Submit assessment request', p:'Book a 30-60 minute call with our admissions team. We assess your child\'s current academic level (school transcripts, sample work), discuss your family\'s timeline and target university destinations, and recommend a curriculum and pathway.' },
                         { n:'02', h:'Choose curriculum and pathway', p:'Most UAE families choose Cambridge IGCSE (Year 7-11) progressing to A-Level (Year 12-13) — well-recognised by UAE universities and globally. IB Diploma is also popular for university-bound students. American curriculum suits families targeting US universities. We match curriculum to your university goals.' },
-                        { n:'03', h:'Enrol with Smartious', p:'Pay the USD 38 one-time registration fee, pay the first term\'s fees (from USD 423/month, paid termly), and receive your child\'s LMS access. Rules can differ by emirate, so check your family\'s situation with KHDA, ADEK or the Ministry of Education before you start.' },
+                        { n:'03', h:'Enrol with Smartious', p:'Pay the USD 45 assessment fee, sit the placement assessment, pay the first term\'s fees (from USD 423/month, paid termly), and receive your child\'s LMS access. Rules can differ by emirate, so check your family\'s situation with KHDA, ADEK or the Ministry of Education before you start.' },
                         { n:'04', h:'Set up your learning environment', p:'A quiet space, laptop or tablet, stable internet, and noise-cancelling headphones. We provide a recommended equipment list. No expensive equipment needed.' },
                         { n:'05', h:'Begin live lessons', p:'Your child starts live online classes on their schedule. Classes run on UAE time (GMT+4) plus recorded sessions for flexibility. Mshauri AI provides 24/7 homework help between live sessions.' },
                         { n:'06', h:'Plan examination centres', p:'Cambridge, Edexcel and IB examinations are sat at registered centres in UAE — British Council Dubai, British Council Abu Dhabi, KHDA-approved centres, and specific schools that accept external candidates. We coordinate registration timing with your child\'s exam readiness.' },
@@ -23591,7 +23525,7 @@ export default function LandingPage() {
                 ['Is Smartious recognised internationally?','Yes. We deliver Cambridge International (CIE), IB, Pearson Edexcel and American College Board curricula — all globally recognised. Students sit exams at registered centres in their country of residence.'],
                 ['Where do students sit their exams?','Students sit official Cambridge, IB or Edexcel examinations at accredited examination centres in their home country. We maintain a directory of approved centres across all 40+ countries and assist families with registration typically 6 months before the exam window.'],
                 ['How does virtual school work outside Kenya?','Our virtual school is fully online and timezone-flexible. Live classes are scheduled around your timezone, all sessions are recorded for catch-up, and Mshauri AI is available 24/7. All you need is a reliable internet connection and a laptop or tablet.'],
-                ['What is the USD 38 / KSh 5,000 application fee for?','The USD 38 / KSh 5,000 fee covers your child\'s diagnostic placement test, a written curriculum alignment report and the initial tutor matching process. It is a one-time, non-refundable charge that counts towards your first month\'s tuition.'],
+                ['What is the USD 45 assessment fee for?','The USD 45 fee covers your child\'s diagnostic placement test, a written curriculum alignment report and the initial tutor matching process. It is paid once and is not refundable.'],
                 ['Can I switch curricula mid-year?','Yes. We conduct a fresh placement assessment at no additional cost, prepare a topic bridge plan and assign a tutor with dual-curriculum expertise.'],
                 ['How is Mshauri AI different from ChatGPT?','Mshauri is built on Anthropic\'s Claude and uses the Socratic method — asking guiding questions rather than giving direct answers. It operates in English and Swahili and knows the specific curricula and exam formats our students prepare for.'],
                 ['What is the minimum age for enrolment?','We accept students from age 3 (IB PYP) through to adults resitting qualifications. Our primary programmes begin at Grade 1 (age 6). There is no upper age limit.'],

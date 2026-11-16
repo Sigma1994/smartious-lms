@@ -142,6 +142,9 @@ function validatePayload(body) {
 // ═══════════════════════════════════════════════════════════
 // EMAIL A — Admin notification
 // ═══════════════════════════════════════════════════════════
+// Our social pages, shown at the foot of the parent emails so families can follow us.
+const { followHTML: socialsHTML, followText: socialsText } = require('../lib/socials');
+
 function buildAdminEmailHTML(reqDoc) {
   const r = reqDoc;
   const fullName = `${r.studentFirstName} ${r.studentLastName}`;
@@ -287,7 +290,7 @@ function buildParentEmailHTML(r) {
                 <li>Confirmation email (this one) acknowledging receipt of your request</li>
                 <li>Admissions decision within three business days — one of three outcomes:
                   <ul style="margin:6px 0;padding-left:18px;color:#52616B;font-size:12.5px;">
-                    <li><strong style="color:#1a1a1a;">Accepted</strong> — you'll receive an invoice for the USD ${ASSESSMENT_FEE_USD} (approx KES ${ASSESSMENT_FEE_KES.toLocaleString()}) assessment fee. The diagnostic is scheduled once payment is received. This fee is credited against your first month's tuition if you proceed to enrolment.</li>
+                    <li><strong style="color:#1a1a1a;">Accepted</strong> — you'll receive an invoice for the USD ${ASSESSMENT_FEE_USD} (approx KES ${ASSESSMENT_FEE_KES.toLocaleString()}) assessment fee. The diagnostic is scheduled once payment is received.</li>
                     <li><strong style="color:#1a1a1a;">More information requested</strong> — we may ask clarifying questions before deciding.</li>
                     <li><strong style="color:#1a1a1a;">Not a current fit</strong> — we'll explain why and recommend better-suited alternatives where we can.</li>
                   </ul>
@@ -312,6 +315,7 @@ function buildParentEmailHTML(r) {
 
         <tr><td style="background:#FDFAF4;padding:22px 36px;border-top:1px solid #f0e8e8;">
           <p style="font-size:12px;line-height:1.55;color:#6b6b6b;margin:0 0 8px;">Questions in the meantime? Reply to this email or contact <a href="mailto:hello@smartioushomeschool.com" style="color:#8B1A2E;">hello@smartioushomeschool.com</a>.</p>
+          ${socialsHTML()}
           <p style="font-size:11px;color:#999;margin:0;">© ${new Date().getFullYear()} Smartious Homeschool and eSchool · Nairobi, Kenya · <a href="https://smartioushomeschool.com" style="color:#999;">smartioushomeschool.com</a></p>
         </td></tr>
 
@@ -330,7 +334,7 @@ function buildParentEmailText(r) {
     'WHAT HAPPENS NEXT',
     '1. Confirmation email (this one)',
     '2. Admissions decision within three business days:',
-    `   - Accepted: invoice for USD ${ASSESSMENT_FEE_USD} (approx KES ${ASSESSMENT_FEE_KES.toLocaleString()}) assessment fee, credited against first month's tuition on enrolment`,
+    `   - Accepted: invoice for USD ${ASSESSMENT_FEE_USD} (approx KES ${ASSESSMENT_FEE_KES.toLocaleString()}) assessment fee`,
     '   - More information requested: clarifying questions before deciding',
     '   - Not a current fit: explanation and alternative recommendations',
     '3. If accepted: structured diagnostic (English, Mathematics, Science — approx 90 minutes)',
@@ -345,6 +349,8 @@ function buildParentEmailText(r) {
     'Smartious Homeschool and eSchool',
     '',
     'Questions? Reply to this email or contact hello@smartioushomeschool.com',
+    '',
+    ...socialsText(),
   ];
   return lines.join('\n');
 }
@@ -611,9 +617,6 @@ function buildAcceptedHTML(r, invoice) {
                 <li>30-minute consultation with our Head of Academics</li>
                 <li>Curriculum pathway recommendation</li>
               </ul>
-              <p style="margin:12px 0 0;font-size:12.5px;color:#166534;font-weight:600;">
-                This fee is credited against your first month's tuition if you proceed to enrolment.
-              </p>
             </td></tr>
           </table>
           <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-bottom:22px;">
@@ -669,6 +672,7 @@ function buildAcceptedHTML(r, invoice) {
           </p>
         </td></tr>
         <tr><td style="background:#FDFAF4;padding:22px 36px;border-top:1px solid #f0e8e8;">
+          ${socialsHTML()}
           <p style="font-size:11px;color:#999;margin:0;">Questions? Reply to this email or contact <a href="mailto:hello@smartioushomeschool.com" style="color:#8B1A2E;">hello@smartioushomeschool.com</a></p>
         </td></tr>
       </table>
@@ -702,14 +706,14 @@ function buildAcceptedText(r, invoice) {
     '- Detailed written report with subject-specific recommendations',
     '- 30-minute consultation with our Head of Academics',
     '',
-    "The fee is credited against your first month's tuition on enrolment.",
-    '',
     'Warm regards,',
     '',
     'Issued by',
     'Manuela Murithi',
     'Head of Admission Team',
     'Smartious Edtech',
+    '',
+    ...socialsText(),
   ].join('\n');
 }
 
@@ -860,7 +864,7 @@ router.patch('/requests/:id', auth, requireRole('admin', 'ops_manager', 'sales')
               description: `Diagnostic assessment fee — ${studentFullName}`,
               amount: ASSESSMENT_FEE_USD,
             }],
-            notes: `Assessment reference ${doc.requestRef}. This fee is credited against your first month\u2019s tuition if the student proceeds to enrolment.`,
+            notes: `Assessment reference ${doc.requestRef}.`,
             // Assessment acceptances are handled by the admissions team,
             // so the invoice is signed by the Head of Admission Team.
             issuedByRole: 'sales',

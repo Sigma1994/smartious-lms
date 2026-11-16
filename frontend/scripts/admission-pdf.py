@@ -409,7 +409,7 @@ story += [fees, Spacer(1, 8),
           Spacer(1, 6), boxed([
     P('<b>Refunds.</b> Fees are non-refundable once the student’s assessment has been done, the timetable has been created and '
       'lessons have started. This applies to the whole term paid for. Before that point, tuition paid in advance is refunded, '
-      'less the application fee once the assessment has been served. To withdraw at the end of a term, tell Smartious in writing '
+      'less the assessment fee once the assessment has been served. To withdraw at the end of a term, tell Smartious in writing '
       'before the next term’s invoice is due.', 'box')]),
     Spacer(1, 6),
     P('All fees are stated in US Dollars; local currency amounts are shown for convenience only. Payments are made through Paystack '
