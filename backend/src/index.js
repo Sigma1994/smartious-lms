@@ -69,6 +69,7 @@ app.use('/api/careers',        require('./routes/careers'));
 app.use('/api/partnerships',   require('./routes/partnerships'));
 app.use('/api/site-media',     require('./routes/site-media'));
 app.use('/api/leads',      require('./routes/leads'));
+app.use('/api/downloads',  require('./routes/downloads'));
 app.use('/api/users',          require('./routes/users'));
 app.use('/api/communication', require('./routes/communication'));
 app.use('/api/teachers',       require('./routes/teachers'));

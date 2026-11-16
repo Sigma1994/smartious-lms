@@ -1,5 +1,6 @@
 import SmartiousCrest from '../components/SmartiousCrest.jsx'
 import { useStore } from '../context/ctx.jsx'
+import DownloadGate from '../components/DownloadGate.jsx'
 import { useState, useEffect, useRef, Suspense } from 'react'
 import { lazyPage } from '../lib/chunkReload.js'
 import { VL_META } from '../data/virtualLab.js'
@@ -2469,6 +2470,14 @@ export default function LandingPage() {
   const [schoolLifeMenuOpen, setSchoolLifeMenuOpen] = useState(false)
   const schoolLifeRef = useRef(null)
   const [resourcesMenuOpen, setResourcesMenuOpen] = useState(false)
+  // Gated brochure downloads (components/DownloadGate.jsx). Old direct PDF
+  // links redirect to /?download=<key>, which opens the form on arrival.
+  const [gateDoc, setGateDoc] = useState(null)
+  const openGate = (key) => (e) => { if (e) e.preventDefault(); setGateDoc(key) }
+  useEffect(() => {
+    const k = new URLSearchParams(window.location.search).get('download')
+    if (['student-handbook', 'fee-guide', 'portfolio'].includes(k)) setGateDoc(k)
+  }, [])
   const resourcesRef = useRef(null)
   const [scrolled, setScrolled] = useState(false)
 
@@ -5579,15 +5588,15 @@ export default function LandingPage() {
                   boxShadow:'0 12px 40px rgba(0,0,0,.5)',
                 }}>
                   {[
-                    {l:'Student Handbook 2027', file:'/smartious-student-handbook-2027.pdf', sub:'How school works at Smartious (PDF)'},
+                    {l:'Student Handbook 2027', gate:'student-handbook', sub:'How school works at Smartious (PDF)'},
                     {l:'Virtual Lab', id:'virtual-lab', sub:'Experiments and 3D models'},
                     {l:'Partnerships', id:'partnerships', sub:'Schools, centres and organisations'},
                     {l:'FAQ', id:'faq', sub:'Answers to common questions'},
                   ].map(item => (
                     <a className="lp-divlink"
                       key={item.l}
-                      {...(item.file
-                        ? { href: item.file, target: '_blank', rel: 'noopener', onClick: () => setResourcesMenuOpen(false) }
+                      {...(item.gate
+                        ? { href: '/?download=' + item.gate, rel: 'nofollow', onClick: (e) => { e.preventDefault(); setResourcesMenuOpen(false); setGateDoc(item.gate) } }
                         : { href: pageToPath(item.id), onClick: linkClick(() => { setResourcesMenuOpen(false); P(item.id) }) })}
                       style={{padding:'10px 16px',cursor:'pointer',borderLeft:'2px solid transparent',transition:'all .15s'}}
                       onMouseEnter={e => { e.currentTarget.style.background = 'rgba(201,151,58,.08)'; e.currentTarget.style.borderLeftColor = V.gold3 }}
@@ -5617,6 +5626,7 @@ export default function LandingPage() {
         </nav>
       </div>{/* /lp-header */}
 
+      {gateDoc && <DownloadGate doc={gateDoc} onClose={() => setGateDoc(null)} />}
       {/* Mobile slide-down menu — categorised, premium look */}
       {mobileMenuOpen && (
         <div style={{
@@ -5663,7 +5673,7 @@ export default function LandingPage() {
                 ['Photo Gallery','gallery'],
               ]},
               { cat:'Resources', items:[
-                ['Student Handbook 2027','file:/smartious-student-handbook-2027.pdf'],
+                ['Student Handbook 2027','gate:student-handbook'],
                 ['Careers','careers'],
                 ['Virtual Lab','virtual-lab'],
                 ['Partnerships','partnerships'],
@@ -5720,9 +5730,9 @@ export default function LandingPage() {
                       <a
                         key={id}
                         className="lp-btnlink"
-                        href={id.startsWith('file:') ? id.slice(5) : id.startsWith('curr:') ? '/curricula/' + id.slice(5) : pageToPath(id)}
-                        {...(id.startsWith('file:') ? { target: '_blank', rel: 'noopener' } : {})}
-                        onClick={id.startsWith('file:') ? (() => { setMobileMenuOpen(false); setOpenCategory(null) }) : linkClick(() => {
+                        href={id.startsWith('gate:') ? '/?download=' + id.slice(5) : id.startsWith('curr:') ? '/curricula/' + id.slice(5) : pageToPath(id)}
+                        {...(id.startsWith('gate:') ? { rel: 'nofollow' } : {})}
+                        onClick={id.startsWith('gate:') ? ((e) => { e.preventDefault(); setMobileMenuOpen(false); setOpenCategory(null); setGateDoc(id.slice(5)) }) : linkClick(() => {
                           // Handle curriculum shorthand: curr:slug → openCurriculum(slug)
                           if (typeof id === 'string' && id.startsWith('curr:')) {
                             openCurriculum(id.slice(5))
@@ -6868,8 +6878,7 @@ export default function LandingPage() {
                       <div style={{fontFamily:"'Source Serif 4',Georgia,serif",fontSize:'1.2rem',color:'#fff',lineHeight:1.2}}>Smartious Company Portfolio <em style={{color:V.gold3,fontStyle:'italic'}}>2026</em></div>
                       <div style={{fontSize:11.5,color:'rgba(255,255,255,.6)',marginTop:4}}>21 pages · PDF · 94 KB · The full picture of Smartious</div>
                     </div>
-                    <a href="/smartious-portfolio-2026.pdf"
-                      download
+                    <a href="/?download=portfolio" rel="nofollow" onClick={openGate('portfolio')}
                       style={{
                         background:V.gold3,color:V.ink,
                         padding:'12px 22px',borderRadius:8,
@@ -7183,8 +7192,7 @@ export default function LandingPage() {
                   <p style={{fontSize:13,color:'rgba(255,255,255,.6)',marginBottom:18}}>
                     These vision, mission and values are reflected in our full Company Portfolio.
                   </p>
-                  <a href="/smartious-portfolio-2026.pdf"
-                    download
+                  <a href="/?download=portfolio" rel="nofollow" onClick={openGate('portfolio')}
                     style={{
                       display:'inline-flex',alignItems:'center',gap:8,
                       background:'transparent',color:V.gold3,
@@ -11175,7 +11183,7 @@ export default function LandingPage() {
               <div style={{fontSize:13,color:'rgba(255,255,255,.65)',fontStyle:'italic'}}>
                 Free consultation call included · 10% sibling discount from the second child
               </div>
-              <a href="/smartious-fees-2026-27.pdf" target="_blank" rel="noopener"
+              <a href="/?download=fee-guide" rel="nofollow" onClick={openGate('fee-guide')}
                 style={{display:'inline-block',marginTop:18,padding:'10px 20px',borderRadius:8,border:`1.5px solid ${V.gold3}`,color:V.gold3,fontWeight:700,fontSize:13.5,textDecoration:'none'}}>
                 Download the 2026–27 fee guide (PDF)
               </a>
@@ -15540,7 +15548,7 @@ export default function LandingPage() {
                 <div style={{display:'flex',gap:16,flexWrap:'wrap',fontSize:13.5,fontWeight:700}}>
                   <a href="/blog/online-school-fees-uae" onClick={linkClick(() => nav('/blog/online-school-fees-uae'))} style={{color:V.cr}}>Online school fees in the UAE explained →</a>
                   <a href="/pricing" onClick={linkClick(() => P('pricing'))} style={{color:V.cr}}>Full fee structure →</a>
-                  <a href="/smartious-fees-2026-27.pdf" target="_blank" rel="noopener" style={{color:V.cr}}>2026–27 fee guide (PDF) →</a>
+                  <a href="/?download=fee-guide" rel="nofollow" onClick={openGate('fee-guide')} style={{color:V.cr}}>2026–27 fee guide (PDF) →</a>
                 </div>
               </div>
             </div></section>

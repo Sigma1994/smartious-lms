@@ -3,7 +3,7 @@ fees-pdf.py — builds the Smartious Fee Guide 2026–27 PDF.
 
     python3 frontend/scripts/fees-pdf.py
 
-Output: frontend/public/smartious-fees-2026-27.pdf (override with OUT=...)
+Output: backend/src/assets/downloads/fee-guide-2026-27.pdf (override with OUT=...)
 
 Replaces the old "Smartious_Fee_Structure_2026 (2).pdf", whose prices were out of
 date. Only the published facts below are used: from USD 423 per month for Primary,
@@ -25,7 +25,8 @@ from reportlab.platypus import (BaseDocTemplate, PageTemplate, Frame, Paragraph,
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 FRONT = os.path.dirname(HERE)
-OUT = os.environ.get('OUT') or os.path.join(FRONT, 'public', 'smartious-fees-2026-27.pdf')
+# Gated download: served by backend/src/routes/downloads.js, not from public/.
+OUT = os.environ.get('OUT') or os.path.join(os.path.dirname(FRONT), 'backend', 'src', 'assets', 'downloads', 'fee-guide-2026-27.pdf')
 LOGO = os.path.join(FRONT, 'public', 'brand', 'logo.png')
 
 # ── Facts (the only figures this document may state) ──────────
