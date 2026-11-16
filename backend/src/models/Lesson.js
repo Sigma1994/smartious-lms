@@ -104,6 +104,7 @@ const lessonSchema = new mongoose.Schema({
     r2Key:     { type: String, default: '' },     // object key, for cleanup
     posterUrl: { type: String, default: '' },     // optional thumbnail
     durationMins: { type: Number, default: 0, min: 0 },
+    durationSec:  { type: Number, default: 0, min: 0 },   // exact length of a recording, for the player's timeline
     // Provenance for auto-saved recordings, so we can show "recorded on"
     // and tie a recording back to the live class it came from.
     liveClassId:  { type: mongoose.Schema.Types.ObjectId, ref: 'LiveClass', default: null },
