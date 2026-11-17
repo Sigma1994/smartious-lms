@@ -31,7 +31,7 @@ const EE_FRAMEWORKS = ['power', 'culture', 'movement', 'evidence', 'sustainabili
 
 // Bump when DEFAULT_TEMPLATES change: starting templates the coordinator has
 // not edited are refreshed, and new ones are added (routes/ib.js ensureTemplates).
-const SEED_VERSION = 7
+const SEED_VERSION = 8
 
 // CAS: the three strands and the seven learning outcomes.
 const CAS_STRANDS = ['creativity', 'activity', 'service']
@@ -115,13 +115,19 @@ const DEFAULT_TEMPLATES = [
     milestones: ms('Topic and aim proposed', 'Plan approved', 'Mathematics developed', 'Full draft', 'Teacher feedback', 'Final exploration'),
     features: { researchQuestion: true },
     guidance: 'A written exploration of an area of mathematics chosen by the student, usually 12 to 20 pages. ' + CHECK },
-  // Design Technology (first assessment 2027): figures from the IB's curriculum
-  // update page and published summaries, not from the subject guide. The 33
-  // marks are not split by criterion here because the split was not confirmed.
-  { key: 'dp_ia_design_technology', programme: 'DP', kind: 'ia', name: 'Design Technology IA: Design Project', weighting: 'SL 40% · HL 30%', wordLimit: 3500, markedBy: 'teacher', maxMark: 33, criteria: [],
-    milestones: ms('User and need identified (empathize)', 'Project defined: brief and specification', 'Ideas and models developed', 'Solution designed', 'Physical model made and tested', 'Full draft of the report', 'Teacher feedback', 'Final design project'),
+  // Design Technology (first assessment 2027): checked against a school's IA
+  // booklet for 2025-26 that cites the IB Design technology guide (2025), and
+  // the IB's curriculum update page: the five criteria and their marks, the
+  // page and word limits, the hours and the weightings. The pages and words
+  // suggested for each criterion are the booklet's.
+  { key: 'dp_ia_design_technology', programme: 'DP', kind: 'ia', name: 'Design Technology IA: Design Project', weighting: 'SL 40% · HL 30%', wordLimit: 3500, markedBy: 'teacher', maxMark: 33,
+    criteria: crit(['A', 'Empathize', 9], ['B', 'Defining the problem', 6], ['C', 'Ideation and modelling', 6], ['D', 'Designing a solution', 6], ['E', 'Presenting a solution', 6]),
+    milestones: ms('Product, user and problem chosen', 'A Empathize: persona, task-analysis storyboard, existing products evaluated', 'B Define: problem statement and design specifications', 'C Ideate and model: three ideas, tested with the user', 'D Design the solution: fidelity model and drawings for a manufacturer', 'E Present the solution: key features and comparison with the existing product', 'Full draft', 'Teacher feedback (given once)', 'Final design project'),
     features: { researchQuestion: true, gallery: true, reflections: true },
-    guidance: 'A design project in which you redesign an existing product for an intended user, with a physical model that is tested and evaluated. Standard and Higher Level share the same task, about 50 hours and 33 marks; it counts for 40% at Standard Level and 30% at Higher Level. The five criteria are A Empathize, B Defining the project, C Ideation and modelling, D Designing a solution and E Presenting a solution. Use the gallery for sketches, models and test photographs. ' + CHECK },
+    guidance: 'The design project is the internal assessment for Design Technology at both levels: about 50 hours, 40% of the grade at Standard Level and 30% at Higher Level, marked by your teacher out of 33 and moderated by the IB. You identify, analyse, evaluate and redesign an existing product for a specific user who has a real problem with it, working iteratively through the five stages of the design process: empathize, define, ideate and model, design the solution, present the solution. '
+      + 'Limits: no more than 35 A4 pages and 3,500 words, not counting annotations. An annotation is schematic and no longer than 10 words; anything longer or descriptive counts towards the word limit. Use A4 portrait, except for dimensioned drawings, with legible annotations (about Arial 11) and scanned, not photographed, drawings. A cover, contents page and appendices are not read. '
+      + 'A common split is A 9 pages and 900 words, B 4 pages and 1,200 words, C 8 pages and 900 words, D 10 pages and 300 words, E 4 pages and 200 words. '
+      + 'Your teacher gives feedback on one draft only. The work must be your own, and may not be reused in your Extended Essay. Use the gallery for sketches, models and test photographs.' },
   // ── Diploma Programme: Visual Arts (no written examination) ──
   // Checked against the IB Visual arts subject brief (first assessment 2027):
   // the three tasks, their weightings and marks at each level, the screens,

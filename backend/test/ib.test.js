@@ -174,6 +174,8 @@ test('art and design are covered: DP Visual Arts and Design Technology, MYP Arts
   }
   assert.strictEqual(tpl('dp_ia_design_technology').wordLimit, 3500)
   assert.strictEqual(L.cleanTemplate(tpl('dp_ia_design_technology')).update.maxMark, 33)
+  assert.deepStrictEqual(tpl('dp_ia_design_technology').criteria.map(c => c.max), [9, 6, 6, 6, 6])
+  assert.match(tpl('dp_ia_design_technology').guidance, /35 A4 pages/)
   assert.deepStrictEqual(tpl('myp_design_eportfolio').criteria.map(c => c.label), ['Inquiring and analysing', 'Developing ideas', 'Creating the solution', 'Evaluating'])
   assert.strictEqual(tpl('myp_arts_eportfolio').maxMark, 32)
 })
