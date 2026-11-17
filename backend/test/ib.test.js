@@ -165,3 +165,15 @@ test('CAS follows the guide: seven outcomes, five stages, three interviews', () 
   assert.match(cas.guidance, /at least 18 months/)
   assert.deepStrictEqual(L.cleanExperience({ title: 'Reading club', strands: ['service'], stages: ['action', 'nonsense', 'action'] }).update.stages, ['action'])
 })
+
+test('art and design are covered: DP Visual Arts and Design Technology, MYP Arts and Design', () => {
+  for (const k of ['dp_va_portfolio', 'dp_va_connections', 'dp_va_artist_project', 'dp_va_artworks', 'dp_ia_design_technology', 'myp_arts_eportfolio', 'myp_design_eportfolio']) {
+    assert.ok(tpl(k), k)
+    assert.strictEqual(L.cleanFeatures(tpl(k).features).gallery, true, k + ' has a gallery')
+    assert.ok(tpl(k).guidance.length <= 3000, k)
+  }
+  assert.strictEqual(tpl('dp_ia_design_technology').wordLimit, 3500)
+  assert.strictEqual(L.cleanTemplate(tpl('dp_ia_design_technology')).update.maxMark, 33)
+  assert.deepStrictEqual(tpl('myp_design_eportfolio').criteria.map(c => c.label), ['Inquiring and analysing', 'Developing ideas', 'Creating the solution', 'Evaluating'])
+  assert.strictEqual(tpl('myp_arts_eportfolio').maxMark, 32)
+})
