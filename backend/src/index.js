@@ -109,6 +109,7 @@ app.use('/api/library', require('./routes/library'));
 app.use('/api/teacher-documents', require('./routes/teacher-documents'));
 app.use('/api/admission-documents', require('./routes/admission-documents'));
 app.use('/api/lab', require('./routes/lab'));                 // Virtual Science Laboratory
+app.use('/api/ib', require('./routes/ib'));                   // IB Projects: IAs, Extended Essay, TOK, CAS, Visual Arts, MYP projects
 app.use('/api/qa', require('./routes/qa'));
 app.use('/api/leave-requests', require('./routes/status-management'));
 app.use('/api/invoices',   require('./routes/invoices'));

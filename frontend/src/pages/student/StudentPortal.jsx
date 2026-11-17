@@ -30,6 +30,8 @@ import CommunityChatView from '../../components/CommunityChat.jsx'
 import ClubsHub from '../../components/ClubsHub.jsx'
 import QuizGame from './QuizGame.jsx'
 import AchievementTab from './AchievementTab.jsx'
+import IbWorkspace from '../../components/ib/IbWorkspace.jsx'
+import { programmeOf as ibProgrammeOf } from '../../data/ib.js'
 import StudentDashboard from './StudentDashboard.jsx'
 import SubjectIcon from '../../components/SubjectIcon.jsx'
 import LibraryShelf from '../../components/library/LibraryShelf.jsx'
@@ -365,6 +367,7 @@ const NAV_SECTIONS = [
     { id:'clubs',        label:'Clubs',           icon:'clubs',        svg:'<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>' },
     { id:'quiz',         label:'Quiz Game',       icon:'quiz',         svg:'<path d="M9 11l3 3L22 4M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>'},
     { id:'homework',     label:'Homework',        icon:'homework',     svg:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/>' },
+    { id:'ib',           label:'IB Projects',     icon:'curriculum',   svg:'<path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>' },
     { id:'exams',        label:'Exams',           icon:'exams',        svg:'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',  badge:'1' },
     { id:'results',      label:'My Results',      icon:'results',      svg:'<circle cx="12" cy="8" r="6"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/>' },
     { id:'live',         label:'Live Classes',    icon:'live',         svg:'<polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/>', live:true },
@@ -479,6 +482,11 @@ export default function StudentPortal() {
   const deliveryMode = user?.deliveryMode || ''
   const ADVISORY_PROGRAMMES = ['Study Abroad', 'Pre-University']
   const isAdvisory = ADVISORY_PROGRAMMES.includes(programme)
+  // IB Projects (components/ib/IbWorkspace.jsx): shown to students on an IB
+  // curriculum, and to any student the IB coordinator has assigned a project.
+  const [hasIbProjects, setHasIbProjects] = useState(false)
+  const showIb = !!ibProgrammeOf(user?.curriculum) || hasIbProjects
+  useEffect(() => { api.get('/ib/projects').then(r => setHasIbProjects((r.data?.data?.items || []).length > 0)).catch(() => {}) }, [user?._id])
 
   // ── Navigation ───────────────────────────────────────
   const [page,        setPage]        = useState('dashboard')
@@ -704,6 +712,7 @@ export default function StudentPortal() {
     page === 'dashboard'    ? `Welcome back, ${firstName}` :
     page === 'practice'     ? 'Adaptive Practice' :
     page === 'homework'     ? 'Homework' :
+    page === 'ib'           ? 'IB Projects' :
     page === 'tutor'        ? 'Mshauri AI Tutor' :
     page === 'studyplan'    ? 'My Personalised Study Plan' :
     page === 'curriculum'   ? 'My Curriculum' :
@@ -733,6 +742,7 @@ export default function StudentPortal() {
     page === 'dashboard'    ? programmeLine :
     page === 'practice'     ? 'Adaptive learning' :
     page === 'homework'     ? 'Assignments' :
+    page === 'ib'           ? 'Your coursework, milestones and deadlines' :
     page === 'tutor'        ? 'AI companion' :
     page === 'studyplan'    ? 'Personalised plan' :
     page === 'curriculum'   ? 'Programme map' :
@@ -902,6 +912,7 @@ export default function StudentPortal() {
               )}
               {sec.items
                 .filter(item => !isAdvisory || ['dashboard', 'profile'].includes(item.id))
+                .filter(item => item.id !== 'ib' || showIb)
                 .map(item => {
                   const active = page === item.id
                   return (
@@ -1678,6 +1689,7 @@ export default function StudentPortal() {
           {page === 'dashboard' && !isAdvisory && <StudentDashboard user={user} setPage={setPage} />}
           {page === 'practice' && <PracticeTab user={user} toast={toast} goTo={goTo} />}
           {page === 'homework' && <HomeworkTab user={user} toast={toast} />}
+          {page === 'ib' && <IbWorkspace mode="student" toast={toast} />}
 
           {/* ════════════════════════════════════════════
               EXAMS

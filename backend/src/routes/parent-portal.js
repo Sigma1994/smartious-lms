@@ -597,3 +597,4 @@ function buildClassReminderEmail(student, cls) {
 
 module.exports = router
 module.exports.sendClassReminders = sendClassReminders
+module.exports.childIdsOf = childIdsOf

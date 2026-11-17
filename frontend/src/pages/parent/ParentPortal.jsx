@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback, Component } from 'react'
+import IbWorkspace from '../../components/ib/IbWorkspace.jsx'
 import CommunityChatView from '../../components/CommunityChat.jsx'
 import AnnouncementsStrip from '../../components/AnnouncementsStrip.jsx'
 import { LessonPlan } from '../../components/lessons/LessonPlan.jsx'
@@ -40,6 +41,7 @@ const NAV_SECTIONS = [
     { id:'dashboard',  label:'Dashboard',         icon:'M3 3h7v7H3zM14 3h7v7h-7zM14 14h7v7h-7zM3 14h7v7H3z' },
     { id:'reports',    label:'Academic Reports',  icon:'M9 11l3 3L22 4M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11' },
     { id:'homework',   label:'Homework',          icon:'M12 20h9M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z' },
+    { id:'ib',         label:'IB Projects',       icon:'M9 11l3 3L22 4M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11' },
     { id:'results',    label:'Results',           icon:'M18 20V10M12 20V4M6 20v-6' },
     { id:'attendance', label:'Attendance',        icon:'M9 11l3 3L22 4M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11' },
     { id:'timetable',  label:'Timetable',         icon:'M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z' },
@@ -61,6 +63,7 @@ const NAV_SECTIONS = [
 ]
 
 const PAGE_TITLES = {
+  ib: 'IB Projects',
   ...Object.fromEntries(NAV_SECTIONS.flatMap(s => s.items).map(i => [i.id, i.label])),
   dashboard:'Dashboard', reports:'Academic Reports', timetable:'Timetable',
   lessons:'Live Lessons', messages:'Messages', community:'Community', fees:'Fees & Invoices',
@@ -312,6 +315,7 @@ export default function ParentPortal() {
               {page==='dashboard'  && <ParentDashboard   child={selectedChild} showToast={showToast} setPage={setPage}/>}
               {page==='reports'    && <ParentReports      child={selectedChild} showToast={showToast}/>}
               {page==='homework'   && <ParentHomework     child={selectedChild} showToast={showToast}/>}
+              {page==='ib'         && <IbWorkspace mode="parent" key={selectedChild?._id} childId={selectedChild?._id} toast={{ ok: m => showToast(m, 'ok'), error: m => showToast(m, 'error') }}/>}
               {page==='results'    && <ParentResults      child={selectedChild} showToast={showToast}/>}
               {page==='attendance' && <ParentAttendance   child={selectedChild} showToast={showToast}/>}
               {page==='timetable'  && <><UpcomingClosures /><ParentTimetable    child={selectedChild}/></>}

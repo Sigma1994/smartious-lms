@@ -17,6 +17,7 @@ export const MODULES = {
   clubs:         { label: 'Clubs',          accent: TOKENS.crimson, icon: 'users' },
   announcements: { label: 'Announcements', accent: TOKENS.crimson, icon: 'mail' },
   frontdesk:   { label: 'Front Desk',   accent: TOKENS.accentAmber, icon: 'frontdesk' },
+  ib:           { label: 'IB Projects',  accent: TOKENS.accentNavy,  icon: 'curriculum' },
   careers:      { label: 'Careers',      accent: TOKENS.accentTeal,  icon: 'teacher' },
   partnerships: { label: 'Partnerships', accent: TOKENS.gold,        icon: 'frontdesk' },
   leads:        { label: 'Leads & Campaigns', accent: TOKENS.crimson, icon: 'mail' },

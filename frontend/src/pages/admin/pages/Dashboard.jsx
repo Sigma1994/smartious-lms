@@ -18,6 +18,7 @@ import MyProfileModule, { Avatar as ProfileAvatar } from './modules/MyProfileMod
 import MyPayslipsModule from './modules/MyPayslipsModule.jsx'
 import FrontDeskModule from './modules/FrontDeskModule.jsx'
 import CareersModule from './modules/CareersModule.jsx'
+import IbModule from './modules/IbModule.jsx'
 import PartnershipsModule from './modules/PartnershipsModule.jsx'
 import AssessmentModule from './modules/AssessmentModule.jsx'
 import CRMModule, { SalesPerformanceModule } from './modules/CRMModule.jsx'
@@ -89,7 +90,7 @@ const NAV_SECTIONS = {
     { label: 'People',      items: ['users', 'admissiondocs', 'teachers', 'careers', 'allocations', 'sessions', 'communication', 'support', 'dmoversight', 'community', 'announcements', 'teacherratings'] },
     { label: 'Reports',     items: ['reports', 'dosanalytics'] },
     { label: 'Operations',  items: ['frontdesk', 'assessment', 'partnerships', 'documents', 'payroll', 'leave', 'programmes', 'inventory'] },
-    { label: 'Teaching',    items: ['liveclasses', 'clubs', 'grouprooms', 'curriculum', 'oversight', 'dosattend', 'exams', 'virtuallab'] },
+    { label: 'Teaching',    items: ['liveclasses', 'clubs', 'grouprooms', 'curriculum', 'oversight', 'dosattend', 'exams', 'ib', 'virtuallab'] },
     { label: 'Question Bank', items: ['questionbank'] },
     { label: 'Quality',     items: ['qaoverview', 'teacherprofiles', 'tdp', 'accreditations'] },
     { label: 'Marketing',   items: ['leads', 'downloads', 'studio'] },
@@ -115,7 +116,7 @@ const NAV_SECTIONS = {
   qa: [
     { label: 'Overview',  items: ['dashboard'] },
     { label: 'Our School', items: ['teacherprofiles', 'careers', 'tdp', 'accreditations', 'partnerships'] },
-    { label: 'Academics', items: ['curriculum', 'questionbank', 'exams'] },
+    { label: 'Academics', items: ['curriculum', 'questionbank', 'exams', 'ib'] },
     { label: 'Quality & Reports', items: ['reports', 'dosanalytics', 'dosattend'] },
     { label: 'Me',          items: ['myprofile', 'mypayslips', 'mystafffile'] },
   ],
@@ -124,7 +125,7 @@ const NAV_SECTIONS = {
   ops_manager: [
     // Overview is the Command page: KPIs that open their reports.
     { label: 'Overview',    items: ['dashboard'] },
-    { label: 'Academics',   items: ['oversight', 'dosattend', 'liveclasses', 'clubs', 'exams', 'doshomework', 'dostimetable', 'questionbank', 'virtuallab'] },
+    { label: 'Academics',   items: ['oversight', 'dosattend', 'liveclasses', 'clubs', 'exams', 'ib', 'doshomework', 'dostimetable', 'questionbank', 'virtuallab'] },
     { label: 'Students',    items: ['admissiondocs', 'sessions'] },
     { label: 'People',      items: ['users', 'teachers', 'careers', 'allocations', 'communication', 'teacherratings'] },
     { label: 'Support',     items: ['support', 'dmoversight'] },
@@ -485,6 +486,7 @@ export default function AdminDashboard({ page, setPage, userStats, pendingAlloca
         {safePage === 'announcements' && <AnnouncementsModule toast={toast} />}
         {safePage === 'frontdesk' && <FrontDeskModule refreshKey={refreshKey} toast={toast} />}
         {safePage === 'careers' && <CareersModule toast={toast} />}
+        {safePage === 'ib' && <IbModule toast={toast} />}
         {safePage === 'partnerships' && <PartnershipsModule toast={toast} />}
         {safePage === 'leads' && <LeadsModule toast={toast} />}
         {safePage === 'downloads' && <DownloadsModule toast={toast} />}
