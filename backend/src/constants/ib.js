@@ -31,7 +31,7 @@ const EE_FRAMEWORKS = ['power', 'culture', 'movement', 'evidence', 'sustainabili
 
 // Bump when DEFAULT_TEMPLATES change: starting templates the coordinator has
 // not edited are refreshed, and new ones are added (routes/ib.js ensureTemplates).
-const SEED_VERSION = 10
+const SEED_VERSION = 11
 
 // CAS: the three strands and the seven learning outcomes.
 const CAS_STRANDS = ['creativity', 'activity', 'service']
@@ -164,11 +164,19 @@ const DEFAULT_TEMPLATES = [
     features: { gallery: true, selectCount: 5, selectFrom: 8, rationale: true, rationaleLimit: 700, artworkTexts: true, artworkTextLimit: 1000 },
     guidance: 'Task 3 at Higher Level, the internal assessment. You submit five selected resolved artworks, chosen from at least eight of your works, that show your best achievements in communicating your artistic intentions coherently. You write a rationale explaining how you realized your artistic intentions through the selection process, and five artwork texts that situate each selected artwork, through critical analysis, in a wider artistic context and in relation to your practice. Submit six files: five image or video files of the artworks (a video may be up to three minutes), each with a title and details of medium and size, with up to two optional supporting images per artwork; and one PDF of up to eight screens holding the rationale (no more than 700 words) and the five artwork texts (no more than 1,000 words in total). Marked by your teacher out of 40 and moderated by the IB.' },
   // ── Middle Years Programme ──
+  // Personal Project: checked against a school handbook dated December 2024
+  // that reproduces the current IB guide: the three criteria of 8 marks and
+  // their strands, about 25 hours, the learning goal and the product, the
+  // evidence of the process, and the report's formatting rules. The table of
+  // maximum pages and recording minutes did not survive in that copy.
   { key: 'myp_personal_project', programme: 'MYP', kind: 'personal_project', name: 'MYP Personal Project', weighting: 'Required in MYP Year 5', wordLimit: null, markedBy: 'teacher', maxMark: 24,
     criteria: crit(['A', 'Planning', 8], ['B', 'Applying skills', 8], ['C', 'Reflecting', 8]),
-    milestones: ms('Learning goal and product goal', 'Success criteria for the product', 'Action plan', 'First meeting with the supervisor', 'Product under way', 'Second meeting with the supervisor', 'Product complete', 'Report draft', 'Third meeting with the supervisor', 'Final report and academic integrity form'),
+    milestones: ms('Learning goal and intended product', 'Success criteria for the product', 'Action plan', 'First meeting with the supervisor', 'ATL skills applied, evidence of the process gathered', 'Second meeting with the supervisor', 'Product complete', 'Product evaluated against the success criteria', 'Reflection on the impact of the project', 'Report draft', 'Third meeting with the supervisor', 'Final report and bibliography'),
     features: { reflections: true, meetings: 3, gallery: true, researchQuestion: true },
-    guidance: 'An independent project in the final MYP year: a product or outcome, evidence of the process, and a report. ' + CHECK },
+    guidance: 'An independent project on something that personally interests you, taking about 25 hours including meetings with your supervisor. It has two linked parts: a learning goal (what you want to learn) and a product (what you want to create); both may change as you go. You set a goal, an action plan and success criteria for the product, apply approaches to learning (ATL) skills throughout and gather evidence of how you applied them, evaluate the product against your success criteria, reflect on the impact of the project, and write a report. '
+      + 'It is marked on three criteria of 8 marks each, one for each section of the report. Planning: state the learning goal and how a personal interest led to it, state the product and its success criteria, and present a clear, detailed plan. Applying skills: explain how ATL skills helped you achieve the learning goal and the product. Reflecting: explain the impact of the project on you or your learning, and evaluate the product against the success criteria. '
+      + 'Evidence of the process can be mind maps, lists, charts, short paragraphs, notes, timelines and action plans, annotated illustrations, photographs and sketches, up to 30 seconds of audio or video, screenshots, and self or peer feedback. Use the gallery and the reflection log for it. '
+      + 'The report may be written, recorded, or both; its maximum length is set by a table in the guide that trades pages for minutes. Written pages need at least an 11-point font and 2 cm margins. The bibliography is uploaded separately and does not count towards the page limit; do not add a title page, because it would count. Marked by your supervisor and moderated by the IB.' },
   { key: 'myp_community_project', programme: 'MYP', kind: 'community_project', name: 'MYP Community Project', weighting: 'MYP Year 3 or 4', wordLimit: null, markedBy: 'teacher', maxMark: 32,
     criteria: crit(['A', 'Investigating', 8], ['B', 'Planning', 8], ['C', 'Taking action', 8], ['D', 'Reflecting', 8]),
     milestones: ms('Need in the community identified', 'Proposal for action', 'Action plan', 'Service as action carried out', 'Presentation prepared', 'Presentation given', 'Reflection'),

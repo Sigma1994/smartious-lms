@@ -211,3 +211,12 @@ test('the mathematics exploration follows the teacher support material', () => {
   assert.match(t.guidance, /one draft only/)
   assert.ok(t.guidance.length <= 3000)
 })
+
+test('the Personal Project follows the current guide', () => {
+  const t = tpl('myp_personal_project')
+  assert.deepStrictEqual(t.criteria.map(c => [c.label, c.max]), [['Planning', 8], ['Applying skills', 8], ['Reflecting', 8]])
+  assert.match(t.guidance, /about 25 hours/)
+  assert.match(t.guidance, /learning goal/)
+  assert.strictEqual(t.milestones.filter(m => /meeting with the supervisor/.test(m.label)).length, 3)
+  assert.ok(t.guidance.length <= 3000)
+})
