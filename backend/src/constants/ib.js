@@ -1,0 +1,124 @@
+/**
+ * constants/ib.js — the IB Projects module: the kinds of coursework an IB
+ * student manages, their states, and the templates the school starts with.
+ *
+ * A template describes one piece of coursework (the Extended Essay, a
+ * subject's internal assessment, the Visual Arts artworks, the MYP Personal
+ * Project): its weighting, word limit, criteria and milestones. Templates
+ * are stored in the database (models/IbTemplate.js) and the IB coordinator
+ * edits them there, so the figures below are a starting point only. They
+ * were written from published summaries of the guides for first assessment
+ * in 2027 and must be checked against the school's own copy of each guide.
+ *
+ * Labels for the keys live in the website's copy (frontend/src/data/ib.js);
+ * test/ib.test.js checks that the two lists of keys stay identical.
+ */
+const PROGRAMMES = ['DP', 'MYP']
+
+// What kind of work a project is. It decides which panels the page shows.
+const KINDS = ['ia', 'ee', 'tok_exhibition', 'tok_essay', 'cas', 'va_portfolio', 'va_external', 'va_artworks', 'personal_project', 'community_project', 'eportfolio', 'other']
+
+const PROJECT_STATUSES = ['not_started', 'in_progress', 'submitted', 'returned', 'complete']
+const MILESTONE_STATUSES = ['todo', 'submitted', 'changes', 'approved']
+const FILE_KINDS = ['draft', 'final', 'evidence', 'artwork', 'journal']
+const LEVELS = ['SL', 'HL', '']
+const MARKED_BY = ['teacher', 'examiner', 'school']
+
+// CAS: the three strands and the seven learning outcomes.
+const CAS_STRANDS = ['creativity', 'activity', 'service']
+const CAS_OUTCOMES = ['strengths', 'challenges', 'initiative', 'commitment', 'collaboration', 'global', 'ethics']
+const EXPERIENCE_STATUSES = ['planned', 'ongoing', 'completed', 'approved']
+
+// Who runs the module: the Dean (dos / ops_manager) and the Admin.
+const COORDINATOR_ROLES = ['admin', 'dos', 'ops_manager']
+const STAFF_ROLES = [...COORDINATOR_ROLES, 'teacher', 'qa']
+
+// Uploads
+const DOC_MIME = ['application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  'application/vnd.ms-powerpoint', 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+  'application/vnd.ms-excel', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'text/plain', 'text/csv']
+const IMAGE_MIME = ['image/png', 'image/jpeg', 'image/webp', 'image/gif']
+const MEDIA_MIME = ['video/mp4', 'video/webm', 'video/quicktime', 'audio/mpeg', 'audio/mp4', 'audio/wav', 'audio/x-m4a']
+const MAX_BYTES = { doc: 30 * 1024 * 1024, image: 20 * 1024 * 1024, media: 500 * 1024 * 1024 }
+const MAX_FILES = 150                         // per project
+
+const ms = (...labels) => labels.map((label, i) => ({ key: 'm' + (i + 1), label }))
+const crit = (...rows) => rows.map(([key, label, max]) => ({ key, label, max }))
+const CHECK = 'Starting figures only: check them against the current IB guide.'
+
+const DEFAULT_TEMPLATES = [
+  // ── Diploma Programme: the core ──
+  { key: 'dp_ee', programme: 'DP', kind: 'ee', name: 'Extended Essay', weighting: 'Core (with TOK, up to 3 points)', wordLimit: 4000, markedBy: 'examiner', maxMark: 30,
+    criteria: crit(['A', 'Framework for the essay', 6], ['B', 'Knowledge and understanding', 6], ['C', 'Analysis and line of argument', 6], ['D', 'Discussion and evaluation', 8], ['E', 'Reflection', 4]),
+    milestones: ms('Subject and topic chosen', 'Research question agreed', 'First reflection session', 'Outline and sources', 'Interim reflection session', 'Full draft', 'Supervisor feedback on the draft', 'Final essay', 'Final reflection session (viva voce)', 'Reflection statement'),
+    features: { reflections: true, reflectionLimit: 500, meetings: 3, researchQuestion: true },
+    guidance: 'An independent research essay of up to 4,000 words, subject-focused or interdisciplinary. The supervisor holds three reflection sessions and comments on one full draft only. The reflection statement is up to 500 words. ' + CHECK },
+  { key: 'dp_tok_exhibition', programme: 'DP', kind: 'tok_exhibition', name: 'TOK Exhibition', weighting: '33% of TOK', wordLimit: 950, markedBy: 'teacher', maxMark: 10,
+    criteria: crit(['X', 'Exhibition', 10]),
+    milestones: ms('Prompt chosen', 'Three objects chosen', 'Draft commentary', 'Teacher feedback', 'Final exhibition file'),
+    features: { researchQuestion: true, gallery: true, selectCount: 3 },
+    guidance: 'Three objects linked to one of the prescribed prompts, with a commentary of up to 950 words in total. Marked by the teacher and moderated by the IB. ' + CHECK },
+  { key: 'dp_tok_essay', programme: 'DP', kind: 'tok_essay', name: 'TOK Essay', weighting: '67% of TOK', wordLimit: 1600, markedBy: 'examiner', maxMark: 10,
+    criteria: crit(['X', 'Essay', 10]),
+    milestones: ms('Prescribed title chosen', 'First interaction with the teacher', 'Outline', 'Second interaction', 'Full draft', 'Third interaction', 'Final essay'),
+    features: { meetings: 3, researchQuestion: true },
+    guidance: 'An essay of up to 1,600 words on one of the six prescribed titles for the session, with three recorded interactions with the teacher. ' + CHECK },
+  { key: 'dp_cas', programme: 'DP', kind: 'cas', name: 'CAS: Creativity, Activity, Service', weighting: 'Required for the Diploma (not graded)', wordLimit: null, markedBy: 'school', maxMark: null, criteria: [],
+    milestones: ms('First CAS interview', 'CAS project planned', 'Second CAS interview', 'CAS project completed', 'Third CAS interview', 'Portfolio complete'),
+    features: { experiences: true, outcomes: true, reflections: true, meetings: 3 },
+    guidance: 'At least 18 months of experiences across creativity, activity and service, with evidence for each of the seven learning outcomes, one collaborative CAS project of a month or more, and three interviews. ' + CHECK },
+  // ── Diploma Programme: internal assessments ──
+  { key: 'dp_ia', programme: 'DP', kind: 'ia', name: 'Internal Assessment', weighting: 'About 20% of the subject', wordLimit: null, markedBy: 'teacher', maxMark: null, criteria: [],
+    milestones: ms('Topic proposal', 'Plan approved', 'Research or data collection', 'Full draft', 'Teacher feedback', 'Final submission'),
+    features: { researchQuestion: true },
+    guidance: 'The coursework for one subject, marked by the teacher and moderated by the IB. Set the word limit and criteria for the subject from its guide. ' + CHECK },
+  { key: 'dp_ia_sciences', programme: 'DP', kind: 'ia', name: 'Sciences IA: Scientific Investigation', weighting: '20% of the subject', wordLimit: 3000, markedBy: 'teacher', maxMark: 24,
+    criteria: crit(['RD', 'Research design', 6], ['DA', 'Data analysis', 6], ['CO', 'Conclusion', 6], ['EV', 'Evaluation', 6]),
+    milestones: ms('Research question proposed', 'Method and risk assessment approved', 'Data collected', 'Full draft', 'Teacher feedback', 'Final report'),
+    features: { researchQuestion: true },
+    guidance: 'An individual investigation in Biology, Chemistry or Physics, written up as one report. ' + CHECK },
+  { key: 'dp_ia_maths', programme: 'DP', kind: 'ia', name: 'Mathematics IA: Mathematical Exploration', weighting: '20% of the subject', wordLimit: null, markedBy: 'teacher', maxMark: 20,
+    criteria: crit(['A', 'Presentation', 4], ['B', 'Mathematical communication', 4], ['C', 'Personal engagement', 3], ['D', 'Reflection', 3], ['E', 'Use of mathematics', 6]),
+    milestones: ms('Topic and aim proposed', 'Plan approved', 'Mathematics developed', 'Full draft', 'Teacher feedback', 'Final exploration'),
+    features: { researchQuestion: true },
+    guidance: 'A written exploration of an area of mathematics chosen by the student, usually 12 to 20 pages. ' + CHECK },
+  // ── Diploma Programme: Visual Arts (no written examination) ──
+  { key: 'dp_va_portfolio', programme: 'DP', kind: 'va_portfolio', name: 'Visual Arts: Art-making Inquiries Portfolio', weighting: 'SL 40% · HL 30%', wordLimit: null, markedBy: 'examiner', maxMark: null, criteria: [],
+    milestones: ms('Lines of inquiry chosen', 'Experiments and media trials documented', 'Portfolio draft', 'Teacher feedback', 'Final portfolio'),
+    features: { gallery: true, reflections: true },
+    guidance: 'A portfolio of screens showing the student’s art-making as inquiry: experiments, development and critical reflection. Assessed by an IB examiner. ' + CHECK },
+  { key: 'dp_va_connections', programme: 'DP', kind: 'va_external', name: 'Visual Arts SL: Connections Study', weighting: 'SL 20%', level: 'SL', wordLimit: null, markedBy: 'examiner', maxMark: null, criteria: [],
+    milestones: ms('Resolved artwork chosen', 'Artworks by other artists researched', 'Draft', 'Teacher feedback', 'Final study'),
+    features: { gallery: true, researchQuestion: true },
+    guidance: 'Standard Level only. Relates one of the student’s resolved artworks to its context and to researched artworks by other artists. ' + CHECK },
+  { key: 'dp_va_artist_project', programme: 'DP', kind: 'va_external', name: 'Visual Arts HL: Artist Project', weighting: 'HL 30%', level: 'HL', wordLimit: null, markedBy: 'examiner', maxMark: null, criteria: [],
+    milestones: ms('Project proposal', 'Context and audience researched', 'Artwork made and documented', 'Draft', 'Teacher feedback', 'Final project'),
+    features: { gallery: true, researchQuestion: true, reflections: true },
+    guidance: 'Higher Level only. A sustained project in which the student works as an artist for a chosen context and audience. ' + CHECK },
+  { key: 'dp_va_artworks', programme: 'DP', kind: 'va_artworks', name: 'Visual Arts: Resolved Artworks', weighting: '40% (internal)', wordLimit: null, markedBy: 'teacher', maxMark: null, criteria: [],
+    milestones: ms('Artwork 1 resolved', 'Artwork 2 resolved', 'Artwork 3 resolved', 'Artwork 4 resolved', 'Artwork 5 resolved', 'Selection made', 'Rationale written', 'Final submission'),
+    features: { gallery: true, selectCount: 5, rationale: true },
+    guidance: 'A coherent body of five resolved artworks with a rationale, marked by the teacher and moderated by the IB. Higher Level students also show how the five were selected from a wider body of work. ' + CHECK },
+  // ── Middle Years Programme ──
+  { key: 'myp_personal_project', programme: 'MYP', kind: 'personal_project', name: 'MYP Personal Project', weighting: 'Required in MYP Year 5', wordLimit: null, markedBy: 'teacher', maxMark: 24,
+    criteria: crit(['A', 'Planning', 8], ['B', 'Applying skills', 8], ['C', 'Reflecting', 8]),
+    milestones: ms('Learning goal and product goal', 'Success criteria for the product', 'Action plan', 'First meeting with the supervisor', 'Product under way', 'Second meeting with the supervisor', 'Product complete', 'Report draft', 'Third meeting with the supervisor', 'Final report and academic integrity form'),
+    features: { reflections: true, meetings: 3, gallery: true, researchQuestion: true },
+    guidance: 'An independent project in the final MYP year: a product or outcome, evidence of the process, and a report. ' + CHECK },
+  { key: 'myp_community_project', programme: 'MYP', kind: 'community_project', name: 'MYP Community Project', weighting: 'MYP Year 3 or 4', wordLimit: null, markedBy: 'teacher', maxMark: 32,
+    criteria: crit(['A', 'Investigating', 8], ['B', 'Planning', 8], ['C', 'Taking action', 8], ['D', 'Reflecting', 8]),
+    milestones: ms('Need in the community identified', 'Proposal for action', 'Action plan', 'Service as action carried out', 'Presentation prepared', 'Presentation given', 'Reflection'),
+    features: { reflections: true, meetings: 3, gallery: true },
+    guidance: 'A service project, alone or in a group of up to three, ending in a presentation. ' + CHECK },
+  { key: 'myp_eportfolio', programme: 'MYP', kind: 'eportfolio', name: 'MYP ePortfolio', weighting: 'MYP Year 5 coursework', wordLimit: null, markedBy: 'teacher', maxMark: 32,
+    criteria: crit(['A', 'Criterion A', 8], ['B', 'Criterion B', 8], ['C', 'Criterion C', 8], ['D', 'Criterion D', 8]),
+    milestones: ms('Unit introduced', 'Research and planning', 'Work in progress', 'Draft portfolio', 'Teacher feedback', 'Final portfolio'),
+    features: { gallery: true, reflections: true },
+    guidance: 'Coursework portfolio for Arts, Design, Physical and Health Education or Language Acquisition. Rename the criteria for the subject. ' + CHECK },
+]
+
+module.exports = {
+  PROGRAMMES, KINDS, PROJECT_STATUSES, MILESTONE_STATUSES, FILE_KINDS, LEVELS, MARKED_BY,
+  CAS_STRANDS, CAS_OUTCOMES, EXPERIENCE_STATUSES, COORDINATOR_ROLES, STAFF_ROLES,
+  DOC_MIME, IMAGE_MIME, MEDIA_MIME, MAX_BYTES, MAX_FILES, DEFAULT_TEMPLATES,
+}

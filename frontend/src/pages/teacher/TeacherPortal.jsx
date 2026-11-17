@@ -15,6 +15,7 @@ import { NEW_TYPES, ANSWER_TYPE_META, AnswerKeyEditor, AnswerKeyLine, answerKeyP
 import { NestedQuestionEditor, AttachmentList, AnnotationCanvas, sumLeafMarks, labelAt } from '../../components/exam/NestedQuestion.jsx'
 import ManageSubjectTab from './ManageSubjectTab.jsx'
 import TeacherLeaveRequest from './TeacherLeaveRequest.jsx'
+import IbWorkspace from '../../components/ib/IbWorkspace.jsx'
 import LibraryShelf from '../../components/library/LibraryShelf.jsx'
 import LessonPlayerTab from '../student/LessonPlayerTab.jsx'
 import MobileTabBar, { IconParts, useBackHandler } from '../../components/ui/MobileTabBar.jsx'
@@ -710,6 +711,7 @@ export default function TeacherPortal() {
     mshauri: 'Mshauri AI',
     profile: 'My Profile',
     leave: 'Leave Requests',
+    ib: 'IB Projects',
     lessonplayer: 'Lesson Player',
   }
 
@@ -724,6 +726,7 @@ export default function TeacherPortal() {
       {id:'clubs',         label:'My Clubs',         iconName:'clubs',         icon:'M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2|circle:9:7:4|M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75' },
       {id:'myratings',     label:'My Ratings',         iconName:'ratings',       icon:'M12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2'},
       {id:'earnings',      label:'My Earnings',       iconName:'earnings',      icon:'M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6'},
+      {id:'ib',            label:'IB Projects',       iconName:'managesubject', icon:'M9 11l3 3L22 4|M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11'},
       {id:'leave',         label:'Leave Requests',    iconName:'timetable',     icon:'rect:3:4:18:18:2|line:16:2:16:6|line:8:2:8:6|line:3:10:21:10'},
       {id:'managesubject',  label:'Manage My Subject', iconName:'managesubject', icon:'M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z|M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z'},
     ]},
@@ -784,6 +787,7 @@ export default function TeacherPortal() {
           {page==='myratings'  && <TeacherMyRatingsTab     user={currentUser} toast={toast}/>}
           {page==='earnings'   && <EarningsTab             user={currentUser} toast={toast}/>}
           {page==='leave'      && <TeacherLeaveRequest/>}
+          {page==='ib'         && <IbWorkspace mode="staff"/>}
           {page==='attendance' && <AttendanceTab           user={currentUser} toast={toast}/>}
           {page==='reports'    && <WeeklyReportGenerator   user={currentUser} toast={toast}/>}
           {page==='dashboard'  && <TeacherDashboardTab     user={currentUser} toast={toast} setPage={setPage}/>}
@@ -1018,6 +1022,7 @@ export default function TeacherPortal() {
           {page === 'myratings' && <TeacherMyRatingsTab user={currentUser} toast={toast}/>}
           {page === 'earnings' && <EarningsTab user={currentUser} toast={toast}/>}
           {page === 'leave' && <TeacherLeaveRequest/>}
+          {page === 'ib' && <IbWorkspace mode="staff"/>}
           {page === 'attendance' && <AttendanceTab user={currentUser} toast={toast} />}
 
           {page === 'library' && <TeacherLibraryTab user={currentUser} toast={toast} />}
