@@ -24,6 +24,15 @@ const FILE_KINDS = ['draft', 'final', 'evidence', 'artwork', 'journal']
 const LEVELS = ['SL', 'HL', '']
 const MARKED_BY = ['teacher', 'examiner', 'school']
 
+// Extended Essay: the two pathways, and the five frameworks an
+// interdisciplinary essay is placed in (IB Extended essay guide, 2027).
+const EE_PATHWAYS = ['subject', 'interdisciplinary']
+const EE_FRAMEWORKS = ['power', 'culture', 'movement', 'evidence', 'sustainability']
+
+// Bump when DEFAULT_TEMPLATES change: starting templates the coordinator has
+// not edited are refreshed, and new ones are added (routes/ib.js ensureTemplates).
+const SEED_VERSION = 2
+
 // CAS: the three strands and the seven learning outcomes.
 const CAS_STRANDS = ['creativity', 'activity', 'service']
 const CAS_OUTCOMES = ['strengths', 'challenges', 'initiative', 'commitment', 'collaboration', 'global', 'ethics']
@@ -48,11 +57,16 @@ const CHECK = 'Starting figures only: check them against the current IB guide.'
 
 const DEFAULT_TEMPLATES = [
   // ── Diploma Programme: the core ──
+  // Checked against the IB Extended essay guide (first assessment 2027), Part 1:
+  // the word limits, the three reflection sessions, the reflection and progress
+  // form (RPF), the supervision time, the two pathways, the five frameworks and
+  // the names of criteria A to E. The marks for each criterion are from
+  // published summaries and are still to be checked against Part 2.
   { key: 'dp_ee', programme: 'DP', kind: 'ee', name: 'Extended Essay', weighting: 'Core (with TOK, up to 3 points)', wordLimit: 4000, markedBy: 'examiner', maxMark: 30,
     criteria: crit(['A', 'Framework for the essay', 6], ['B', 'Knowledge and understanding', 6], ['C', 'Analysis and line of argument', 6], ['D', 'Discussion and evaluation', 8], ['E', 'Reflection', 4]),
-    milestones: ms('Subject and topic chosen', 'Research question agreed', 'First reflection session', 'Outline and sources', 'Interim reflection session', 'Full draft', 'Supervisor feedback on the draft', 'Final essay', 'Final reflection session (viva voce)', 'Reflection statement'),
-    features: { reflections: true, reflectionLimit: 500, meetings: 3, researchQuestion: true },
-    guidance: 'An independent research essay of up to 4,000 words, subject-focused or interdisciplinary. The supervisor holds three reflection sessions and comments on one full draft only. The reflection statement is up to 500 words. ' + CHECK },
+    milestones: ms('Pathway, subject and topic chosen', 'Research question agreed', 'First reflection session', 'Outline and sources', 'Interim reflection session', 'Full draft', 'Supervisor feedback on the draft', 'Final essay', 'Final reflection session (viva voce)', 'Reflective statement on the RPF'),
+    features: { reflections: true, reflectionLimit: 500, meetings: 3, researchQuestion: true, pathway: true },
+    guidance: 'A formal piece of academic writing of no more than 4,000 words, on a topic you choose with your supervisor, taking about 40 hours of work. It is either subject-focused (one DP subject) or interdisciplinary (two DP subjects, placed in one of five frameworks). You must attend three reflection sessions with your supervisor; the third is the viva voce, a short concluding interview after the essay is finished. You then write a reflective statement of no more than 500 words on the reflection and progress form (RPF), which is assessed under criterion E. Supervision is recommended to be three to five hours in total. The essay is marked by an IB examiner, and a grade of D or higher is needed for the diploma. The essay must not duplicate work submitted for another IB component.' },
   { key: 'dp_tok_exhibition', programme: 'DP', kind: 'tok_exhibition', name: 'TOK Exhibition', weighting: '33% of TOK', wordLimit: 950, markedBy: 'teacher', maxMark: 10,
     criteria: crit(['X', 'Exhibition', 10]),
     milestones: ms('Prompt chosen', 'Three objects chosen', 'Draft commentary', 'Teacher feedback', 'Final exhibition file'),
@@ -119,6 +133,6 @@ const DEFAULT_TEMPLATES = [
 
 module.exports = {
   PROGRAMMES, KINDS, PROJECT_STATUSES, MILESTONE_STATUSES, FILE_KINDS, LEVELS, MARKED_BY,
-  CAS_STRANDS, CAS_OUTCOMES, EXPERIENCE_STATUSES, COORDINATOR_ROLES, STAFF_ROLES,
+  CAS_STRANDS, CAS_OUTCOMES, EXPERIENCE_STATUSES, COORDINATOR_ROLES, STAFF_ROLES, EE_PATHWAYS, EE_FRAMEWORKS, SEED_VERSION,
   DOC_MIME, IMAGE_MIME, MEDIA_MIME, MAX_BYTES, MAX_FILES, DEFAULT_TEMPLATES,
 }

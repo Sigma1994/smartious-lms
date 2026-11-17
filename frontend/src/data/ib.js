@@ -47,6 +47,18 @@ export const MARKED_BY = [
   { key: 'examiner', label: 'Marked by an IB examiner' },
   { key: 'school',   label: 'Judged by the school' },
 ]
+// Extended Essay (IB Extended essay guide, first assessment 2027)
+export const EE_PATHWAYS = [
+  { key: 'subject',           label: 'Subject-focused (one DP subject)' },
+  { key: 'interdisciplinary', label: 'Interdisciplinary (two DP subjects)' },
+]
+export const EE_FRAMEWORKS = [
+  { key: 'power',          label: 'Power, equality, justice' },
+  { key: 'culture',        label: 'Culture, identity, expression' },
+  { key: 'movement',       label: 'Movement, time, space' },
+  { key: 'evidence',       label: 'Evidence, measurement, innovation' },
+  { key: 'sustainability', label: 'Sustainability, development, change' },
+]
 export const CAS_STRANDS = [
   { key: 'creativity', label: 'Creativity' },
   { key: 'activity',   label: 'Activity' },

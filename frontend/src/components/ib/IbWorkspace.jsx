@@ -18,7 +18,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import { api, useToast } from '../../context/ctx.jsx'
 import {
   KINDS, PROJECT_STATUSES, MILESTONE_STATUSES, FILE_KINDS, LEVELS, MARKED_BY,
-  CAS_STRANDS, CAS_OUTCOMES, EXPERIENCE_STATUSES, labelOf, countWords, fmtDate,
+  CAS_STRANDS, CAS_OUTCOMES, EXPERIENCE_STATUSES, EE_PATHWAYS, EE_FRAMEWORKS, labelOf, countWords, fmtDate,
 } from '../../data/ib.js'
 
 const C = { cr: '#8B1A2E', gold: '#C9973A', ink: '#101623', sl: '#3A475C', mut: '#6B7280', bone: '#FDFAF4', bone2: '#F8F2E6', line: '#E8DFCC', green: '#15803D', red: '#B91C1C', amber: '#B45309' }
@@ -155,7 +155,7 @@ function ProjectView({ id, mode, toast, onBack }) {
   const load = useCallback(() => api.get('/ib/projects/' + id).then(r => {
     const x = r.data.data.project
     setP(x); setAccess(r.data.data.access); setCanUpload(r.data.data.canUpload !== false)
-    setDraft({ title: x.title || '', researchQuestion: x.researchQuestion || '', rationale: x.rationale || '', wordCount: x.wordCount || '' })
+    setDraft({ pathway: x.pathway || '', secondSubject: x.secondSubject || '', framework: x.framework || '', title: x.title || '', researchQuestion: x.researchQuestion || '', rationale: x.rationale || '', wordCount: x.wordCount || '' })
   }).catch(e => { toast?.error?.(errOf(e, 'Could not open the project.')); onBack() }), [id]) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { load() }, [load])
   useEffect(() => { if (mode === 'coordinator') api.get('/ib/people').then(r => setTeachers(r.data.data.teachers || [])).catch(() => {}) }, [mode])
@@ -208,6 +208,13 @@ function ProjectView({ id, mode, toast, onBack }) {
       {/* Title, question, words */}
       <Section title={student ? 'Your work' : 'The student’s work'} right={student && !locked && <button style={btn(true, true)} disabled={busy} onClick={() => patch(draft, 'Saved.')}>Save</button>}>
         <div style={{ display: 'grid', gap: 10 }}>
+          {f.pathway && (
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(230px,100%),1fr))', gap: 10 }}>
+              <label><div style={{ ...small, fontWeight: 700 }}>Pathway</div><select style={inp} disabled={!student || locked} value={draft.pathway} onChange={e => setDraft(d => ({ ...d, pathway: e.target.value }))}><option value="">Not chosen yet</option>{EE_PATHWAYS.map(x => <option key={x.key} value={x.key}>{x.label}</option>)}</select></label>
+              {draft.pathway === 'interdisciplinary' && <label><div style={{ ...small, fontWeight: 700 }}>Second DP subject</div><input style={inp} disabled={!student || locked} value={draft.secondSubject} onChange={e => setDraft(d => ({ ...d, secondSubject: e.target.value }))} /></label>}
+              {draft.pathway === 'interdisciplinary' && <label><div style={{ ...small, fontWeight: 700 }}>Framework</div><select style={inp} disabled={!student || locked} value={draft.framework} onChange={e => setDraft(d => ({ ...d, framework: e.target.value }))}><option value="">Not chosen yet</option>{EE_FRAMEWORKS.map(x => <option key={x.key} value={x.key}>{x.label}</option>)}</select></label>}
+            </div>
+          )}
           <label><div style={{ ...small, fontWeight: 700 }}>Working title</div><input style={inp} disabled={!student || locked} value={draft.title} onChange={e => setDraft(d => ({ ...d, title: e.target.value }))} /></label>
           {f.researchQuestion && <label><div style={{ ...small, fontWeight: 700 }}>{p.kind === 'tok_exhibition' ? 'Prompt' : p.kind === 'tok_essay' ? 'Prescribed title' : p.kind === 'personal_project' ? 'Learning goal and product goal' : 'Research question'}</div><textarea style={{ ...inp, minHeight: 60 }} disabled={!student || locked} value={draft.researchQuestion} onChange={e => setDraft(d => ({ ...d, researchQuestion: e.target.value }))} /></label>}
           {p.wordLimit > 0 && (

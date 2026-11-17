@@ -11,6 +11,7 @@ const mongoose = require('mongoose')
 const { PROGRAMMES, KINDS, LEVELS, MARKED_BY } = require('../constants/ib')
 
 const ibTemplateSchema = new mongoose.Schema({
+  seedVersion: { type: Number, default: 0 },                   // which constants/ib.js SEED_VERSION a starting template was written from
   key:       { type: String, default: '', index: true },      // the starting templates' own key; '' for ones the school adds
   name:      { type: String, required: true, trim: true, maxlength: 120 },
   programme: { type: String, enum: PROGRAMMES, required: true, index: true },

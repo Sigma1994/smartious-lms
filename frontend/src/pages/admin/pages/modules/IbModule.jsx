@@ -180,7 +180,7 @@ function Assign({ toast, onDone }) {
 
 // ── Templates ──
 const BLANK_T = { name: '', programme: 'DP', kind: 'ia', level: '', weighting: '', wordLimit: '', markedBy: 'teacher', maxMark: '', criteria: '', milestones: '', guidance: '', active: true,
-  features: { researchQuestion: true, reflections: false, gallery: false, rationale: false, experiences: false, outcomes: false, reflectionLimit: '', meetings: 0, selectCount: 0 } }
+  features: { researchQuestion: true, pathway: false, reflections: false, gallery: false, rationale: false, experiences: false, outcomes: false, reflectionLimit: '', meetings: 0, selectCount: 0 } }
 const toForm = (t) => ({ ...BLANK_T, ...t, wordLimit: t.wordLimit ?? '', maxMark: t.maxMark ?? '',
   criteria: (t.criteria || []).map(c => `${c.key} | ${c.label} | ${c.max}`).join('\n'), milestones: (t.milestones || []).map(m => m.label).join('\n'),
   features: { ...BLANK_T.features, ...(t.features || {}), reflectionLimit: t.features?.reflectionLimit ?? '' } })
@@ -223,7 +223,7 @@ function Templates({ toast }) {
         <div>
           <div style={{ fontSize: 12, fontWeight: 700, color: TOKENS.s700, marginBottom: 6 }}>What the project page shows</div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(240px,1fr))', gap: 6 }}>
-            {[['researchQuestion', 'A research question, prompt or goal'], ['reflections', 'A reflection log'], ['gallery', 'A gallery of artworks or images'], ['rationale', 'A written rationale'], ['experiences', 'CAS experiences and the seven outcomes']].map(([k, l]) => (
+            {[['researchQuestion', 'A research question, prompt or goal'], ['pathway', 'Extended Essay pathway and framework'], ['reflections', 'A reflection log'], ['gallery', 'A gallery of artworks or images'], ['rationale', 'A written rationale'], ['experiences', 'CAS experiences and the seven outcomes']].map(([k, l]) => (
               <label key={k} style={{ fontSize: 13, display: 'flex', gap: 8 }}><input type="checkbox" checked={!!edit.features[k]} onChange={e => { feat(k, e.target.checked); if (k === 'experiences') feat('outcomes', e.target.checked) }} />{l}</label>
             ))}
           </div>
