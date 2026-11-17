@@ -46,4 +46,16 @@ async function remove(keys = []) {
   for (const Key of keys.filter(Boolean)) { try { await client().send(new DeleteObjectCommand({ Bucket: Bucket(), Key })) } catch { /* best effort */ } }
 }
 
-module.exports = { ready: READY, signedPut, signedGet, list, remove }
+/** The whole object, for files the server reads itself (refused above `maxBytes`). */
+async function getBuffer(key, maxBytes = 30 * 1024 * 1024) {
+  if (!READY() || !key) return null
+  const { GetObjectCommand } = require('@aws-sdk/client-s3')
+  const r = await client().send(new GetObjectCommand({ Bucket: Bucket(), Key: key }))
+  if (Number(r.ContentLength) > maxBytes) return null
+  const chunks = []
+  let size = 0
+  for await (const c of r.Body) { size += c.length; if (size > maxBytes) return null; chunks.push(c) }
+  return Buffer.concat(chunks)
+}
+
+module.exports = { ready: READY, signedPut, signedGet, getBuffer, list, remove }

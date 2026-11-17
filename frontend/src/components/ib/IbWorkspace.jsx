@@ -129,6 +129,7 @@ export default function IbWorkspace({ mode = 'student', childId, toast: toastPro
               {!p.flags.nextDue && p.dueDate && <span style={{ color: C.sl }}>Due {fmtDate(p.dueDate)}</span>}
               {p.flags.waiting > 0 && <span style={{ color: C.amber, fontWeight: 700 }}>{p.flags.waiting} waiting for review</span>}
               {p.flags.overLimit && <span style={{ color: C.red, fontWeight: 700 }}>Over the word limit</span>}
+              {p.similarity != null && <span style={{ color: p.similarity >= 15 ? C.red : C.mut, fontWeight: p.similarity >= 15 ? 700 : 400 }}>Shared text {p.similarity}%</span>}
               {staffView && p.supervisorName && <span style={{ color: C.mut }}>Supervisor: {p.supervisorName}</span>}
             </div>
           </button>
@@ -324,6 +325,9 @@ function ProjectView({ id, mode, toast, onBack }) {
         <div style={{ ...small, marginTop: 8 }}>Files are private. Links expire after an hour; reopen the project for fresh ones.</div>
       </Section>
 
+      {/* Originality check */}
+      {mode !== 'parent' && (student || staff) && <IntegrityPanel p={p} id={id} student={student} locked={locked} files={otherFiles} toast={toast} onDone={load} />}
+
       {/* Reflections */}
       {f.reflections && (
         <Section title="Reflections" right={<span style={{ ...small, color: f.reflectionLimit && reflWords > f.reflectionLimit ? C.red : C.mut, fontWeight: 700 }}>{reflWords}{f.reflectionLimit ? ` of ${f.reflectionLimit}` : ''} words</span>}>
@@ -376,6 +380,53 @@ function ProjectView({ id, mode, toast, onBack }) {
       {/* Staff */}
       {staff && <StaffPanel p={p} id={id} access={access} busy={busy} act={act} patch={patch} teachers={teachers} onDeleted={onBack} toast={toast} />}
     </div>
+  )
+}
+
+// ── Originality check: this text against other texts checked at the school ──
+function IntegrityPanel({ p, id, student, locked, files, toast, onDone }) {
+  const [text, setText] = useState('')
+  const [fileId, setFileId] = useState('')
+  const [busy, setBusy] = useState(false)
+  const g = p.integrity
+  const docs = files.filter(f => /\.docx$/i.test(f.filename || ''))
+  const run = async (body) => {
+    setBusy(true)
+    try { await api.post(`/ib/projects/${id}/integrity`, body); setText(''); toast?.ok?.('Check complete.'); await onDone() }
+    catch (e) { toast?.error?.(errOf(e, 'The check could not be run.')) } finally { setBusy(false) }
+  }
+  const level = !g ? null : g.score >= 15 ? [C.red, 'A large share of this text also appears elsewhere. Review every passage below.'] : g.score > 0 ? [C.amber, 'Some passages also appear elsewhere. Check that each is quoted and cited.'] : [C.green, 'No passages shared with other texts checked at the school.']
+  return (
+    <Section title="Originality check" right={g && <span style={{ fontSize: 13, fontWeight: 800, color: level[0] }}>{g.score}% shared text</span>}>
+      <div style={{ ...small, marginBottom: 10 }}>This compares the text with other work checked at Smartious, and with {student ? 'your' : 'the student’s'} other IB projects, because the same work may not be submitted for two components. It does not search the internet or published sources.</div>
+      {g && (
+        <div style={{ border: `1px solid ${C.line}`, borderRadius: 11, padding: 12, marginBottom: 12 }}>
+          <div style={{ fontSize: 14, fontWeight: 700, color: level[0] }}>{level[1]}</div>
+          <div style={{ ...small, marginTop: 3 }}>{g.words} words checked on {fmtDate(g.checkedAt)}{g.checkedByName ? ' by ' + g.checkedByName : ''} · {g.source === 'pasted' ? 'pasted text' : g.source}</div>
+          {(g.matches || []).map((m, i) => (
+            <details key={i} style={{ marginTop: 10 }} open={i === 0}>
+              <summary style={{ cursor: 'pointer', fontSize: 13.5, fontWeight: 700, color: C.ink }}>{m.label} · {m.pct}% ({m.words} words)</summary>
+              {(m.passages || []).map((x, j) => <div key={j} style={{ fontSize: 13.5, color: C.sl, lineHeight: 1.6, margin: '6px 0 0', borderLeft: `3px solid ${C.gold}`, paddingLeft: 10, background: C.bone, borderRadius: '0 8px 8px 0', padding: '6px 10px' }}>“{x.text}” <span style={small}>({x.words} words)</span></div>)}
+            </details>
+          ))}
+        </div>
+      )}
+      {!locked && (
+        <div style={{ display: 'grid', gap: 8 }}>
+          <textarea style={{ ...inp, minHeight: 100 }} placeholder="Paste the full text of the essay or report here" value={text} onChange={e => setText(e.target.value)} />
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+            <button style={btn(true, true)} disabled={busy || countWords(text) < 50} onClick={() => run({ text })}>{busy ? 'Checking…' : 'Check this text'}</button>
+            <span style={small}>{countWords(text)} words{text && countWords(text) < 50 ? ' (at least 50 needed)' : ''}</span>
+            {docs.length > 0 && (<>
+              <span style={small}>or</span>
+              <select style={{ ...inp, width: 'auto', maxWidth: 260 }} value={fileId} onChange={e => setFileId(e.target.value)}><option value="">Choose an uploaded Word file</option>{docs.map(f => <option key={f._id} value={f._id}>{f.filename}</option>)}</select>
+              <button style={btn(false, true)} disabled={busy || !fileId} onClick={() => run({ fileId })}>Check the file</button>
+            </>)}
+            {g && <button style={{ ...btn(false, true), marginLeft: 'auto' }} disabled={busy} onClick={() => run({})} title="Compare the stored text again with everything checked since">Check again</button>}
+          </div>
+        </div>
+      )}
+    </Section>
   )
 }
 

@@ -35,6 +35,8 @@
  *   POST  /projects/:id/meetings     { heldAt, summary }
  *   POST  /projects/:id/comments     { text }
  *   PUT   /projects/:id/predicted    staff: { scores, note }
+ *   POST  /projects/:id/integrity    { text } or { fileId } (a .docx already uploaded), or {} to check the stored text again:
+ *                                    compares the text with other texts checked at the school → the result
  *   POST  /projects/:id/experiences  student (CAS): the experience       PATCH …/experiences/:eid
  *   POST  /projects/:id/experiences/:eid/review   staff: { status, feedback }
  *   DELETE /projects/:id/experiences/:eid
@@ -46,6 +48,7 @@ const { auth, requireRole } = require('../middleware/auth')
 const r2 = require('../lib/r2Files')
 const C = require('../constants/ib')
 const L = require('../lib/ib')
+const I = require('../lib/ibIntegrity')
 
 const router = express.Router()
 const Template = () => require('../models/IbTemplate')
@@ -99,7 +102,7 @@ function summary(p) {
     title: o.title, status: o.status, dueDate: o.dueDate, wordLimit: o.wordLimit, wordCount: o.wordCount,
     progress: L.progress(o), flags: L.flags(o), files: (o.files || []).length,
     artworks: artworks.length, selected: artworks.filter(f => f.selected).length, selectCount: o.features?.selectCount || 0,
-    cas: o.kind === 'cas' ? L.casSummary(o) : undefined, predicted: o.predicted?.total ?? null, maxMark: o.maxMark, updatedAt: o.updatedAt,
+    cas: o.kind === 'cas' ? L.casSummary(o) : undefined, similarity: o.integrity?.score ?? null, predicted: o.predicted?.total ?? null, maxMark: o.maxMark, updatedAt: o.updatedAt,
   }
 }
 
@@ -253,7 +256,7 @@ router.get('/projects/:id', auth, async (req, res) => {
     const files = await Promise.all((p.files || []).map(async f => ({ ...f, url: await r2.signedGet(f.key, f.filename) })))
     // A parent sees progress, not the supervisor's working mark or meeting notes.
     const reader = access === 'reader' && req.user.role === 'parent'
-    ok(res, { project: { ...p, files, predicted: access === 'student' || reader ? undefined : p.predicted, meetings: reader ? [] : p.meetings, comments: reader ? [] : p.comments,
+    ok(res, { project: { ...p, files, integrity: reader ? undefined : integrityView(p.integrity, access), predicted: access === 'student' || reader ? undefined : p.predicted, meetings: reader ? [] : p.meetings, comments: reader ? [] : p.comments,
       progress: L.progress(p), flags: L.flags(p), cas: p.kind === 'cas' ? L.casSummary(p) : undefined }, access, canUpload: r2.ready() })
   } catch (e) { fail(res, 500, e.message) }
 })
@@ -455,6 +458,50 @@ router.put('/projects/:id/predicted', auth, async (req, res) => {
     p.markModified('predicted')
     await p.save()
     ok(res, { predicted: p.predicted })
+  } catch (e) { fail(res, 500, e.message) }
+})
+
+// ── Originality check ──
+/** What the caller may see: a student is not told whose work theirs resembles. */
+function integrityView(g, access) {
+  if (!g || !g.checkedAt) return null
+  const staff = canStaffEdit(access) || access === 'reader'
+  return { score: g.score, words: g.words, source: g.source, checkedAt: g.checkedAt, checkedByName: g.checkedByName,
+    matches: (g.matches || []).map(m => ({ pct: m.pct, words: m.words, passages: m.passages, own: !!m.own,
+      label: m.own ? `${staff ? 'The same student’s project' : 'Your own project'}: ${m.name}` : staff ? `${m.studentName}: ${m.name}${m.subjectName ? ' · ' + m.subjectName : ''}` : 'Work by another student at the school',
+      ...(m.own && !staff ? {} : staff ? { project: m.id } : {}) })) }
+}
+
+router.post('/projects/:id/integrity', auth, async (req, res) => {
+  try {
+    const { p, access } = await load(req, res, { lean: true }); if (!p) return
+    if (access === 'reader') return fail(res, 403, 'You can view this project but not run the check.')
+    const b = req.body || {}
+    let text = '', source = ''
+    if (b.fileId) {
+      const f = (p.files || []).find(x => String(x._id) === String(b.fileId))
+      if (!f) return fail(res, 404, 'File not found.')
+      if (!/\.docx$/i.test(f.filename || '')) return fail(res, 400, 'Only Word (.docx) files can be read. For a PDF or another file, paste the text instead.')
+      const buf = await r2.getBuffer(f.key)
+      text = buf ? I.docxText(buf) : ''
+      if (!text) return fail(res, 400, 'The text of that file could not be read. Paste the text instead.')
+      source = f.filename
+    } else if (b.text) { text = String(b.text).slice(0, 400000); source = 'pasted' }
+    else {
+      const mine = await Project().findById(p._id).select('+integrity.text').lean()
+      text = mine?.integrity?.text || ''; source = mine?.integrity?.source || ''
+      if (!text) return fail(res, 400, 'Paste the text to check, or choose a Word file you have uploaded.')
+    }
+    const words = I.wordsOf(text).length
+    if (words < 50) return fail(res, 400, 'The text is too short to check. Add at least 50 words.')
+    const others = await Project().find({ _id: { $ne: p._id }, 'integrity.checkedAt': { $ne: null } }).select('+integrity.text student studentName name subjectName').limit(3000).lean()
+    const meta = new Map(others.map(o => [String(o._id), o]))
+    const out = I.compare(text, others.filter(o => o.integrity?.text).map(o => ({ id: String(o._id), text: o.integrity.text })))
+    const matches = out.matches.map(m => { const o = meta.get(m.id); return { id: m.id, pct: m.pct, words: m.words, passages: m.passages, own: String(o.student) === String(p.student), studentName: o.studentName, name: o.name, subjectName: o.subjectName } })
+    const integrity = { text, source, words: out.words, score: out.score, matches, checkedAt: new Date(), checkedByName: nameOf(req.user) }
+    await Project().updateOne({ _id: p._id }, { $set: { integrity, ...(access === 'student' && p.wordLimit ? { wordCount: words } : {}) } })
+    if (out.score >= 15) tell([p.supervisor, access === 'student' ? null : p.student].filter(Boolean), `Originality check: ${out.score}% shared text`, `${p.studentName} · ${p.name}`)
+    ok(res, { integrity: integrityView(integrity, access), wordCount: words })
   } catch (e) { fail(res, 500, e.message) }
 })
 
