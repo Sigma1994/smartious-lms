@@ -220,3 +220,13 @@ test('the Personal Project follows the current guide', () => {
   assert.strictEqual(t.milestones.filter(m => /meeting with the supervisor/.test(m.label)).length, 3)
   assert.ok(t.guidance.length <= 3000)
 })
+
+test('the Community Project follows the projects guide', () => {
+  const t = tpl('myp_community_project')
+  assert.deepStrictEqual(t.criteria.map(c => c.label), ['Investigating', 'Planning', 'Taking action', 'Reflecting'])
+  assert.match(t.guidance, /group of up to three/)
+  assert.match(t.guidance, /6 to 10 minutes/)
+  assert.match(t.guidance, /no more than 10/)
+  assert.ok(t.guidance.length <= 3000)
+  assert.deepStrictEqual(L.cleanTemplate(t).errors, [])
+})

@@ -31,7 +31,7 @@ const EE_FRAMEWORKS = ['power', 'culture', 'movement', 'evidence', 'sustainabili
 
 // Bump when DEFAULT_TEMPLATES change: starting templates the coordinator has
 // not edited are refreshed, and new ones are added (routes/ib.js ensureTemplates).
-const SEED_VERSION = 11
+const SEED_VERSION = 12
 
 // CAS: the three strands and the seven learning outcomes.
 const CAS_STRANDS = ['creativity', 'activity', 'service']
@@ -177,11 +177,20 @@ const DEFAULT_TEMPLATES = [
       + 'It is marked on three criteria of 8 marks each, one for each section of the report. Planning: state the learning goal and how a personal interest led to it, state the product and its success criteria, and present a clear, detailed plan. Applying skills: explain how ATL skills helped you achieve the learning goal and the product. Reflecting: explain the impact of the project on you or your learning, and evaluate the product against the success criteria. '
       + 'Evidence of the process can be mind maps, lists, charts, short paragraphs, notes, timelines and action plans, annotated illustrations, photographs and sketches, up to 30 seconds of audio or video, screenshots, and self or peer feedback. Use the gallery and the reflection log for it. '
       + 'The report may be written, recorded, or both; its maximum length is set by a table in the guide that trades pages for minutes. Written pages need at least an 11-point font and 2 cm margins. The bibliography is uploaded separately and does not count towards the page limit; do not add a title page, because it would count. Marked by your supervisor and moderated by the IB.' },
+  // Community Project: checked against a school handbook dated November 2024
+  // that quotes the IB projects guide: the four objectives and their strands,
+  // groups of up to three, the proposal for action, the process journal
+  // extracts, the presentation times and what is handed in with it. The marks
+  // (8 for each criterion) are from published summaries. That handbook's
+  // 15 hours and groups of four are its school's own arrangements.
   { key: 'myp_community_project', programme: 'MYP', kind: 'community_project', name: 'MYP Community Project', weighting: 'MYP Year 3 or 4', wordLimit: null, markedBy: 'teacher', maxMark: 32,
     criteria: crit(['A', 'Investigating', 8], ['B', 'Planning', 8], ['C', 'Taking action', 8], ['D', 'Reflecting', 8]),
-    milestones: ms('Need in the community identified', 'Proposal for action', 'Action plan', 'Service as action carried out', 'Presentation prepared', 'Presentation given', 'Reflection'),
-    features: { reflections: true, meetings: 3, gallery: true },
-    guidance: 'A service project, alone or in a group of up to three, ending in a presentation. ' + CHECK },
+    milestones: ms('Need in a community and goal defined', 'Global context chosen', 'Research and prior learning recorded', 'Proposal for action agreed with the supervisor', 'Service as action carried out', 'Process journal extracts selected', 'Presentation prepared', 'Presentation given', 'Reflection, academic honesty form and sources handed in'),
+    features: { reflections: true, meetings: 3, gallery: true, researchQuestion: true },
+    guidance: 'A sustained inquiry that leads to service as action in a community, done alone or in a group of up to three. You develop awareness of a need in a community and address it through service: direct service, indirect service, advocacy or research. Choose one global context to show why the project matters. '
+      + 'It is assessed on four objectives. Investigating: define a goal to address a need in a community, based on personal interests; identify relevant prior learning; show research skills. Planning: develop a proposal for action; plan and record the development of the project; show self-management. Taking action: show service as action; show thinking, communication and social skills. Reflecting: evaluate the service against the proposal; reflect on what you learned about service learning and on your approaches to learning skills. '
+      + 'Keep a process journal throughout; each student keeps their own, even in a group. Select extracts from it as evidence: no more than 10 for a student working alone, or 15 for a group. Use the gallery and the reflection log for them. '
+      + 'The project ends with an oral presentation: 6 to 10 minutes for one student, 10 to 14 minutes for a group, in which every member speaks. With it you hand in a completed academic honesty form for each student, the proposal for action, the process journal extracts, any visual aids, and a bibliography or list of sources.' },
   // MYP Arts and Design ePortfolios: four criteria of 8 marks each, marked by the
   // teacher and moderated by the IB. The Design criteria were confirmed in
   // published rubrics; the Arts names are those of the 2022 Arts guide (the
