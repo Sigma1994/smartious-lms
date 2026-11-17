@@ -356,7 +356,7 @@ router.patch('/projects/:id/files/:fid', auth, async (req, res) => {
     const f = p.files.id(req.params.fid)
     if (!f) return fail(res, 404, 'File not found.')
     const b = req.body || {}
-    for (const [k, n] of [['caption', 600], ['title', 200], ['medium', 160], ['size', 80]]) if (k in b) f[k] = L.str(b[k], n)
+    for (const [k, n] of [['caption', 600], ['title', 200], ['medium', 160], ['size', 80], ['text', 6000]]) if (k in b) f[k] = L.str(b[k], n)
     if ('selected' in b) {
       const want = !!b.selected, limit = p.features?.selectCount || 0
       if (want && limit && p.files.filter(x => x.selected && String(x._id) !== String(f._id)).length >= limit) return fail(res, 400, `You can select ${limit}. Unselect one first.`)

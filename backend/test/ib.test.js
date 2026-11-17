@@ -167,7 +167,7 @@ test('CAS follows the guide: seven outcomes, five stages, three interviews', () 
 })
 
 test('art and design are covered: DP Visual Arts and Design Technology, MYP Arts and Design', () => {
-  for (const k of ['dp_va_portfolio', 'dp_va_connections', 'dp_va_artist_project', 'dp_va_artworks', 'dp_ia_design_technology', 'myp_arts_eportfolio', 'myp_design_eportfolio']) {
+  for (const k of ['dp_va_portfolio', 'dp_va_connections', 'dp_va_artist_project', 'dp_va_artworks', 'dp_va_artworks_hl', 'dp_ia_design_technology', 'myp_arts_eportfolio', 'myp_design_eportfolio']) {
     assert.ok(tpl(k), k)
     assert.strictEqual(L.cleanFeatures(tpl(k).features).gallery, true, k + ' has a gallery')
     assert.ok(tpl(k).guidance.length <= 3000, k)
@@ -176,4 +176,19 @@ test('art and design are covered: DP Visual Arts and Design Technology, MYP Arts
   assert.strictEqual(L.cleanTemplate(tpl('dp_ia_design_technology')).update.maxMark, 33)
   assert.deepStrictEqual(tpl('myp_design_eportfolio').criteria.map(c => c.label), ['Inquiring and analysing', 'Developing ideas', 'Creating the solution', 'Evaluating'])
   assert.strictEqual(tpl('myp_arts_eportfolio').maxMark, 32)
+})
+
+test('Visual Arts follows the 2027 subject brief at each level', () => {
+  const row = (k) => { const t = L.cleanTemplate(tpl(k)).update; return [t.level, t.maxMark, t.wordLimit] }
+  assert.deepStrictEqual(row('dp_va_portfolio'), ['', 32, 3000])
+  assert.deepStrictEqual(row('dp_va_connections'), ['SL', 24, 2500])
+  assert.deepStrictEqual(row('dp_va_artist_project'), ['HL', 40, 2500])
+  assert.deepStrictEqual(row('dp_va_artworks'), ['SL', 32, null])
+  assert.deepStrictEqual(row('dp_va_artworks_hl'), ['HL', 40, null])
+  const sl = L.cleanFeatures(tpl('dp_va_artworks').features), hl = L.cleanFeatures(tpl('dp_va_artworks_hl').features)
+  assert.deepStrictEqual([sl.selectCount, sl.selectFrom, sl.rationaleLimit, sl.artworkTexts], [5, 0, 700, false])
+  assert.deepStrictEqual([hl.selectCount, hl.selectFrom, hl.rationaleLimit, hl.artworkTexts, hl.artworkTextLimit], [5, 8, 700, true, 1000])
+  // The marks at each level: SL 32 + 24 + 32, HL 32 + 40 + 40.
+  assert.match(tpl('dp_va_portfolio').guidance, /up to 15 screens/)
+  assert.match(tpl('dp_va_artist_project').guidance, /100 words maximum/)
 })
