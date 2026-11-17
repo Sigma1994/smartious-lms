@@ -31,7 +31,7 @@ const EE_FRAMEWORKS = ['power', 'culture', 'movement', 'evidence', 'sustainabili
 
 // Bump when DEFAULT_TEMPLATES change: starting templates the coordinator has
 // not edited are refreshed, and new ones are added (routes/ib.js ensureTemplates).
-const SEED_VERSION = 3
+const SEED_VERSION = 4
 
 // CAS: the three strands and the seven learning outcomes.
 const CAS_STRANDS = ['creativity', 'activity', 'service']
@@ -72,16 +72,20 @@ const DEFAULT_TEMPLATES = [
       + 'Supervision: three to five hours in total, including the three sessions. Your supervisor reads and comments on one full draft only, after the interim session and before the final one, and may not edit it. '
       + 'Format: font size 12, 1.5 line spacing, numbered pages, a file smaller than 10 MB, and no student, supervisor or school name anywhere in the file. '
       + 'The essay is marked by an IB examiner out of 30, a grade of D or higher is needed for the diploma, and it must not duplicate work submitted for another IB component.' },
-  { key: 'dp_tok_exhibition', programme: 'DP', kind: 'tok_exhibition', name: 'TOK Exhibition', weighting: '33% of TOK', wordLimit: 950, markedBy: 'teacher', maxMark: 10,
+  // TOK: the weightings, the three objects with commentaries, the six prescribed
+  // titles, the hours and who marks each task are from the IB subject brief
+  // (first assessment 2022). The word limits, the marks out of 10 and the three
+  // interactions are from published summaries: the brief does not give them.
+  { key: 'dp_tok_exhibition', programme: 'DP', kind: 'tok_exhibition', name: 'TOK Exhibition', weighting: '1/3 (33%) of TOK', wordLimit: 950, markedBy: 'teacher', maxMark: 10,
     criteria: crit(['X', 'Exhibition', 10]),
     milestones: ms('Prompt chosen', 'Three objects chosen', 'Draft commentary', 'Teacher feedback', 'Final exhibition file'),
     features: { researchQuestion: true, gallery: true, selectCount: 3 },
-    guidance: 'Three objects linked to one of the prescribed prompts, with a commentary of up to 950 words in total. Marked by the teacher and moderated by the IB. ' + CHECK },
-  { key: 'dp_tok_essay', programme: 'DP', kind: 'tok_essay', name: 'TOK Essay', weighting: '67% of TOK', wordLimit: 1600, markedBy: 'examiner', maxMark: 10,
+    guidance: 'An exhibition of three objects with accompanying commentaries, exploring how TOK manifests in the world around us, based on one of the IB’s exhibition prompts. About 8 hours of class time. It is marked by the teacher and moderated by the IB at the end of the course, and counts for one third (33%) of the TOK grade. The commentary limit of 950 words in total and the mark out of 10 are not stated in the subject brief: check them against the TOK guide.' },
+  { key: 'dp_tok_essay', programme: 'DP', kind: 'tok_essay', name: 'TOK Essay', weighting: '2/3 (67%) of TOK', wordLimit: 1600, markedBy: 'examiner', maxMark: 10,
     criteria: crit(['X', 'Essay', 10]),
     milestones: ms('Prescribed title chosen', 'First interaction with the teacher', 'Outline', 'Second interaction', 'Full draft', 'Third interaction', 'Final essay'),
     features: { meetings: 3, researchQuestion: true },
-    guidance: 'An essay of up to 1,600 words on one of the six prescribed titles for the session, with three recorded interactions with the teacher. ' + CHECK },
+    guidance: 'An essay in response to one of the six prescribed titles the IB issues for each examination session. About 10 hours of class time. It is marked by IB examiners and counts for two thirds (67%) of the TOK grade. The limit of 1,600 words, the mark out of 10 and the three recorded interactions with the teacher are not stated in the subject brief: check them against the TOK guide.' },
   { key: 'dp_cas', programme: 'DP', kind: 'cas', name: 'CAS: Creativity, Activity, Service', weighting: 'Required for the Diploma (not graded)', wordLimit: null, markedBy: 'school', maxMark: null, criteria: [],
     milestones: ms('First CAS interview', 'CAS project planned', 'Second CAS interview', 'CAS project completed', 'Third CAS interview', 'Portfolio complete'),
     features: { experiences: true, outcomes: true, reflections: true, meetings: 3 },
