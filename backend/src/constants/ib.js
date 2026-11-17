@@ -31,7 +31,7 @@ const EE_FRAMEWORKS = ['power', 'culture', 'movement', 'evidence', 'sustainabili
 
 // Bump when DEFAULT_TEMPLATES change: starting templates the coordinator has
 // not edited are refreshed, and new ones are added (routes/ib.js ensureTemplates).
-const SEED_VERSION = 5
+const SEED_VERSION = 6
 
 // CAS: the three strands and the seven learning outcomes.
 const CAS_STRANDS = ['creativity', 'activity', 'service']
@@ -115,6 +115,13 @@ const DEFAULT_TEMPLATES = [
     milestones: ms('Topic and aim proposed', 'Plan approved', 'Mathematics developed', 'Full draft', 'Teacher feedback', 'Final exploration'),
     features: { researchQuestion: true },
     guidance: 'A written exploration of an area of mathematics chosen by the student, usually 12 to 20 pages. ' + CHECK },
+  // Design Technology (first assessment 2027): figures from the IB's curriculum
+  // update page and published summaries, not from the subject guide. The 33
+  // marks are not split by criterion here because the split was not confirmed.
+  { key: 'dp_ia_design_technology', programme: 'DP', kind: 'ia', name: 'Design Technology IA: Design Project', weighting: 'SL 40% · HL 30%', wordLimit: 3500, markedBy: 'teacher', maxMark: 33, criteria: [],
+    milestones: ms('User and need identified (empathize)', 'Project defined: brief and specification', 'Ideas and models developed', 'Solution designed', 'Physical model made and tested', 'Full draft of the report', 'Teacher feedback', 'Final design project'),
+    features: { researchQuestion: true, gallery: true, reflections: true },
+    guidance: 'A design project in which you redesign an existing product for an intended user, with a physical model that is tested and evaluated. Standard and Higher Level share the same task, about 50 hours and 33 marks; it counts for 40% at Standard Level and 30% at Higher Level. The five criteria are A Empathize, B Defining the project, C Ideation and modelling, D Designing a solution and E Presenting a solution. Use the gallery for sketches, models and test photographs. ' + CHECK },
   // ── Diploma Programme: Visual Arts (no written examination) ──
   { key: 'dp_va_portfolio', programme: 'DP', kind: 'va_portfolio', name: 'Visual Arts: Art-making Inquiries Portfolio', weighting: 'SL 40% · HL 30%', wordLimit: null, markedBy: 'examiner', maxMark: null, criteria: [],
     milestones: ms('Lines of inquiry chosen', 'Experiments and media trials documented', 'Portfolio draft', 'Teacher feedback', 'Final portfolio'),
@@ -143,11 +150,26 @@ const DEFAULT_TEMPLATES = [
     milestones: ms('Need in the community identified', 'Proposal for action', 'Action plan', 'Service as action carried out', 'Presentation prepared', 'Presentation given', 'Reflection'),
     features: { reflections: true, meetings: 3, gallery: true },
     guidance: 'A service project, alone or in a group of up to three, ending in a presentation. ' + CHECK },
-  { key: 'myp_eportfolio', programme: 'MYP', kind: 'eportfolio', name: 'MYP ePortfolio', weighting: 'MYP Year 5 coursework', wordLimit: null, markedBy: 'teacher', maxMark: 32,
+  // MYP Arts and Design ePortfolios: four criteria of 8 marks each, marked by the
+  // teacher and moderated by the IB. The Design criteria were confirmed in
+  // published rubrics; the Arts names are those of the 2022 Arts guide (the
+  // earlier guide used Knowing and understanding, Developing skills, Thinking
+  // creatively, Responding).
+  { key: 'myp_arts_eportfolio', programme: 'MYP', kind: 'eportfolio', name: 'MYP Arts ePortfolio', weighting: 'MYP Year 5 coursework', wordLimit: null, markedBy: 'teacher', maxMark: 32,
+    criteria: crit(['A', 'Investigating', 8], ['B', 'Developing', 8], ['C', 'Creating or performing', 8], ['D', 'Evaluating', 8]),
+    milestones: ms('Unit and statement of inquiry introduced', 'Investigation of artists, works or movements', 'Ideas and skills developed in the process journal', 'Artwork or performance created', 'Evaluation written', 'Draft portfolio', 'Teacher feedback', 'Final portfolio'),
+    features: { gallery: true, reflections: true, researchQuestion: true },
+    guidance: 'The Year 5 coursework for Visual Arts, Music, Drama, Dance, Media or Theatre: an investigation, the development of ideas and skills recorded in a process journal, a finished artwork or performance, and an evaluation. Use the gallery for artworks, recordings and journal pages. Marked by the teacher and moderated by the IB. If your school still uses the earlier criteria names, change them in the template. ' + CHECK },
+  { key: 'myp_design_eportfolio', programme: 'MYP', kind: 'eportfolio', name: 'MYP Design ePortfolio', weighting: 'MYP Year 5 coursework', wordLimit: null, markedBy: 'teacher', maxMark: 32,
+    criteria: crit(['A', 'Inquiring and analysing', 8], ['B', 'Developing ideas', 8], ['C', 'Creating the solution', 8], ['D', 'Evaluating', 8]),
+    milestones: ms('Problem and need explained', 'Research and analysis of existing products', 'Design brief', 'Design specification', 'Design ideas and chosen design', 'Plan for making', 'Solution created', 'Testing against the specification', 'Evaluation and improvements', 'Final portfolio'),
+    features: { gallery: true, reflections: true, researchQuestion: true },
+    guidance: 'The Year 5 coursework for Design, following the design cycle: inquire and analyse, develop ideas, create the solution, evaluate. Use the gallery for sketches, drawings, photographs of making and test results. Marked by the teacher and moderated by the IB. ' + CHECK },
+  { key: 'myp_eportfolio', programme: 'MYP', kind: 'eportfolio', name: 'MYP ePortfolio (other subjects)', weighting: 'MYP Year 5 coursework', wordLimit: null, markedBy: 'teacher', maxMark: 32,
     criteria: crit(['A', 'Criterion A', 8], ['B', 'Criterion B', 8], ['C', 'Criterion C', 8], ['D', 'Criterion D', 8]),
     milestones: ms('Unit introduced', 'Research and planning', 'Work in progress', 'Draft portfolio', 'Teacher feedback', 'Final portfolio'),
     features: { gallery: true, reflections: true },
-    guidance: 'Coursework portfolio for Arts, Design, Physical and Health Education or Language Acquisition. Rename the criteria for the subject. ' + CHECK },
+    guidance: 'Coursework portfolio for Physical and Health Education or Language Acquisition. Rename the criteria for the subject. ' + CHECK },
 ]
 
 module.exports = {
