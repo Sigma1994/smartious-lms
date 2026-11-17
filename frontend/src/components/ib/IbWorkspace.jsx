@@ -168,6 +168,7 @@ function ProjectView({ id, mode, toast, onBack }) {
   const artworks = (p.files || []).filter(x => x.kind === 'artwork')
   const otherFiles = (p.files || []).filter(x => x.kind !== 'artwork')
   const selected = artworks.filter(x => x.selected).length
+  const artTextWords = artworks.filter(x => x.selected).reduce((n, x) => n + countWords(x.text), 0)
   const reflWords = (p.reflections || []).reduce((n, r) => n + countWords(r.text), 0)
 
   const upload = async (file, extra = {}) => {
@@ -216,7 +217,7 @@ function ProjectView({ id, mode, toast, onBack }) {
             </div>
           )}
           <label><div style={{ ...small, fontWeight: 700 }}>Working title</div><input style={inp} disabled={!student || locked} value={draft.title} onChange={e => setDraft(d => ({ ...d, title: e.target.value }))} /></label>
-          {f.researchQuestion && <label><div style={{ ...small, fontWeight: 700 }}>{p.kind === 'tok_exhibition' ? 'Prompt' : p.kind === 'tok_essay' ? 'Prescribed title' : p.kind === 'personal_project' ? 'Learning goal and product goal' : 'Research question'}</div><textarea style={{ ...inp, minHeight: 60 }} disabled={!student || locked} value={draft.researchQuestion} onChange={e => setDraft(d => ({ ...d, researchQuestion: e.target.value }))} /></label>}
+          {f.researchQuestion && <label><div style={{ ...small, fontWeight: 700 }}>{p.kind === 'va_portfolio' ? 'Inquiry questions or generative statements' : p.kind === 'va_external' ? 'Artistic intentions' : p.kind === 'tok_exhibition' ? 'Prompt' : p.kind === 'tok_essay' ? 'Prescribed title' : p.kind === 'personal_project' ? 'Learning goal and product goal' : 'Research question'}</div><textarea style={{ ...inp, minHeight: 60 }} disabled={!student || locked} value={draft.researchQuestion} onChange={e => setDraft(d => ({ ...d, researchQuestion: e.target.value }))} /></label>}
           {p.wordLimit > 0 && (
             <div style={{ display: 'grid', gap: 6 }}>
               <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
@@ -266,7 +267,7 @@ function ProjectView({ id, mode, toast, onBack }) {
       {/* Artworks */}
       {f.gallery && (
         <Section title={p.kind === 'tok_exhibition' ? 'Objects' : 'Artworks and images'} right={f.selectCount > 0 && <span style={{ fontSize: 13, fontWeight: 800, color: selected === f.selectCount ? C.green : C.amber }}>{selected} of {f.selectCount} selected</span>}>
-          {f.selectCount > 0 && <div style={{ ...small, marginBottom: 10 }}>Add every piece you make, then mark the {f.selectCount} you are submitting. Unselected pieces stay here as the record of how you chose.</div>}
+          {f.selectCount > 0 && <div style={{ ...small, marginBottom: 10 }}>Add every piece you make, then mark the {f.selectCount} you are submitting. Unselected pieces stay here as the record of how you chose.{f.selectFrom > 0 ? <span style={{ color: artworks.length >= f.selectFrom ? C.green : C.amber, fontWeight: 700 }}> {artworks.length} of at least {f.selectFrom} works added.</span> : ''}{f.artworkTexts ? <span style={{ color: f.artworkTextLimit && artTextWords > f.artworkTextLimit ? C.red : C.mut, fontWeight: 700 }}> Artwork texts: {artTextWords}{f.artworkTextLimit ? ` of ${f.artworkTextLimit}` : ''} words in total.</span> : ''}</div>}
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(min(210px,100%),1fr))', gap: 12 }}>
             {artworks.map(a => (
               <div key={a._id} style={{ border: `2px solid ${a.selected ? C.gold : C.line}`, borderRadius: 12, overflow: 'hidden', background: '#fff' }}>
@@ -279,6 +280,8 @@ function ProjectView({ id, mode, toast, onBack }) {
                     <input style={{ ...inp, padding: '6px 8px', fontSize: 13 }} placeholder="Title" defaultValue={a.title} onBlur={e => e.target.value !== a.title && act(() => api.patch(`/ib/projects/${id}/files/${a._id}`, { title: e.target.value }))} />
                     <input style={{ ...inp, padding: '6px 8px', fontSize: 13 }} placeholder="Medium" defaultValue={a.medium} onBlur={e => e.target.value !== a.medium && act(() => api.patch(`/ib/projects/${id}/files/${a._id}`, { medium: e.target.value }))} />
                     <input style={{ ...inp, padding: '6px 8px', fontSize: 13 }} placeholder="Size, e.g. 60 x 80 cm" defaultValue={a.size} onBlur={e => e.target.value !== a.size && act(() => api.patch(`/ib/projects/${id}/files/${a._id}`, { size: e.target.value }))} />
+                    {f.artworkTexts && a.selected && <textarea style={{ ...inp, padding: '6px 8px', fontSize: 13, minHeight: 90 }} placeholder="Artwork text: situate this piece in a wider artistic context and in your practice" defaultValue={a.text} onBlur={e => e.target.value !== (a.text || '') && act(() => api.patch(`/ib/projects/${id}/files/${a._id}`, { text: e.target.value }))} />}
+                    {f.artworkTexts && a.selected && <div style={small}>{countWords(a.text)} words</div>}
                     <div style={{ display: 'flex', gap: 6 }}>
                       {f.selectCount > 0 && <button style={{ ...btn(a.selected, true), flex: 1 }} disabled={busy} onClick={() => act(() => api.patch(`/ib/projects/${id}/files/${a._id}`, { selected: !a.selected }))}>{a.selected ? 'Selected' : 'Select'}</button>}
                       <button style={btn(false, true)} disabled={busy} onClick={() => window.confirm('Remove this piece?') && act(() => api.delete(`/ib/projects/${id}/files/${a._id}`), 'Removed.')}>Remove</button>
@@ -300,7 +303,7 @@ function ProjectView({ id, mode, toast, onBack }) {
 
       {/* Rationale */}
       {f.rationale && (
-        <Section title="Rationale" right={<span style={small}>{countWords(draft.rationale)} words</span>}>
+        <Section title="Rationale" right={<span style={{ ...small, color: f.rationaleLimit && countWords(draft.rationale) > f.rationaleLimit ? C.red : C.mut, fontWeight: 700 }}>{countWords(draft.rationale)}{f.rationaleLimit ? ` of ${f.rationaleLimit}` : ''} words{f.rationaleLimit && countWords(draft.rationale) > f.rationaleLimit ? `: ${countWords(draft.rationale) - f.rationaleLimit} over the limit` : ''}</span>}>
           <textarea style={{ ...inp, minHeight: 140 }} disabled={!student || locked} placeholder="Explain your intentions and how the selected pieces work together." value={draft.rationale} onChange={e => setDraft(d => ({ ...d, rationale: e.target.value }))} />
           {student && !locked && <button style={{ ...btn(true, true), marginTop: 8 }} disabled={busy} onClick={() => patch({ rationale: draft.rationale }, 'Rationale saved.')}>Save rationale</button>}
         </Section>

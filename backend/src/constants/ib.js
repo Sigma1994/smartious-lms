@@ -31,7 +31,7 @@ const EE_FRAMEWORKS = ['power', 'culture', 'movement', 'evidence', 'sustainabili
 
 // Bump when DEFAULT_TEMPLATES change: starting templates the coordinator has
 // not edited are refreshed, and new ones are added (routes/ib.js ensureTemplates).
-const SEED_VERSION = 6
+const SEED_VERSION = 7
 
 // CAS: the three strands and the seven learning outcomes.
 const CAS_STRANDS = ['creativity', 'activity', 'service']
@@ -123,22 +123,30 @@ const DEFAULT_TEMPLATES = [
     features: { researchQuestion: true, gallery: true, reflections: true },
     guidance: 'A design project in which you redesign an existing product for an intended user, with a physical model that is tested and evaluated. Standard and Higher Level share the same task, about 50 hours and 33 marks; it counts for 40% at Standard Level and 30% at Higher Level. The five criteria are A Empathize, B Defining the project, C Ideation and modelling, D Designing a solution and E Presenting a solution. Use the gallery for sketches, models and test photographs. ' + CHECK },
   // ── Diploma Programme: Visual Arts (no written examination) ──
-  { key: 'dp_va_portfolio', programme: 'DP', kind: 'va_portfolio', name: 'Visual Arts: Art-making Inquiries Portfolio', weighting: 'SL 40% · HL 30%', wordLimit: null, markedBy: 'examiner', maxMark: null, criteria: [],
-    milestones: ms('Lines of inquiry chosen', 'Experiments and media trials documented', 'Portfolio draft', 'Teacher feedback', 'Final portfolio'),
-    features: { gallery: true, reflections: true },
-    guidance: 'A portfolio of screens showing the student’s art-making as inquiry: experiments, development and critical reflection. Assessed by an IB examiner. ' + CHECK },
-  { key: 'dp_va_connections', programme: 'DP', kind: 'va_external', name: 'Visual Arts SL: Connections Study', weighting: 'SL 20%', level: 'SL', wordLimit: null, markedBy: 'examiner', maxMark: null, criteria: [],
-    milestones: ms('Resolved artwork chosen', 'Artworks by other artists researched', 'Draft', 'Teacher feedback', 'Final study'),
+  // Checked against the IB Visual arts subject brief (first assessment 2027):
+  // the three tasks, their weightings and marks at each level, the screens,
+  // word limits and files to submit. The brief does not name the criteria, so
+  // each task carries its total mark only.
+  { key: 'dp_va_portfolio', programme: 'DP', kind: 'va_portfolio', name: 'Visual Arts: Art-making Inquiries Portfolio', weighting: 'SL 40% · HL 30% (external)', wordLimit: 3000, markedBy: 'examiner', maxMark: 32, criteria: [],
+    milestones: ms('Lines of inquiry chosen: inquiry questions or generative statements', 'Investigations and experiments documented', 'Critical reflections written', 'Portfolio curated: draft of up to 15 screens', 'Teacher feedback', 'List of sources', 'Final portfolio'),
+    features: { gallery: true, reflections: true, researchQuestion: true },
+    guidance: 'Task 1, for Standard and Higher Level. You select and organize visual evidence of your personal investigations, discoveries and creations, supported by critical reflections, to show your art-making as inquiry in a variety of art-making forms and creative strategies. The portfolio shows how you developed and refined your visual language through one or more lines of inquiry, and must explicitly include the inquiry questions or generative statements you worked with. Submit two files: one PDF of up to 15 screens of visual evidence with written materials, with no more than 3,000 words in total, and one separate text file listing your sources. Marked by an IB examiner out of 32.' },
+  { key: 'dp_va_connections', programme: 'DP', kind: 'va_external', name: 'Visual Arts SL: Connections Study', weighting: 'SL 20% (external)', level: 'SL', wordLimit: 2500, markedBy: 'examiner', maxMark: 24, criteria: [],
+    milestones: ms('Resolved artwork chosen from your five', 'Your own context(s) explored', 'At least two artworks by different artists researched', 'Draft of up to 10 screens', 'Teacher feedback', 'List of sources', 'Final study'),
     features: { gallery: true, researchQuestion: true },
-    guidance: 'Standard Level only. Relates one of the student’s resolved artworks to its context and to researched artworks by other artists. ' + CHECK },
-  { key: 'dp_va_artist_project', programme: 'DP', kind: 'va_external', name: 'Visual Arts HL: Artist Project', weighting: 'HL 30%', level: 'HL', wordLimit: null, markedBy: 'examiner', maxMark: null, criteria: [],
-    milestones: ms('Project proposal', 'Context and audience researched', 'Artwork made and documented', 'Draft', 'Teacher feedback', 'Final project'),
+    guidance: 'Task 2 at Standard Level only. You situate in context one of your resolved artworks, chosen from the five you submit for internal assessment. The study presents curated visual and written evidence of the connections between your chosen artwork and your own context(s), and between it and at least two artworks by different artists. The connections must be informed by research, and you must show that you understand the cultural significance of the two artworks by other artists. Submit two files: one PDF of up to 10 screens, with no more than 2,500 words in total, and one separate text file listing your sources. Marked by an IB examiner out of 24.' },
+  { key: 'dp_va_artist_project', programme: 'DP', kind: 'va_external', name: 'Visual Arts HL: Artist Project', weighting: 'HL 30% (external)', level: 'HL', wordLimit: 2500, markedBy: 'examiner', maxMark: 40, criteria: [],
+    milestones: ms('Project of your choice proposed', 'Context investigated', 'Connections with at least two artworks by different artists', 'Dialogues held and recorded', 'Project artwork realized in its context', 'Video of up to three minutes', 'Draft of up to 12 screens', 'Teacher feedback', 'List of sources', 'Final project'),
     features: { gallery: true, researchQuestion: true, reflections: true },
-    guidance: 'Higher Level only. A sustained project in which the student works as an artist for a chosen context and audience. ' + CHECK },
-  { key: 'dp_va_artworks', programme: 'DP', kind: 'va_artworks', name: 'Visual Arts: Resolved Artworks', weighting: '40% (internal)', wordLimit: null, markedBy: 'teacher', maxMark: null, criteria: [],
-    milestones: ms('Artwork 1 resolved', 'Artwork 2 resolved', 'Artwork 3 resolved', 'Artwork 4 resolved', 'Artwork 5 resolved', 'Selection made', 'Rationale written', 'Final submission'),
-    features: { gallery: true, selectCount: 5, rationale: true },
-    guidance: 'A coherent body of five resolved artworks with a rationale, marked by the teacher and moderated by the IB. Higher Level students also show how the five were selected from a wider body of work. ' + CHECK },
+    guidance: 'Task 2 at Higher Level only, a stand-alone task. You create and situate in context an artwork that you ideate and realize as part of a project of your choice. Curated evidence shows how your work was informed by investigations of context, by connections with at least two artworks by different artists, and by dialogues. Submit three files: one PDF of up to 12 screens, with no more than 2,500 words in total and the exact word count set for each section; one video of up to three minutes presenting the project artwork realized in the chosen context, with the artwork details and a short text of your finalized artistic intentions (100 words maximum); and one separate text file listing your sources. Marked by an IB examiner out of 40.' },
+  { key: 'dp_va_artworks', programme: 'DP', kind: 'va_artworks', name: 'Visual Arts SL: Resolved Artworks', weighting: 'SL 40% (internal)', level: 'SL', wordLimit: null, markedBy: 'teacher', maxMark: 32, criteria: [],
+    milestones: ms('Artwork 1 resolved', 'Artwork 2 resolved', 'Artwork 3 resolved', 'Artwork 4 resolved', 'Artwork 5 resolved', 'Rationale written', 'Teacher feedback', 'Final submission'),
+    features: { gallery: true, selectCount: 5, rationale: true, rationaleLimit: 700 },
+    guidance: 'Task 3 at Standard Level, the internal assessment. You submit five resolved artworks that show your best achievements in communicating your artistic intentions coherently, with evidence of the synthesis of concept and form and of your competence in resolving artworks. You also write a rationale that sets out your artistic intentions and the choices that informed the making of your coherent body of artworks. Submit six files: five image or video files of the artworks (a video may be up to three minutes), each with a title and details of medium and size, with up to two optional supporting images per artwork to show details or other views; and one PDF of up to two screens for the rationale, which must not exceed 700 words. Marked by your teacher out of 32 and moderated by the IB.' },
+  { key: 'dp_va_artworks_hl', programme: 'DP', kind: 'va_artworks', name: 'Visual Arts HL: Selected Resolved Artworks', weighting: 'HL 40% (internal)', level: 'HL', wordLimit: null, markedBy: 'teacher', maxMark: 40, criteria: [],
+    milestones: ms('At least eight works made', 'Five resolved artworks selected', 'Rationale written: how the selection realizes your intentions', 'Five artwork texts written', 'Teacher feedback', 'Final submission'),
+    features: { gallery: true, selectCount: 5, selectFrom: 8, rationale: true, rationaleLimit: 700, artworkTexts: true, artworkTextLimit: 1000 },
+    guidance: 'Task 3 at Higher Level, the internal assessment. You submit five selected resolved artworks, chosen from at least eight of your works, that show your best achievements in communicating your artistic intentions coherently. You write a rationale explaining how you realized your artistic intentions through the selection process, and five artwork texts that situate each selected artwork, through critical analysis, in a wider artistic context and in relation to your practice. Submit six files: five image or video files of the artworks (a video may be up to three minutes), each with a title and details of medium and size, with up to two optional supporting images per artwork; and one PDF of up to eight screens holding the rationale (no more than 700 words) and the five artwork texts (no more than 1,000 words in total). Marked by your teacher out of 40 and moderated by the IB.' },
   // ── Middle Years Programme ──
   { key: 'myp_personal_project', programme: 'MYP', kind: 'personal_project', name: 'MYP Personal Project', weighting: 'Required in MYP Year 5', wordLimit: null, markedBy: 'teacher', maxMark: 24,
     criteria: crit(['A', 'Planning', 8], ['B', 'Applying skills', 8], ['C', 'Reflecting', 8]),

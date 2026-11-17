@@ -223,12 +223,15 @@ function Templates({ toast }) {
         <div>
           <div style={{ fontSize: 12, fontWeight: 700, color: TOKENS.s700, marginBottom: 6 }}>What the project page shows</div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(240px,1fr))', gap: 6 }}>
-            {[['researchQuestion', 'A research question, prompt or goal'], ['pathway', 'Extended Essay pathway and framework'], ['reflections', 'A reflection log'], ['gallery', 'A gallery of artworks or images'], ['rationale', 'A written rationale'], ['experiences', 'CAS experiences and the seven outcomes']].map(([k, l]) => (
+            {[['researchQuestion', 'A research question, prompt or goal'], ['pathway', 'Extended Essay pathway and framework'], ['reflections', 'A reflection log'], ['gallery', 'A gallery of artworks or images'], ['rationale', 'A written rationale'], ['artworkTexts', 'A text for each selected artwork'], ['experiences', 'CAS experiences and the seven outcomes']].map(([k, l]) => (
               <label key={k} style={{ fontSize: 13, display: 'flex', gap: 8 }}><input type="checkbox" checked={!!edit.features[k]} onChange={e => { feat(k, e.target.checked); if (k === 'experiences') feat('outcomes', e.target.checked) }} />{l}</label>
             ))}
           </div>
           <div style={{ ...grid, marginTop: 10 }}>
             <L label="Pieces to select from the gallery" hint="For example 5 resolved artworks. 0 for no selection."><input type="number" min="0" style={inp} value={edit.features.selectCount} onChange={e => feat('selectCount', e.target.value)} /></L>
+            <L label="Selected from at least" hint="For example 8 works at Higher Level. 0 for no minimum."><input type="number" min="0" style={inp} value={edit.features.selectFrom ?? 0} onChange={e => feat('selectFrom', e.target.value)} /></L>
+            <L label="Word limit for the rationale"><input type="number" min="0" style={inp} value={edit.features.rationaleLimit ?? ''} onChange={e => feat('rationaleLimit', e.target.value)} /></L>
+            <L label="Word limit for the artwork texts, in total"><input type="number" min="0" style={inp} value={edit.features.artworkTextLimit ?? ''} onChange={e => feat('artworkTextLimit', e.target.value)} /></L>
             <L label="Supervisor meetings expected"><input type="number" min="0" style={inp} value={edit.features.meetings} onChange={e => feat('meetings', e.target.value)} /></L>
             <L label="Word limit for reflections"><input type="number" min="0" style={inp} value={edit.features.reflectionLimit} onChange={e => feat('reflectionLimit', e.target.value)} /></L>
           </div>

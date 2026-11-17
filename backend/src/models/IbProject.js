@@ -61,6 +61,7 @@ const ibProjectSchema = new mongoose.Schema({
     key: { type: String, required: true }, filename: { type: String, default: '' }, mimeType: { type: String, default: '' }, sizeBytes: { type: Number, default: 0 },
     kind: { type: String, enum: FILE_KINDS, default: 'draft' }, milestoneKey: { type: String, default: '' },
     caption: { type: String, default: '', maxlength: 600 },
+    text: { type: String, default: '', maxlength: 6000 },      // the artwork text for a selected piece
     // Artworks
     title: { type: String, default: '', maxlength: 200 }, medium: { type: String, default: '', maxlength: 160 }, size: { type: String, default: '', maxlength: 80 },
     selected: { type: Boolean, default: false },

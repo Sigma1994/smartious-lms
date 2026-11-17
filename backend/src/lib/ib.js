@@ -44,13 +44,16 @@ const safeName = (f) => String(f || 'file').toLowerCase().replace(/[^a-z0-9._-]+
 const uploadKey = (projectId, fileName) => `ib/${projectId}/${crypto.randomUUID()}-${safeName(fileName)}`
 const ownsKey = (projectId, key) => String(key || '').startsWith(`ib/${projectId}/`)
 
-const FEATURES = ['reflections', 'experiences', 'outcomes', 'gallery', 'rationale', 'researchQuestion', 'pathway']
+const FEATURES = ['reflections', 'experiences', 'outcomes', 'gallery', 'rationale', 'researchQuestion', 'pathway', 'artworkTexts']
 function cleanFeatures(f = {}) {
   const out = {}
   for (const k of FEATURES) out[k] = !!f[k]
   out.reflectionLimit = num(f.reflectionLimit, 0, 5000)
   out.meetings = num(f.meetings, 0, 20) || 0
   out.selectCount = num(f.selectCount, 0, 50) || 0
+  out.selectFrom = num(f.selectFrom, 0, 100) || 0            // the selection must be made from at least this many pieces
+  out.rationaleLimit = num(f.rationaleLimit, 0, 10000)
+  out.artworkTextLimit = num(f.artworkTextLimit, 0, 10000)   // across the texts of the selected pieces
   return out
 }
 
