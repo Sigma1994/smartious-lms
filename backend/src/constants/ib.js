@@ -31,7 +31,7 @@ const EE_FRAMEWORKS = ['power', 'culture', 'movement', 'evidence', 'sustainabili
 
 // Bump when DEFAULT_TEMPLATES change: starting templates the coordinator has
 // not edited are refreshed, and new ones are added (routes/ib.js ensureTemplates).
-const SEED_VERSION = 12
+const SEED_VERSION = 13
 
 // CAS: the three strands and the seven learning outcomes.
 const CAS_STRANDS = ['creativity', 'activity', 'service']
@@ -201,11 +201,13 @@ const DEFAULT_TEMPLATES = [
     milestones: ms('Unit and statement of inquiry introduced', 'Investigation of artists, works or movements', 'Ideas and skills developed in the process journal', 'Artwork or performance created', 'Evaluation written', 'Draft portfolio', 'Teacher feedback', 'Final portfolio'),
     features: { gallery: true, reflections: true, researchQuestion: true },
     guidance: 'The Year 5 coursework for Visual Arts, Music, Drama, Dance, Media or Theatre: an investigation, the development of ideas and skills recorded in a process journal, a finished artwork or performance, and an evaluation. Use the gallery for artworks, recordings and journal pages. Marked by the teacher and moderated by the IB. If your school still uses the earlier criteria names, change them in the template. ' + CHECK },
+  // The Design milestones follow the strands of the four criteria, in the order
+  // a complete 2025 Design ePortfolio works through them.
   { key: 'myp_design_eportfolio', programme: 'MYP', kind: 'eportfolio', name: 'MYP Design ePortfolio', weighting: 'MYP Year 5 coursework', wordLimit: null, markedBy: 'teacher', maxMark: 32,
     criteria: crit(['A', 'Inquiring and analysing', 8], ['B', 'Developing ideas', 8], ['C', 'Creating the solution', 8], ['D', 'Evaluating', 8]),
-    milestones: ms('Problem and need explained', 'Research and analysis of existing products', 'Design brief', 'Design specification', 'Design ideas and chosen design', 'Plan for making', 'Solution created', 'Testing against the specification', 'Evaluation and improvements', 'Final portfolio'),
+    milestones: ms('A: Need for a solution explained and justified', 'A: Research plan made and research carried out', 'A: Existing products analysed', 'A: Design brief', 'B: Design specification', 'B: Range of design ideas', 'B: Chosen design presented and justified', 'B: Planning drawings', 'C: Plan for making', 'C: Solution made, with a dated record of the process', 'C: Changes to the plan justified', 'D: Testing methods designed', 'D: Solution evaluated against the specification', 'D: Improvements and impact explained', 'Teacher feedback', 'Final portfolio'),
     features: { gallery: true, reflections: true, researchQuestion: true },
-    guidance: 'The Year 5 coursework for Design, following the design cycle: inquire and analyse, develop ideas, create the solution, evaluate. Use the gallery for sketches, drawings, photographs of making and test results. Marked by the teacher and moderated by the IB. ' + CHECK },
+    guidance: 'The Year 5 coursework for Design, following the design cycle. Inquiring and analysing: explain and justify the need for a solution to a problem for a specific client or audience, plan and carry out research, analyse existing products, and write a design brief. Developing ideas: write a design specification, develop a range of feasible ideas, present the chosen design and justify it against the specification, and make planning drawings. Creating the solution: make a logical plan, show your technical skills, follow the plan, keep a dated record of making, and justify any changes. Evaluating: design testing methods, evaluate the solution against the specification, and explain how it could be improved and its impact on the client or audience. Use the gallery for sketches, drawings, photographs of making and test results, and give every source. Marked by the teacher and moderated by the IB. ' + CHECK },
   { key: 'myp_eportfolio', programme: 'MYP', kind: 'eportfolio', name: 'MYP ePortfolio (other subjects)', weighting: 'MYP Year 5 coursework', wordLimit: null, markedBy: 'teacher', maxMark: 32,
     criteria: crit(['A', 'Criterion A', 8], ['B', 'Criterion B', 8], ['C', 'Criterion C', 8], ['D', 'Criterion D', 8]),
     milestones: ms('Unit introduced', 'Research and planning', 'Work in progress', 'Draft portfolio', 'Teacher feedback', 'Final portfolio'),
