@@ -337,10 +337,10 @@ function ProjectView({ id, mode, toast, onBack }) {
 
       {/* Reflections */}
       {f.reflections && (
-        <Section title="Reflections" right={<span style={{ ...small, color: f.reflectionLimit && reflWords > f.reflectionLimit ? C.red : C.mut, fontWeight: 700 }}>{reflWords}{f.reflectionLimit ? ` of ${f.reflectionLimit}` : ''} words</span>}>
+        <Section title="Reflections" right={<span style={{ ...small, fontWeight: 700 }}>{f.reflectionLimit ? `Each statement: no more than ${f.reflectionLimit} words` : `${reflWords} words`}</span>}>
           {(p.reflections || []).map(r => (
             <div key={r._id} style={{ borderTop: `1px solid ${C.line}`, padding: '9px 0' }}>
-              <div style={small}>{[r.stage, fmtDate(r.at), countWords(r.text) + ' words'].filter(Boolean).join(' · ')}{student && !locked && <button style={{ ...btn(false, true), marginLeft: 8, padding: '2px 8px' }} onClick={() => window.confirm('Remove this reflection?') && act(() => api.delete(`/ib/projects/${id}/reflections/${r._id}`))}>Remove</button>}</div>
+              <div style={{ ...small, color: f.reflectionLimit && countWords(r.text) > f.reflectionLimit ? C.red : C.mut, fontWeight: f.reflectionLimit && countWords(r.text) > f.reflectionLimit ? 800 : 400 }}>{[r.stage, fmtDate(r.at), countWords(r.text) + ' words' + (f.reflectionLimit && countWords(r.text) > f.reflectionLimit ? `: ${countWords(r.text) - f.reflectionLimit} over the limit` : '')].filter(Boolean).join(' · ')}{student && !locked && <button style={{ ...btn(false, true), marginLeft: 8, padding: '2px 8px' }} onClick={() => window.confirm('Remove this reflection?') && act(() => api.delete(`/ib/projects/${id}/reflections/${r._id}`))}>Remove</button>}</div>
               <div style={{ fontSize: 14, color: C.sl, lineHeight: 1.6, whiteSpace: 'pre-wrap' }}>{r.text}</div>
             </div>
           ))}
@@ -349,7 +349,7 @@ function ProjectView({ id, mode, toast, onBack }) {
             <div style={{ display: 'grid', gap: 8, marginTop: 10 }}>
               <input style={inp} placeholder="Stage, e.g. First reflection session" value={text.stage} onChange={e => setText(t => ({ ...t, stage: e.target.value }))} />
               <textarea style={{ ...inp, minHeight: 90 }} placeholder="What did you do, what did you learn, what will you change?" value={text.reflection} onChange={e => setText(t => ({ ...t, reflection: e.target.value }))} />
-              <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}><button style={btn(true, true)} disabled={busy || !text.reflection.trim()} onClick={() => act(() => api.post(`/ib/projects/${id}/reflections`, { stage: text.stage, text: text.reflection }).then(() => setText(t => ({ ...t, reflection: '', stage: '' }))), 'Reflection added.')}>Add reflection</button><span style={small}>{countWords(text.reflection)} words</span></div>
+              <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}><button style={btn(true, true)} disabled={busy || !text.reflection.trim()} onClick={() => act(() => api.post(`/ib/projects/${id}/reflections`, { stage: text.stage, text: text.reflection }).then(() => setText(t => ({ ...t, reflection: '', stage: '' }))), 'Reflection added.')}>Add reflection</button><span style={{ ...small, color: f.reflectionLimit && countWords(text.reflection) > f.reflectionLimit ? C.red : C.mut }}>{countWords(text.reflection)}{f.reflectionLimit ? ` of ${f.reflectionLimit}` : ''} words</span></div>
             </div>
           )}
         </Section>
