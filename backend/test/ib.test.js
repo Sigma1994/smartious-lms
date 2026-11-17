@@ -64,7 +64,7 @@ test('a project copies its template, with the level, subject and dates it was as
   assert.strictEqual(s.name, 'Sciences IA: Scientific Investigation')
   assert.strictEqual(s.level, 'HL')
   assert.strictEqual(s.subjectName, 'Chemistry')
-  assert.strictEqual(s.milestones.length, 6)
+  assert.strictEqual(s.milestones.length, tpl('dp_ia_sciences').milestones.length)
   assert.ok(s.milestones.every(m => m.status === 'todo'))
   assert.strictEqual(s.milestones[0].dueDate.toISOString().slice(0, 10), '2026-12-01')
   assert.strictEqual(s.milestones[1].dueDate, null)
@@ -193,4 +193,12 @@ test('Visual Arts follows the 2027 subject brief at each level', () => {
   // The marks at each level: SL 32 + 24 + 32, HL 32 + 40 + 40.
   assert.match(tpl('dp_va_portfolio').guidance, /up to 15 screens/)
   assert.match(tpl('dp_va_artist_project').guidance, /100 words maximum/)
+})
+
+test('the sciences investigation follows the 2025 syllabus', () => {
+  const t = tpl('dp_ia_sciences')
+  assert.strictEqual(t.wordLimit, 3000)
+  assert.deepStrictEqual(t.criteria.map(c => [c.label, c.max]), [['Research design', 6], ['Data analysis', 6], ['Conclusion', 6], ['Evaluation', 6]])
+  assert.match(t.guidance, /group of up to three/)
+  assert.ok(t.guidance.length <= 3000)
 })
