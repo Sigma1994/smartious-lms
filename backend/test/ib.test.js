@@ -18,6 +18,7 @@ test('the website and the server agree on every list of keys', async () => {
   assert.deepStrictEqual(keys(F.FILE_KINDS), C.FILE_KINDS)
   assert.deepStrictEqual(keys(F.CAS_STRANDS), C.CAS_STRANDS)
   assert.deepStrictEqual(keys(F.CAS_OUTCOMES), C.CAS_OUTCOMES)
+  assert.deepStrictEqual(keys(F.CAS_STAGES), C.CAS_STAGES)
   assert.deepStrictEqual(keys(F.EXPERIENCE_STATUSES), C.EXPERIENCE_STATUSES)
   assert.deepStrictEqual(keys(F.MARKED_BY), C.MARKED_BY)
   assert.deepStrictEqual(keys(F.EE_PATHWAYS), C.EE_PATHWAYS)
@@ -153,4 +154,14 @@ test('the Extended Essay template follows the 2027 guide', () => {
   assert.match(ee.guidance, /one full draft only/)
   assert.deepStrictEqual(L.cleanTemplate(ee).errors, [])
   assert.strictEqual(L.cleanFeatures(ee.features).pathway, true)
+})
+
+test('CAS follows the guide: seven outcomes, five stages, three interviews', () => {
+  const cas = tpl('dp_cas')
+  assert.strictEqual(C.CAS_OUTCOMES.length, 7)
+  assert.deepStrictEqual(C.CAS_STAGES, ['investigation', 'preparation', 'action', 'reflection', 'demonstration'])
+  assert.strictEqual(cas.milestones.filter(m => /interview/i.test(m.label)).length, 3)
+  assert.ok(cas.guidance.length <= 3000)
+  assert.match(cas.guidance, /at least 18 months/)
+  assert.deepStrictEqual(L.cleanExperience({ title: 'Reading club', strands: ['service'], stages: ['action', 'nonsense', 'action'] }).update.stages, ['action'])
 })

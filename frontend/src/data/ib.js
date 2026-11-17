@@ -66,12 +66,20 @@ export const CAS_STRANDS = [
 ]
 export const CAS_OUTCOMES = [
   { key: 'strengths',     label: 'Identify own strengths and develop areas for growth' },
-  { key: 'challenges',    label: 'Undertake challenges and develop new skills' },
-  { key: 'initiative',    label: 'Initiate and plan a CAS experience' },
-  { key: 'commitment',    label: 'Show commitment and perseverance' },
-  { key: 'collaboration', label: 'Work collaboratively and recognise its benefits' },
-  { key: 'global',        label: 'Engage with issues of global significance' },
-  { key: 'ethics',        label: 'Consider the ethics of choices and actions' },
+  { key: 'challenges',    label: 'Demonstrate that challenges have been undertaken, developing new skills in the process' },
+  { key: 'initiative',    label: 'Demonstrate how to initiate and plan a CAS experience' },
+  { key: 'commitment',    label: 'Show commitment to and perseverance in CAS experiences' },
+  { key: 'collaboration', label: 'Demonstrate the skills and recognize the benefits of working collaboratively' },
+  { key: 'global',        label: 'Demonstrate engagement with issues of global significance' },
+  { key: 'ethics',        label: 'Recognize and consider the ethics of choices and actions' },
+]
+// The five CAS stages, for a series of experiences and for the CAS project.
+export const CAS_STAGES = [
+  { key: 'investigation', label: 'Investigation' },
+  { key: 'preparation',   label: 'Preparation' },
+  { key: 'action',        label: 'Action' },
+  { key: 'reflection',    label: 'Reflection' },
+  { key: 'demonstration', label: 'Demonstration' },
 ]
 export const EXPERIENCE_STATUSES = [
   { key: 'planned',   label: 'Planned',   color: '#4B5563', bg: '#EEF0F3' },
