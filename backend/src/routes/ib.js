@@ -106,10 +106,23 @@ function summary(p) {
   }
 }
 
+// The starting templates: added when missing, and refreshed when
+// constants/ib.js SEED_VERSION moves on, unless the coordinator has edited
+// that template (updatedBy is set), in which case it is left alone.
+let seeded = 0
 async function ensureTemplates() {
+  if (seeded === C.SEED_VERSION) return
   const T = Template()
-  if (await T.estimatedDocumentCount()) return
-  try { await T.insertMany(C.DEFAULT_TEMPLATES.map(t => ({ ...t, features: L.cleanFeatures(t.features) }))) } catch (e) { /* another request created them */ }
+  try {
+    const have = new Map((await T.find({ key: { $ne: '' } }).select('key seedVersion updatedBy').lean()).map(t => [t.key, t]))
+    for (const d of C.DEFAULT_TEMPLATES) {
+      const doc = { ...d, features: L.cleanFeatures(d.features), seedVersion: C.SEED_VERSION }
+      const old = have.get(d.key)
+      if (!old) await T.create(doc)
+      else if (!old.updatedBy && (old.seedVersion || 0) < C.SEED_VERSION) await T.updateOne({ _id: old._id }, { $set: doc })
+    }
+    seeded = C.SEED_VERSION
+  } catch (e) { /* another request is doing the same; try again next time */ }
 }
 
 const tell = (ids, title, body) => { try { require('../lib/notify').notify(ids, { title, body, module: 'ib' }) } catch (e) { /* best effort */ } }
@@ -269,6 +282,9 @@ router.patch('/projects/:id', auth, async (req, res) => {
       if (p.status === 'complete') return fail(res, 400, 'This project is complete and can no longer be edited.')
       if ('title' in b) p.title = L.str(b.title, 300)
       if ('researchQuestion' in b) p.researchQuestion = L.str(b.researchQuestion, 600)
+      if ('pathway' in b) p.pathway = C.EE_PATHWAYS.includes(b.pathway) ? b.pathway : ''
+      if ('secondSubject' in b) p.secondSubject = L.str(b.secondSubject, 120)
+      if ('framework' in b) p.framework = C.EE_FRAMEWORKS.includes(b.framework) ? b.framework : ''
       if ('rationale' in b) p.rationale = L.str(b.rationale, 8000)
       if ('wordCount' in b) p.wordCount = L.num(b.wordCount, 0, 200000) || 0
     } else if (canStaffEdit(access)) {

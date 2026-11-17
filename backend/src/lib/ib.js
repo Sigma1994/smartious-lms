@@ -44,7 +44,7 @@ const safeName = (f) => String(f || 'file').toLowerCase().replace(/[^a-z0-9._-]+
 const uploadKey = (projectId, fileName) => `ib/${projectId}/${crypto.randomUUID()}-${safeName(fileName)}`
 const ownsKey = (projectId, key) => String(key || '').startsWith(`ib/${projectId}/`)
 
-const FEATURES = ['reflections', 'experiences', 'outcomes', 'gallery', 'rationale', 'researchQuestion']
+const FEATURES = ['reflections', 'experiences', 'outcomes', 'gallery', 'rationale', 'researchQuestion', 'pathway']
 function cleanFeatures(f = {}) {
   const out = {}
   for (const k of FEATURES) out[k] = !!f[k]

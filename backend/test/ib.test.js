@@ -20,6 +20,8 @@ test('the website and the server agree on every list of keys', async () => {
   assert.deepStrictEqual(keys(F.CAS_OUTCOMES), C.CAS_OUTCOMES)
   assert.deepStrictEqual(keys(F.EXPERIENCE_STATUSES), C.EXPERIENCE_STATUSES)
   assert.deepStrictEqual(keys(F.MARKED_BY), C.MARKED_BY)
+  assert.deepStrictEqual(keys(F.EE_PATHWAYS), C.EE_PATHWAYS)
+  assert.deepStrictEqual(keys(F.EE_FRAMEWORKS), C.EE_FRAMEWORKS)
   for (const c of ['IBDP', 'IB Diploma (DP)', 'IBMYP', 'IB Middle Years (MYP)', 'CambridgeIGCSE', '', ['IBDP']]) assert.strictEqual(F.programmeOf(c), L.programmeOf(c))
 })
 
@@ -133,4 +135,17 @@ test('words, uploads and file ownership', () => {
   assert.match(key, /^ib\/6a0000000000000000000001\/[0-9a-f-]{36}-draft-2-final-.docx$/)
   assert.strictEqual(L.ownsKey('6a0000000000000000000001', key), true)
   assert.strictEqual(L.ownsKey('6a0000000000000000000002', key), false)
+})
+
+test('the Extended Essay template follows the 2027 guide', () => {
+  const ee = tpl('dp_ee')
+  assert.strictEqual(ee.wordLimit, 4000)
+  assert.strictEqual(ee.features.reflectionLimit, 500)
+  assert.strictEqual(ee.features.meetings, 3)
+  assert.strictEqual(ee.features.pathway, true)
+  assert.deepStrictEqual(ee.criteria.map(c => c.key + ' ' + c.label), ['A Framework for the essay', 'B Knowledge and understanding', 'C Analysis and line of argument', 'D Discussion and evaluation', 'E Reflection'])
+  assert.strictEqual(ee.milestones.filter(m => /reflection session/i.test(m.label)).length, 3)
+  assert.match(ee.milestones[ee.milestones.length - 2].label, /viva voce/)
+  assert.strictEqual(C.EE_FRAMEWORKS.length, 5)
+  assert.strictEqual(L.cleanFeatures(ee.features).pathway, true)
 })

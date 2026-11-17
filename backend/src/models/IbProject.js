@@ -43,6 +43,10 @@ const ibProjectSchema = new mongoose.Schema({
   // The student's work
   title:            { type: String, default: '', trim: true, maxlength: 300 },
   researchQuestion: { type: String, default: '', trim: true, maxlength: 600 },
+  // Extended Essay: subject-focused, or interdisciplinary with a second subject and a framework
+  pathway:          { type: String, default: '' },
+  secondSubject:    { type: String, default: '', trim: true, maxlength: 120 },
+  framework:        { type: String, default: '' },
   rationale:        { type: String, default: '', maxlength: 8000 },
   wordCount:        { type: Number, default: 0 },
   status:   { type: String, enum: PROJECT_STATUSES, default: 'not_started', index: true },
