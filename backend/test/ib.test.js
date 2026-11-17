@@ -64,7 +64,7 @@ test('a project copies its template, with the level, subject and dates it was as
   assert.strictEqual(s.name, 'Sciences IA: Scientific Investigation')
   assert.strictEqual(s.level, 'HL')
   assert.strictEqual(s.subjectName, 'Chemistry')
-  assert.strictEqual(s.milestones.length, 6)
+  assert.strictEqual(s.milestones.length, tpl('dp_ia_sciences').milestones.length)
   assert.ok(s.milestones.every(m => m.status === 'todo'))
   assert.strictEqual(s.milestones[0].dueDate.toISOString().slice(0, 10), '2026-12-01')
   assert.strictEqual(s.milestones[1].dueDate, null)
