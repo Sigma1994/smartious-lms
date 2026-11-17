@@ -31,7 +31,7 @@ const EE_FRAMEWORKS = ['power', 'culture', 'movement', 'evidence', 'sustainabili
 
 // Bump when DEFAULT_TEMPLATES change: starting templates the coordinator has
 // not edited are refreshed, and new ones are added (routes/ib.js ensureTemplates).
-const SEED_VERSION = 8
+const SEED_VERSION = 9
 
 // CAS: the three strands and the seven learning outcomes.
 const CAS_STRANDS = ['creativity', 'activity', 'service']
@@ -105,11 +105,16 @@ const DEFAULT_TEMPLATES = [
     milestones: ms('Topic proposal', 'Plan approved', 'Research or data collection', 'Full draft', 'Teacher feedback', 'Final submission'),
     features: { researchQuestion: true },
     guidance: 'The coursework for one subject, marked by the teacher and moderated by the IB. Set the word limit and criteria for the subject from its guide. ' + CHECK },
+  // Sciences (first assessment 2025): checked against a school's Chemistry IA
+  // guide for the 2025 syllabus, which quotes the IB guide: one investigation
+  // of about ten hours, a report of no more than 3,000 words, the four criteria
+  // of 6 marks each, the kinds of investigation allowed and the rule on
+  // collaboration. The 20% weighting is from published summaries.
   { key: 'dp_ia_sciences', programme: 'DP', kind: 'ia', name: 'Sciences IA: Scientific Investigation', weighting: '20% of the subject', wordLimit: 3000, markedBy: 'teacher', maxMark: 24,
     criteria: crit(['RD', 'Research design', 6], ['DA', 'Data analysis', 6], ['CO', 'Conclusion', 6], ['EV', 'Evaluation', 6]),
-    milestones: ms('Research question proposed', 'Method and risk assessment approved', 'Data collected', 'Full draft', 'Teacher feedback', 'Final report'),
+    milestones: ms('Topic, background and research question', 'Method, materials and risk assessment approved', 'Research design written, data tables prepared', 'Data collected', 'Data analysed', 'Conclusion and evaluation', 'Full draft', 'Teacher feedback', 'Final report'),
     features: { researchQuestion: true },
-    guidance: 'An individual investigation in Biology, Chemistry or Physics, written up as one report. ' + CHECK },
+    guidance: 'The internal assessment for Biology, Chemistry and Physics is one scientific investigation, taking about ten hours, presented in a report of no more than 3,000 words. Standard and Higher Level are marked on the same four criteria, each out of 6: research design, data analysis, conclusion and evaluation. The investigation needs a purposeful research question and the scientific reasoning behind it. It may be a hands-on laboratory investigation, fieldwork, analysis and modelling with spreadsheets, work from a database, a simulation, or a mix of these; all the data may come from secondary sources. You may collaborate in a group of up to three on a similar topic or technique, but each student must carry out a unique, individual investigation (a different independent or dependent variable, or different data from a shared set) and write the whole report alone; a group report is not permitted. The report must be your own work. Marked by your teacher out of 24 and moderated by the IB.' },
   { key: 'dp_ia_maths', programme: 'DP', kind: 'ia', name: 'Mathematics IA: Mathematical Exploration', weighting: '20% of the subject', wordLimit: null, markedBy: 'teacher', maxMark: 20,
     criteria: crit(['A', 'Presentation', 4], ['B', 'Mathematical communication', 4], ['C', 'Personal engagement', 3], ['D', 'Reflection', 3], ['E', 'Use of mathematics', 6]),
     milestones: ms('Topic and aim proposed', 'Plan approved', 'Mathematics developed', 'Full draft', 'Teacher feedback', 'Final exploration'),

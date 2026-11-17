@@ -194,3 +194,11 @@ test('Visual Arts follows the 2027 subject brief at each level', () => {
   assert.match(tpl('dp_va_portfolio').guidance, /up to 15 screens/)
   assert.match(tpl('dp_va_artist_project').guidance, /100 words maximum/)
 })
+
+test('the sciences investigation follows the 2025 syllabus', () => {
+  const t = tpl('dp_ia_sciences')
+  assert.strictEqual(t.wordLimit, 3000)
+  assert.deepStrictEqual(t.criteria.map(c => [c.label, c.max]), [['Research design', 6], ['Data analysis', 6], ['Conclusion', 6], ['Evaluation', 6]])
+  assert.match(t.guidance, /group of up to three/)
+  assert.ok(t.guidance.length <= 3000)
+})
