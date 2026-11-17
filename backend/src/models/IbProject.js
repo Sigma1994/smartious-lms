@@ -71,7 +71,7 @@ const ibProjectSchema = new mongoose.Schema({
   comments:    [{ text: { type: String, maxlength: 3000 }, ...by }],
   // CAS
   experiences: [{
-    title: String, description: { type: String, default: '' }, strands: [String], outcomes: [String],
+    title: String, description: { type: String, default: '' }, strands: [String], outcomes: [String], stages: [String],
     startDate: { type: Date, default: null }, endDate: { type: Date, default: null }, hours: { type: Number, default: null },
     supervisorName: { type: String, default: '' }, supervisorContact: { type: String, default: '' },
     isProject: { type: Boolean, default: false }, reflection: { type: String, default: '' },

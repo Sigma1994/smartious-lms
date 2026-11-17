@@ -18,7 +18,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import { api, useToast } from '../../context/ctx.jsx'
 import {
   KINDS, PROJECT_STATUSES, MILESTONE_STATUSES, FILE_KINDS, LEVELS, MARKED_BY,
-  CAS_STRANDS, CAS_OUTCOMES, EXPERIENCE_STATUSES, EE_PATHWAYS, EE_FRAMEWORKS, labelOf, countWords, fmtDate,
+  CAS_STRANDS, CAS_OUTCOMES, CAS_STAGES, EXPERIENCE_STATUSES, EE_PATHWAYS, EE_FRAMEWORKS, labelOf, countWords, fmtDate,
 } from '../../data/ib.js'
 
 const C = { cr: '#8B1A2E', gold: '#C9973A', ink: '#101623', sl: '#3A475C', mut: '#6B7280', bone: '#FDFAF4', bone2: '#F8F2E6', line: '#E8DFCC', green: '#15803D', red: '#B91C1C', amber: '#B45309' }
@@ -438,7 +438,7 @@ function IntegrityPanel({ p, id, student, locked, files, toast, onDone }) {
 }
 
 // ── CAS: experiences against the three strands and seven outcomes ──
-const BLANK_X = { title: '', description: '', strands: [], outcomes: [], startDate: '', endDate: '', hours: '', supervisorName: '', supervisorContact: '', isProject: false, reflection: '', status: 'planned' }
+const BLANK_X = { title: '', description: '', strands: [], outcomes: [], stages: [], startDate: '', endDate: '', hours: '', supervisorName: '', supervisorContact: '', isProject: false, reflection: '', status: 'planned' }
 function CasPanel({ p, id, student, staff, locked, busy, act }) {
   const [form, setForm] = useState(null)
   const cas = p.cas || { outcomes: {}, strands: {}, outcomesMet: 0, outcomesTotal: 7 }
@@ -466,7 +466,7 @@ function CasPanel({ p, id, student, staff, locked, busy, act }) {
             {staff && x.status === 'approved' && <button style={btn(false, true)} disabled={busy} onClick={() => act(() => api.post(`/ib/projects/${id}/experiences/${x._id}/review`, { status: 'completed' }), 'Reopened.')}>Reopen</button>}
           </div>
           {x.description && <div style={{ fontSize: 13.5, color: C.sl, lineHeight: 1.55, marginTop: 4 }}>{x.description}</div>}
-          {(x.outcomes || []).length > 0 && <div style={{ ...small, marginTop: 4 }}>Outcomes: {x.outcomes.map(o => CAS_OUTCOMES.findIndex(y => y.key === o) + 1).sort().join(', ')}</div>}
+          {(x.outcomes || []).length > 0 && <div style={{ ...small, marginTop: 4 }}>Outcomes: {x.outcomes.map(o => CAS_OUTCOMES.findIndex(y => y.key === o) + 1).sort().join(', ')}{(x.stages || []).length > 0 ? ` · Stages: ${CAS_STAGES.filter(s => x.stages.includes(s.key)).map(s => s.label).join(', ')}` : ''}</div>}
           {x.reflection && <div style={{ fontSize: 13.5, color: C.sl, lineHeight: 1.55, marginTop: 4, borderLeft: `3px solid ${C.gold}`, paddingLeft: 10, whiteSpace: 'pre-wrap' }}>{x.reflection}</div>}
         </div>
       ))}
@@ -483,9 +483,10 @@ function CasPanel({ p, id, student, staff, locked, busy, act }) {
             <label><div style={small}>End</div><input type="date" style={inp} value={form.endDate} onChange={e => setForm(x => ({ ...x, endDate: e.target.value }))} /></label>
             <label><div style={small}>Hours (optional)</div><input type="number" min="0" style={inp} value={form.hours} onChange={e => setForm(x => ({ ...x, hours: e.target.value }))} /></label>
             <label><div style={small}>State</div><select style={inp} value={form.status} onChange={e => setForm(x => ({ ...x, status: e.target.value }))}>{EXPERIENCE_STATUSES.filter(s => s.key !== 'approved').map(s => <option key={s.key} value={s.key}>{s.label}</option>)}</select></label>
-            <label><div style={small}>Adult supervisor</div><input style={inp} value={form.supervisorName} onChange={e => setForm(x => ({ ...x, supervisorName: e.target.value }))} /></label>
+            <label><div style={small}>Adult supervisor (not a parent)</div><input style={inp} value={form.supervisorName} onChange={e => setForm(x => ({ ...x, supervisorName: e.target.value }))} /></label>
             <label><div style={small}>Their phone or email</div><input style={inp} value={form.supervisorContact} onChange={e => setForm(x => ({ ...x, supervisorContact: e.target.value }))} /></label>
           </div>
+          <div><div style={{ ...small, fontWeight: 700, marginBottom: 5 }}>CAS stages completed so far (for a series of experiences or the CAS project)</div><div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>{CAS_STAGES.map(s => <button key={s.key} type="button" style={chip((form.stages || []).includes(s.key))} onClick={() => setForm(x => ({ ...x, stages: (x.stages || []).includes(s.key) ? x.stages.filter(y => y !== s.key) : [...(x.stages || []), s.key] }))}>{s.label}</button>)}</div></div>
           <label style={{ fontSize: 13.5, color: C.sl, display: 'flex', gap: 8 }}><input type="checkbox" checked={form.isProject} onChange={e => setForm(x => ({ ...x, isProject: e.target.checked }))} />This is my CAS project (collaborative, a month or more)</label>
           <textarea style={{ ...inp, minHeight: 80 }} placeholder="Reflection: what happened, what you learned, what was hard" value={form.reflection} onChange={e => setForm(x => ({ ...x, reflection: e.target.value }))} />
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>

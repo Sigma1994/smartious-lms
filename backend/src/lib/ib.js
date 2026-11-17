@@ -16,7 +16,7 @@
  */
 const crypto = require('crypto')
 const {
-  PROGRAMMES, KINDS, LEVELS, MARKED_BY, CAS_OUTCOMES, CAS_STRANDS,
+  PROGRAMMES, KINDS, LEVELS, MARKED_BY, CAS_OUTCOMES, CAS_STRANDS, CAS_STAGES,
   DOC_MIME, IMAGE_MIME, MEDIA_MIME, MAX_BYTES,
 } = require('../constants/ib')
 
@@ -163,7 +163,7 @@ function cleanExperience(body = {}) {
   const pick = (v, allowed) => (Array.isArray(v) ? v : []).filter(x => allowed.includes(x)).filter((x, i, a) => a.indexOf(x) === i)
   const update = {
     title: str(body.title, 160), description: str(body.description, 3000),
-    strands: pick(body.strands, CAS_STRANDS), outcomes: pick(body.outcomes, CAS_OUTCOMES),
+    strands: pick(body.strands, CAS_STRANDS), outcomes: pick(body.outcomes, CAS_OUTCOMES), stages: pick(body.stages, CAS_STAGES),
     startDate: date(body.startDate), endDate: date(body.endDate),
     hours: num(body.hours, 0, 2000), supervisorName: str(body.supervisorName, 120), supervisorContact: str(body.supervisorContact, 160),
     isProject: !!body.isProject, reflection: str(body.reflection, 6000),

@@ -31,11 +31,12 @@ const EE_FRAMEWORKS = ['power', 'culture', 'movement', 'evidence', 'sustainabili
 
 // Bump when DEFAULT_TEMPLATES change: starting templates the coordinator has
 // not edited are refreshed, and new ones are added (routes/ib.js ensureTemplates).
-const SEED_VERSION = 4
+const SEED_VERSION = 5
 
 // CAS: the three strands and the seven learning outcomes.
 const CAS_STRANDS = ['creativity', 'activity', 'service']
 const CAS_OUTCOMES = ['strengths', 'challenges', 'initiative', 'commitment', 'collaboration', 'global', 'ethics']
+const CAS_STAGES = ['investigation', 'preparation', 'action', 'reflection', 'demonstration']
 const EXPERIENCE_STATUSES = ['planned', 'ongoing', 'completed', 'approved']
 
 // Who runs the module: the Dean (dos / ops_manager) and the Admin.
@@ -86,10 +87,19 @@ const DEFAULT_TEMPLATES = [
     milestones: ms('Prescribed title chosen', 'First interaction with the teacher', 'Outline', 'Second interaction', 'Full draft', 'Third interaction', 'Final essay'),
     features: { meetings: 3, researchQuestion: true },
     guidance: 'An essay in response to one of the six prescribed titles the IB issues for each examination session. About 10 hours of class time. It is marked by IB examiners and counts for two thirds (67%) of the TOK grade. The limit of 1,600 words, the mark out of 10 and the three recorded interactions with the teacher are not stated in the subject brief: check them against the TOK guide.' },
+  // CAS: the seven learning outcomes, the five stages, the three interviews and
+  // the "weekly for at least 18 months" expectation were checked against a
+  // school CAS handbook for 2025 to 2027 that quotes the IB CAS guide, not
+  // against the IB guide itself. That handbook asks for a project of four
+  // months, which is that school's own rule; one month is kept here.
   { key: 'dp_cas', programme: 'DP', kind: 'cas', name: 'CAS: Creativity, Activity, Service', weighting: 'Required for the Diploma (not graded)', wordLimit: null, markedBy: 'school', maxMark: null, criteria: [],
-    milestones: ms('First CAS interview', 'CAS project planned', 'Second CAS interview', 'CAS project completed', 'Third CAS interview', 'Portfolio complete'),
+    milestones: ms('First CAS interview (start of Year 1)', 'CAS project planned', 'Second CAS interview (end of Year 1)', 'CAS project completed', 'Third CAS interview (end of the programme)', 'Portfolio complete: all seven outcomes evidenced'),
     features: { experiences: true, outcomes: true, reflections: true, meetings: 3 },
-    guidance: 'At least 18 months of experiences across creativity, activity and service, with evidence for each of the seven learning outcomes, one collaborative CAS project of a month or more, and three interviews. ' + CHECK },
+    guidance: 'CAS runs alongside your subjects, ideally every week, for at least 18 months, with a balance of creativity, activity and service. It is not graded: you complete it by showing, from your portfolio, that you have achieved each of the seven learning outcomes at least once. '
+      + 'An experience should be based on a personal interest or a chance to grow, be active, have a purpose or a new challenge, and have an adult supervisor who is not a parent and who confirms it. It must not be work you already do for a Diploma subject. '
+      + 'A series of experiences and the CAS project follow the five CAS stages: investigation, preparation, action, reflection and demonstration. A single one-off experience does not need them. '
+      + 'You must complete at least one CAS project: collaborative, at least partly your own initiative, sustained for a month or more (your coordinator may ask for longer), in one strand or several. '
+      + 'There are three interviews with your CAS coordinator: at the start, at the end of the first year, and a final one where you explain how you achieved the outcomes. Reflect at significant moments, not after every session; what matters is what you learned, not the hours counted.' },
   // ── Diploma Programme: internal assessments ──
   { key: 'dp_ia', programme: 'DP', kind: 'ia', name: 'Internal Assessment', weighting: 'About 20% of the subject', wordLimit: null, markedBy: 'teacher', maxMark: null, criteria: [],
     milestones: ms('Topic proposal', 'Plan approved', 'Research or data collection', 'Full draft', 'Teacher feedback', 'Final submission'),
@@ -142,6 +152,6 @@ const DEFAULT_TEMPLATES = [
 
 module.exports = {
   PROGRAMMES, KINDS, PROJECT_STATUSES, MILESTONE_STATUSES, FILE_KINDS, LEVELS, MARKED_BY,
-  CAS_STRANDS, CAS_OUTCOMES, EXPERIENCE_STATUSES, COORDINATOR_ROLES, STAFF_ROLES, EE_PATHWAYS, EE_FRAMEWORKS, SEED_VERSION,
+  CAS_STRANDS, CAS_OUTCOMES, CAS_STAGES, EXPERIENCE_STATUSES, COORDINATOR_ROLES, STAFF_ROLES, EE_PATHWAYS, EE_FRAMEWORKS, SEED_VERSION,
   DOC_MIME, IMAGE_MIME, MEDIA_MIME, MAX_BYTES, MAX_FILES, DEFAULT_TEMPLATES,
 }
