@@ -31,7 +31,7 @@ const EE_FRAMEWORKS = ['power', 'culture', 'movement', 'evidence', 'sustainabili
 
 // Bump when DEFAULT_TEMPLATES change: starting templates the coordinator has
 // not edited are refreshed, and new ones are added (routes/ib.js ensureTemplates).
-const SEED_VERSION = 9
+const SEED_VERSION = 10
 
 // CAS: the three strands and the seven learning outcomes.
 const CAS_STRANDS = ['creativity', 'activity', 'service']
@@ -115,11 +115,16 @@ const DEFAULT_TEMPLATES = [
     milestones: ms('Topic, background and research question', 'Method, materials and risk assessment approved', 'Research design written, data tables prepared', 'Data collected', 'Data analysed', 'Conclusion and evaluation', 'Full draft', 'Teacher feedback', 'Final report'),
     features: { researchQuestion: true },
     guidance: 'The internal assessment for Biology, Chemistry and Physics is one scientific investigation, taking about ten hours, presented in a report of no more than 3,000 words. Standard and Higher Level are marked on the same four criteria, each out of 6: research design, data analysis, conclusion and evaluation. The investigation needs a purposeful research question and the scientific reasoning behind it. It may be a hands-on laboratory investigation, fieldwork, analysis and modelling with spreadsheets, work from a database, a simulation, or a mix of these; all the data may come from secondary sources. You may collaborate in a group of up to three on a similar topic or technique, but each student must carry out a unique, individual investigation (a different independent or dependent variable, or different data from a shared set) and write the whole report alone; a group report is not permitted. The report must be your own work. Marked by your teacher out of 24 and moderated by the IB.' },
+  // Mathematics (first examination 2021): checked against the IB teacher
+  // support material for Mathematics: analysis and approaches, which also
+  // refers to the applications and interpretation guide: the five criteria and
+  // their marks, 20 in total, the 20% weighting, the 12 to 20 pages, the class
+  // time and the single round of feedback on a draft.
   { key: 'dp_ia_maths', programme: 'DP', kind: 'ia', name: 'Mathematics IA: Mathematical Exploration', weighting: '20% of the subject', wordLimit: null, markedBy: 'teacher', maxMark: 20,
     criteria: crit(['A', 'Presentation', 4], ['B', 'Mathematical communication', 4], ['C', 'Personal engagement', 3], ['D', 'Reflection', 3], ['E', 'Use of mathematics', 6]),
-    milestones: ms('Topic and aim proposed', 'Plan approved', 'Mathematics developed', 'Full draft', 'Teacher feedback', 'Final exploration'),
-    features: { researchQuestion: true },
-    guidance: 'A written exploration of an area of mathematics chosen by the student, usually 12 to 20 pages. ' + CHECK },
+    milestones: ms('Topic chosen and discussed with the teacher', 'Aim and plan agreed', 'Mathematics developed', 'Draft of the written exploration', 'Teacher feedback on the draft (given once)', 'Final exploration'),
+    features: { researchQuestion: true, reflections: true },
+    guidance: 'The exploration is the internal assessment for both Mathematics courses, at Standard and Higher Level, and counts for 20% of the grade. It is a short report on a topic you choose, focused on the mathematics of that area: mathematical communication (formulae, diagrams, graphs), with commentary, good mathematical writing and thoughtful reflection. You explore an idea; it is not the formal research of an extended essay. About 12 to 20 pages is appropriate, and it may be shorter; repetition is penalized for lack of conciseness. Expect 10 to 15 hours of class time and about the same again of your own. It is marked on five criteria, 20 marks in total: presentation, mathematical communication, personal engagement, reflection and use of mathematics; the last is judged differently at Standard and Higher Level. Choose a topic the criteria can be applied to: a purely descriptive historical topic is not appropriate. Your teacher reads and advises on one draft only, without heavily annotating or editing it; the next version you hand in is the final one. All sources must be acknowledged. Marked by your teacher and moderated by the IB.' },
   // Design Technology (first assessment 2027): checked against a school's IA
   // booklet for 2025-26 that cites the IB Design technology guide (2025), and
   // the IB's curriculum update page: the five criteria and their marks, the

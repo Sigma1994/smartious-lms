@@ -202,3 +202,12 @@ test('the sciences investigation follows the 2025 syllabus', () => {
   assert.match(t.guidance, /group of up to three/)
   assert.ok(t.guidance.length <= 3000)
 })
+
+test('the mathematics exploration follows the teacher support material', () => {
+  const t = tpl('dp_ia_maths')
+  assert.deepStrictEqual(t.criteria.map(c => c.max), [4, 4, 3, 3, 6])
+  assert.strictEqual(t.maxMark, 20)
+  assert.match(t.guidance, /12 to 20 pages/)
+  assert.match(t.guidance, /one draft only/)
+  assert.ok(t.guidance.length <= 3000)
+})
