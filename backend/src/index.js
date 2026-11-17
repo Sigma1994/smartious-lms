@@ -304,6 +304,12 @@ mongoose.connect(MONGODB_URI)
       require('./lib/absenceAlerts').runUnconfirmedDigest().catch(e => console.error('[unconfirmed digest]', e.message));
     }, 10 * 60 * 1000);
 
+    // IB Projects: deadline reminders to students and supervisors, once a day
+    // from 07:00 Nairobi (lib/ibReminders.js).
+    setInterval(() => {
+      require('./lib/ibReminders').runIbReminders().catch(e => console.error('[ib reminders]', e.message));
+    }, 30 * 60 * 1000);
+
     // Tomorrow's timetable for In-person and Hybrid families (from 18:00
     // Nairobi); in-person lessons send no join reminders.
     setInterval(() => {

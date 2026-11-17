@@ -75,6 +75,17 @@ const ibProjectSchema = new mongoose.Schema({
   }],
   // The supervisor's working mark; never shown as a final grade.
   predicted: { scores: { type: mongoose.Schema.Types.Mixed, default: {} }, total: { type: Number, default: null }, note: { type: String, default: '', maxlength: 2000 }, byName: { type: String, default: '' }, at: { type: Date, default: null } },
+  // Originality check (lib/ibIntegrity.js): the text the student checked, and
+  // what it shares with other texts checked at the school. The text itself
+  // is never sent to a browser.
+  integrity: {
+    text: { type: String, default: '', select: false },
+    source: { type: String, default: '' },          // 'pasted' or the file's name
+    words: { type: Number, default: 0 }, score: { type: Number, default: null },
+    matches: { type: mongoose.Schema.Types.Mixed, default: [] },
+    checkedAt: { type: Date, default: null }, checkedByName: { type: String, default: '' },
+  },
+  reminded: [String],                             // deadline reminders already emailed (lib/ibReminders.js)
   uploads: { type: Number, default: 0 },          // upload links issued (capped)
   assignedBy: { type: Id, ref: 'User', default: null },
 }, { timestamps: true })
