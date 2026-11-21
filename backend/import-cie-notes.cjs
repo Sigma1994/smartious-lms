@@ -484,6 +484,10 @@ async function main() {
   const mv = validateManifest(manifest);
   mv.warnings.forEach((w) => console.log('  WARN ' + w));
   if (mv.errors.length) { mv.errors.forEach((e) => console.log('  ERROR ' + e)); throw new Error(`Manifest has ${mv.errors.length} error(s); nothing was changed.`); }
+  // With SKIP_BOOKLET the booklet is not touched, so its Drive link may stay a placeholder.
+  if (flag('SKIP_BOOKLET') && manifest.booklet && Array.isArray(manifest.booklet.parts)) {
+    mv.missingDriveIds -= manifest.booklet.parts.filter((p) => p && parseDriveId(p.driveId) === null).length;
+  }
   if (mv.missingDriveIds) {
     const msg = `${mv.missingDriveIds} Drive id(s) are still placeholders.`;
     if (!DRY) throw new Error(msg + ' Fill them in first; nothing was changed.');
