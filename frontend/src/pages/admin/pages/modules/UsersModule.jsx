@@ -905,11 +905,49 @@ function UsersModule({ refreshKey, toast, setUserForm, setUserModal, openAddUser
       if (!fullName.includes(q) && !email.includes(q) && !adm.includes(q)) return false
     }
     if (roleFilter !== 'all' && u.role !== roleFilter) return false
-    if (statusFilter === 'active' && (u.isActive === false || u.mustChangePassword)) return false
+    if (statusFilter === 'active' && (u.isActive === false || u.mustChangePassword || isStaffPaused(u))) return false
+    if (statusFilter === 'paused' && !isStaffPaused(u)) return false
     if (statusFilter === 'pending' && !u.mustChangePassword) return false
     if (statusFilter === 'suspended' && u.isActive !== false) return false
     return true
   })
+
+  // Staff pause: the account stays, portal access stops until resumed
+  // or the return date passes.
+  const STAFF_ROLES = ['admin', 'dos', 'ops_manager', 'qa', 'accountant', 'sales', 'teacher']
+  const isStaffPaused = u => !!(STAFF_ROLES.includes(u.role) && u.staffPause?.active
+    && !(u.staffPause.endAt && new Date(u.staffPause.endAt).getTime() <= Date.now()))
+  const [pauseFor, setPauseFor] = useState(null)
+  const [pauseForm, setPauseForm] = useState({ reason: 'break', endAt: '', note: '' })
+  const [pauseBusy, setPauseBusy] = useState(false)
+
+  const openPause = (u) => { setPauseForm({ reason: 'break', endAt: '', note: '' }); setPauseFor(u) }
+  const submitPause = async () => {
+    if (!pauseFor) return
+    setPauseBusy(true)
+    try {
+      const { data } = await api.patch('/users/' + pauseFor._id + '/pause', {
+        reason: pauseForm.reason, note: pauseForm.note,
+        endAt: pauseForm.endAt ? pauseForm.endAt + 'T00:00:00+03:00' : null,
+      })
+      toast?.ok?.(data?.message || 'Paused.')
+      setPauseFor(null)
+      loadUsers()
+    } catch (e) {
+      toast?.error?.(e?.response?.data?.message || 'Could not pause the account.')
+    } finally { setPauseBusy(false) }
+  }
+  const handleResume = async (u) => {
+    const name = ((u.firstName || '') + ' ' + (u.lastName || '')).trim()
+    if (!window.confirm('Resume ' + name + '? They can sign in to the portal again straight away.')) return
+    try {
+      const { data } = await api.patch('/users/' + u._id + '/resume')
+      toast?.ok?.(data?.message || 'Resumed.')
+      loadUsers()
+    } catch (e) {
+      toast?.error?.(e?.response?.data?.message || 'Could not resume the account.')
+    }
+  }
 
   const handleReinstate = async (u) => {
     if (!window.confirm('Reinstate ' + (u.firstName || '') + ' ' + (u.lastName || '') + '? The student and any archived parents come back with full history, and a welcome back email is sent.')) return
@@ -1052,6 +1090,7 @@ function UsersModule({ refreshKey, toast, setUserForm, setUserModal, openAddUser
             <option value="active">Active</option>
             <option value="pending">Pending Login</option>
             <option value="suspended">Suspended</option>
+            <option value="paused">Paused staff</option>
             <option value="archived">Archived</option>
           </select>
           <input className="fi" placeholder="Search name, email, admission #..." value={search} onChange={e => setSearch(e.target.value)} style={{ width: 280, marginLeft: 'auto' }} />
@@ -1107,6 +1146,7 @@ function UsersModule({ refreshKey, toast, setUserForm, setUserModal, openAddUser
                       <td style={{ padding: '14px 16px' }}><PlanBadge p={u.plan || 'Basic'} /></td>
                       <td style={{ padding: '14px 16px' }}>
                         {u.archived ? <span style={{ display: 'inline-block', padding: '3px 10px', background: '#F3F4F6', color: '#6B7280', border: '1px solid #E5E7EB', borderRadius: 99, fontSize: 11, fontWeight: 700 }}>Archived</span> :
+                          isStaffPaused(u) ? <span title={(u.staffPause.endAt ? 'Returns ' + new Date(u.staffPause.endAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Africa/Nairobi' }) : 'No return date set') + (u.staffPause.note ? ' · ' + u.staffPause.note : '')} style={{ display: 'inline-block', padding: '3px 10px', background: '#FEF3C7', color: '#92400E', border: '1px solid #FDE68A', borderRadius: 99, fontSize: 11, fontWeight: 700, whiteSpace: 'nowrap' }}>Paused{u.staffPause.endAt ? ' to ' + new Date(u.staffPause.endAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'Africa/Nairobi' }) : ''}</span> :
                           u.isActive === false ? <span style={{ display: 'inline-block', padding: '3px 10px', background: '#FEE2E2', color: '#991B1B', border: '1px solid #FECACA', borderRadius: 99, fontSize: 11, fontWeight: 700 }}>Suspended</span> :
                           u.mustChangePassword ? <span style={{ display: 'inline-block', padding: '3px 10px', background: '#FEF3C7', color: TOKENS.accentAmber, border: '1px solid #FDE68A', borderRadius: 99, fontSize: 11, fontWeight: 700 }}>Pending Login</span> :
                           <span style={{ display: 'inline-block', padding: '3px 10px', background: '#DCFCE7', color: TOKENS.accentEmerald, border: '1px solid #86EFAC', borderRadius: 99, fontSize: 11, fontWeight: 700 }}>Active</span>
@@ -1126,6 +1166,11 @@ function UsersModule({ refreshKey, toast, setUserForm, setUserModal, openAddUser
                           {(u.role === 'student' || u.role === 'parent') && !u.archived && (
                             <button className="btn btn-g btn-sm" onClick={() => handleResetPassword(u)} title="Set a temporary password and show it to you">Reset password</button>
                           )}
+                          {STAFF_ROLES.includes(u.role) && !u.archived && u.isActive !== false && !u.isMainAdmin && (
+                            isStaffPaused(u)
+                              ? <button className="btn btn-sm" style={{ background: '#065F46', color: '#fff', border: 'none' }} onClick={() => handleResume(u)} title="Let this member of staff use the portal again">Resume</button>
+                              : <button className="btn btn-g btn-sm" onClick={() => openPause(u)} title="Keep the account but stop portal access for a while">Pause</button>
+                          )}
                           <button className="btn btn-g btn-sm" onClick={() => handleEdit(u)}>Edit</button>
                           <button className="btn btn-d btn-sm" onClick={() => handleDelete(u)}>Delete</button>
                         </div>
@@ -1137,6 +1182,37 @@ function UsersModule({ refreshKey, toast, setUserForm, setUserModal, openAddUser
             </table>
           </div>
         </PCard>
+      )}
+
+      {pauseFor && (
+        <div onClick={() => !pauseBusy && setPauseFor(null)} style={{ position: 'fixed', inset: 0, background: 'rgba(8,12,20,.5)', zIndex: 1000, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }}>
+          <div onClick={e => e.stopPropagation()} style={{ background: '#fff', borderRadius: 14, width: '100%', maxWidth: 460, padding: 24, boxShadow: '0 20px 60px rgba(8,12,20,.3)' }}>
+            <div style={{ fontFamily: '"Source Serif 4",Georgia,serif', fontSize: 20, fontWeight: 700, color: TOKENS.s900 }}>
+              Pause {((pauseFor.firstName || '') + ' ' + (pauseFor.lastName || '')).trim()}
+            </div>
+            <p style={{ fontSize: 13, color: TOKENS.s600, lineHeight: 1.6, margin: '8px 0 16px' }}>
+              The account, records and allocations are kept. They cannot sign in or use the portal until you resume them, or until the return date if you set one.
+            </p>
+            <label style={{ display: 'block', fontSize: 12, fontWeight: 700, color: TOKENS.s700, marginBottom: 4 }}>Reason</label>
+            <select className="fsel" value={pauseForm.reason} onChange={e => setPauseForm(f => ({ ...f, reason: e.target.value }))} style={{ width: '100%', marginBottom: 12 }}>
+              <option value="break">On break</option>
+              <option value="leave">On leave</option>
+              <option value="medical_leave">Medical leave</option>
+              <option value="review">Under review</option>
+              <option value="other">Other</option>
+            </select>
+            <label style={{ display: 'block', fontSize: 12, fontWeight: 700, color: TOKENS.s700, marginBottom: 4 }}>Return date (optional)</label>
+            <input type="date" className="fi" value={pauseForm.endAt} min={new Date(Date.now() + 86400000).toISOString().slice(0, 10)}
+              onChange={e => setPauseForm(f => ({ ...f, endAt: e.target.value }))} style={{ width: '100%', marginBottom: 4 }} />
+            <div style={{ fontSize: 11.5, color: TOKENS.s500, marginBottom: 12 }}>Access comes back by itself at the start of this day (Nairobi time). Leave empty to resume by hand.</div>
+            <label style={{ display: 'block', fontSize: 12, fontWeight: 700, color: TOKENS.s700, marginBottom: 4 }}>Note shown to them (optional)</label>
+            <textarea className="fi" rows={2} maxLength={500} value={pauseForm.note} onChange={e => setPauseForm(f => ({ ...f, note: e.target.value }))} style={{ width: '100%', resize: 'vertical' }} />
+            <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', marginTop: 18 }}>
+              <button className="btn btn-g btn-sm" disabled={pauseBusy} onClick={() => setPauseFor(null)}>Cancel</button>
+              <button className="btn btn-p btn-sm" disabled={pauseBusy} onClick={submitPause}>{pauseBusy ? 'Pausing...' : 'Pause account'}</button>
+            </div>
+          </div>
+        </div>
       )}
     </>
   )

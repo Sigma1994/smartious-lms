@@ -220,6 +220,17 @@ const userSchema = new mongoose.Schema({
   breakEnd:       { type: Date, default: null },
   breakNote:      { type: String, default: '' },
   breakBlocksAccess: { type: Boolean, default: false }, // true only when the pause suspends portal access (e.g. fee hold)
+  // ── Staff pause ────────────────────────────────────────
+  // Staff on a break keep their account but cannot use the portal until
+  // the pause is lifted or endAt passes (lib/staffPause.js).
+  staffPause: {
+    active:  { type: Boolean, default: false },
+    reason:  { type: String, enum: ['break', 'leave', 'medical_leave', 'review', 'other', ''], default: '' },
+    note:    { type: String, default: '' },
+    startAt: { type: Date, default: null },
+    endAt:   { type: Date, default: null },
+    by:      { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
+  },
   isDemo: { type: Boolean, default: false }, // PHASE 3: Protect main admin from deletion
   isMainAdmin: { type: Boolean, default: false }, // PHASE 3: Protect main admin from deletion
   isOnLeave: { type: Boolean, default: false }, // Teacher on approved leave (their students stay with them; lessons in the leave are cancelled)

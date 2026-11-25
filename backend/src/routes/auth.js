@@ -82,6 +82,20 @@ router.post('/login', async (req, res) => {
     if (!match)
       return res.status(401).json({ success: false, message: 'Invalid email or password.' });
 
+    // Checked after the password, so only the account holder learns of it.
+    {
+      const { isPaused, pauseInfo } = require('../lib/staffPause');
+      if (isPaused(user)) {
+        const until = user.staffPause.endAt
+          ? ' until ' + new Date(user.staffPause.endAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Africa/Nairobi' })
+          : '';
+        return res.status(403).json({
+          success: false, code: 'ACCOUNT_PAUSED', pause: pauseInfo(user),
+          message: 'Your account is paused' + until + '. Please contact the administrator.',
+        });
+      }
+    }
+
     const token = jwt.sign({ id: user._id, role: user.role }, JWT_SECRET, { expiresIn: JWT_EXPIRES });
 
     const userOut = user.toObject();
