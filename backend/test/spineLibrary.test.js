@@ -41,3 +41,13 @@ test('American curriculum Bible has a survey scheme', async () => {
   assert.strictEqual(new Set(codes).size, codes.length)
   assert.strictEqual(await librarySpine('American', 'Algebra I'), null)
 })
+
+test('Cambridge Primary Spanish has a Stages 1-6 scheme', async () => {
+  const sp = await librarySpine('CambridgePrimary', 'Spanish')
+  assert.ok(sp && /Cambridge Primary Spanish/.test(sp.source) && sp.topics.length === 24)
+  const subs = sp.topics.flatMap(t => t.subtopics)
+  assert.strictEqual(subs.length, 102)
+  assert.strictEqual(new Set(subs.map(x => x.code)).size, 102)
+  assert.strictEqual(new Set(sp.topics.map(t => t.topic)).size, 24)
+  for (let n = 1; n <= 6; n++) assert.strictEqual(sp.topics.filter(t => t.topic.startsWith('Stage ' + n + ' ')).length, 4)
+})

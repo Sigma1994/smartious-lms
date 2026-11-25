@@ -1,4 +1,5 @@
 import { KISWAHILI_PRIMARY, KISWAHILI_LOWER_SECONDARY, KISWAHILI_A_LEVEL, KISWAHILI_SOURCES, KISWAHILI_MATCH } from './spineKiswahili.js'
+import { SPANISH_PRIMARY, SPANISH_SOURCES, SPANISH_MATCH } from './spineSpanish.js'
 export const IGCSE_MATHS_0580 = [
   { topic: 'Unit 1 · Number & Arithmetic', code: 'U1', subtopics: [
     { name: 'Types of Number, Factors, Multiples & Prime Factorization', code: '001', suggestedLessons: 1 },
@@ -8109,6 +8110,7 @@ export const IPRIMARY_LIBRARY = [
 
 export const PRIMARY_LIBRARY = [
   { match: KISWAHILI_MATCH, const_: KISWAHILI_PRIMARY, source: 'Cambridge Primary Kiswahili \u2014 ' + KISWAHILI_SOURCES.primary },
+  { match: SPANISH_MATCH, const_: SPANISH_PRIMARY, source: 'Cambridge Primary Spanish \u2014 ' + SPANISH_SOURCES.primary },
   // Cambridge Primary, Stages 1-6 at lesson level. The previous entries
   // pointed at all-stage outlines that compressed six years into 24-110
   // lessons — too coarse to file a question against.
