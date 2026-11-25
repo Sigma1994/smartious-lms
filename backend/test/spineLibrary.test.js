@@ -31,3 +31,13 @@ test('Edexcel IGCSE Global Citizenship and Italian, and Kenya CBE Art and Design
   const phy = await librarySpine('KenyaCBE', 'Physics')
   assert.ok(phy && /Physics/.test(phy.source))
 })
+
+test('American curriculum Bible has a survey scheme', async () => {
+  const b = await librarySpine('American', 'Bible')
+  assert.ok(b && /Bible/.test(b.source) && b.topics.length === 12)
+  const lessons = b.topics.reduce((n, t) => n + t.subtopics.length, 0)
+  assert.strictEqual(lessons, 95)
+  const codes = b.topics.flatMap(t => t.subtopics.map(x => x.code))
+  assert.strictEqual(new Set(codes).size, codes.length)
+  assert.strictEqual(await librarySpine('American', 'Algebra I'), null)
+})
