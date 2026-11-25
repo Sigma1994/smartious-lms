@@ -287,6 +287,7 @@ const ALL_SUBJECTS = [
   { curriculum:'American', subjectName:'AP Computer Science',         category:'Technology' },
   { curriculum:'American', subjectName:'Psychology',                  category:'Humanities' },
   { curriculum:'American', subjectName:'Sociology',                   category:'Humanities' },
+  { curriculum:'American', subjectName:'Bible',                       category:'Humanities' },
   { curriculum:'American', subjectName:'Art',                         category:'Arts' },
   { curriculum:'American', subjectName:'Music',                       category:'Arts' },
   { curriculum:'American', subjectName:'Physical Education',          category:'Physical Education' },

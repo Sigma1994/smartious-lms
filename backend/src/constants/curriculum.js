@@ -250,6 +250,7 @@ const SUBJECTS = [
   { id: 'world_history',       name: 'World History',              category: 'Humanities', availableIn: ['IBDP', 'American', 'Canadian'] },
   { id: 'ap_world_history',    name: 'AP World History',           category: 'Humanities', availableIn: ['American'] },
   { id: 'ap_us_history',       name: 'AP US History',              category: 'Humanities', availableIn: ['American'] },
+  { id: 'bible',               name: 'Bible',                      category: 'Humanities', availableIn: ['American'] },
   { id: 'civics',              name: 'Civics & Government',        category: 'Humanities', availableIn: ['American', 'Canadian'] },
 
   // ── BUSINESS & SOCIAL SCIENCES ────────────────────────

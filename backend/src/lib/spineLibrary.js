@@ -21,6 +21,7 @@ const LIBRARY_FOR = {
   EdexcelPrimary: 'IPRIMARY_LIBRARY', EdexcelLowerSec: 'ILOWER_SEC_LIBRARY',
   IBPYP: 'PYP_LIBRARY', IBMYP: 'MYP_LIBRARY', IBDP: 'IBDP_LIBRARY',
   KenyaCBE: 'CBE_LIBRARY', KCSE: 'KCSE_LIBRARY',
+  American: 'AMERICAN_LIBRARY',
 }
 
 let mod = null
