@@ -189,6 +189,7 @@ const ALL_SUBJECTS = [
   { curriculum:'CambridgePrimary', subjectName:'Physical Education',  category:'Physical Education' },
   { curriculum:'CambridgePrimary', subjectName:'French',              category:'Languages' },
   { curriculum:'CambridgePrimary', subjectName:'Kiswahili',           category:'Languages' },
+  { curriculum:'CambridgePrimary', subjectName:'Spanish',             category:'Languages' },
 
   // ── EdexcelPrimary (iPrimary) ────────────────────────────
   // Core iPrimary subjects are set up with the curriculum; Kiswahili is
