@@ -1,5 +1,6 @@
 const jwt  = require('jsonwebtoken');
 const User = require('../models/User');
+const { isPaused, pauseInfo } = require('../lib/staffPause');
 
 const JWT_SECRET = process.env.JWT_SECRET;
 
@@ -46,6 +47,15 @@ const auth = async (req, res, next) => {
     if (!user.isActive) {
       authLog(req, 'account deactivated: ' + user.email);
       return res.status(403).json({ success: false, message: 'Account deactivated.' });
+    }
+
+    // A paused member of staff keeps their account but is not let in.
+    if (isPaused(user)) {
+      authLog(req, 'staff account paused: ' + user.email);
+      return res.status(403).json({
+        success: false, code: 'ACCOUNT_PAUSED',
+        message: 'This account is paused.', pause: pauseInfo(user),
+      });
     }
 
     // ── Pause enforcement (session layer) ───────────────────

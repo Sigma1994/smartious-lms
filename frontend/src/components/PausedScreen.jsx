@@ -11,6 +11,7 @@ const TYPE_LABELS = {
   holiday: 'Holiday', mid_term_break: 'Mid-term break', end_term_break: 'End-term break',
   summer_break: 'Summer break', medical_leave: 'Medical leave',
   fee_hold: 'Fee payment hold', other: 'Account hold',
+  break: 'On break', leave: 'On leave', review: 'Under review',
 }
 
 const fmtDate = d => {
@@ -28,6 +29,7 @@ export default function PausedScreen() {
   const isFee = type === 'fee_hold'
   const expected = fmtDate(pause?.expectedEnd)
   const students = pause?.students || []
+  const isStaff = pause?.role === 'staff'
 
   const signOut = () => {
     localStorage.removeItem('sm_token')
@@ -53,7 +55,9 @@ export default function PausedScreen() {
           )}
 
           <p style={{ fontSize: 15, color: '#374151', lineHeight: 1.7, margin: '0 0 10px' }}>
-            {isFee
+            {isStaff
+              ? 'Your staff account is paused and portal access is suspended for now. Your account, records and allocations are kept exactly as they are.'
+              : isFee
               ? 'This account is on hold pending fee payment. Access will be restored as soon as payment is confirmed by our accounts office.'
               : 'This account is on a scheduled pause and portal access is suspended for its duration. All progress, records and materials are safe and will be exactly as you left them.'}
           </p>
@@ -69,7 +73,7 @@ export default function PausedScreen() {
           )}
 
           <p style={{ fontSize: 13.5, color: '#6B7280', lineHeight: 1.7, margin: '16px 0 24px', fontFamily: '"DM Sans",system-ui,sans-serif' }}>
-            Questions or ready to resume? Contact us at <strong>hello@smartioushomeschool.com</strong> or <strong>+254 745 021 212</strong>{isFee ? ' (M-Pesa Paybill 745021)' : ''}.
+            {isStaff ? 'Questions or ready to return? Contact the administrator at' : 'Questions or ready to resume? Contact us at'} <strong>hello@smartioushomeschool.com</strong> or <strong>+254 745 021 212</strong>{isFee ? ' (M-Pesa Paybill 745021)' : ''}.
           </p>
 
           <button onClick={signOut} style={{ background: '#7D1025', color: '#fff', border: 'none', padding: '11px 26px', borderRadius: 8, fontSize: 14, fontWeight: 700, cursor: 'pointer', fontFamily: '"DM Sans",system-ui,sans-serif' }}>

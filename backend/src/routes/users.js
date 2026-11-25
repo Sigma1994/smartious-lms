@@ -1011,6 +1011,7 @@ router.patch('/:id', auth, requireRole('admin','ops_manager'), async (req, res) 
     }
 
     delete req.body.password;
+    delete req.body.staffPause;   // only through /pause and /resume
 
     const newRole = req.body.role || target.role;
     validateRoleFields(req.body, newRole, { creating: false });
@@ -1101,6 +1102,50 @@ router.patch('/:id', auth, requireRole('admin','ops_manager'), async (req, res) 
     }
 
     res.json({ success: true, user: safe });
+  } catch (e) {
+    res.status(e.status || 500).json({ success: false, message: e.message });
+  }
+});
+
+// PATCH /api/users/:id/pause — pause a staff account: the account and its
+// records stay, portal access stops until resumed or the return date passes.
+router.patch('/:id/pause', auth, requireRole('admin', 'ops_manager'), async (req, res) => {
+  try {
+    const { pauseRefusal, cleanPause } = require('../lib/staffPause');
+    const user = await User.findById(req.params.id);
+    if (!user) return res.status(404).json({ success: false, message: 'User not found' });
+    const no = pauseRefusal(req.user, user);
+    if (no) return res.status(400).json({ success: false, message: no });
+    user.staffPause = cleanPause(req.body, req.user._id);
+    await user.save();
+    let activeAllocations = 0;
+    try { activeAllocations = await require('../models/Allocation').countDocuments({ teacherId: user._id, status: 'Active' }); } catch (e) { /* count is a courtesy */ }
+    const name = `${user.firstName || ''} ${user.lastName || ''}`.trim();
+    console.log(`[staff pause] ${user.email} paused by ${req.user.email}`);
+    const safe = user.toObject(); delete safe.password;
+    res.json({
+      success: true, user: safe, activeAllocations,
+      message: `${name} is paused and cannot use the portal.`
+        + (activeAllocations ? ` They still have ${activeAllocations} active student allocation${activeAllocations === 1 ? '' : 's'}: arrange cover for their classes.` : ''),
+    });
+  } catch (e) {
+    res.status(e.status || 500).json({ success: false, message: e.message });
+  }
+});
+
+// PATCH /api/users/:id/resume — lift a staff pause.
+router.patch('/:id/resume', auth, requireRole('admin', 'ops_manager'), async (req, res) => {
+  try {
+    const { pauseRefusal, CLEARED } = require('../lib/staffPause');
+    const user = await User.findById(req.params.id);
+    if (!user) return res.status(404).json({ success: false, message: 'User not found' });
+    const no = pauseRefusal(req.user, user);
+    if (no) return res.status(400).json({ success: false, message: no });
+    user.staffPause = { ...CLEARED };
+    await user.save();
+    console.log(`[staff pause] ${user.email} resumed by ${req.user.email}`);
+    const safe = user.toObject(); delete safe.password;
+    res.json({ success: true, user: safe, message: `${`${user.firstName || ''} ${user.lastName || ''}`.trim()} can use the portal again.` });
   } catch (e) {
     res.status(e.status || 500).json({ success: false, message: e.message });
   }
