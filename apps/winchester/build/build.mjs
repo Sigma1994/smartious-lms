@@ -55,7 +55,7 @@ const footer = `<footer><div class="wrap">
   <div class="flinks">
     <a href="/tuition">Tuition</a> · <a href="/languages">Languages</a> · <a href="/test-prep">Test prep</a> · <a href="/tutors">Tutors by city</a> · <a href="/fees">Fees</a> · <a href="/countries">Countries</a> · <a href="/blog">Blog</a> · <a href="/teach">Teach with us</a><br>
     WhatsApp <a href="https://wa.me/254745021212">+254 745 021 212</a> · <a href="mailto:hello@smartioushomeschool.com">hello@smartioushomeschool.com</a><br>
-    <small>Winchester Tuition &amp; Languages is a service of Smartious Edtech, Nairobi. It is not connected with Winchester College or the University of Winchester.</small>
+    <small>Winchester Tuition &amp; Languages is part of Smartious Edtech.</small>
   </div>
 </div></footer>`
 
