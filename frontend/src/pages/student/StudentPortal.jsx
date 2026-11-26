@@ -31,6 +31,7 @@ import ClubsHub from '../../components/ClubsHub.jsx'
 import QuizGame from './QuizGame.jsx'
 import AchievementTab from './AchievementTab.jsx'
 import IbWorkspace from '../../components/ib/IbWorkspace.jsx'
+import ReviewPrompt from '../../components/ReviewPrompt.jsx'
 import { programmeOf as ibProgrammeOf } from '../../data/ib.js'
 import StudentDashboard from './StudentDashboard.jsx'
 import SubjectIcon from '../../components/SubjectIcon.jsx'
@@ -1690,6 +1691,7 @@ export default function StudentPortal() {
           {page === 'practice' && <PracticeTab user={user} toast={toast} goTo={goTo} />}
           {page === 'homework' && <HomeworkTab user={user} toast={toast} />}
           {page === 'ib' && <IbWorkspace mode="student" toast={toast} />}
+          <ReviewPrompt role="student" />
 
           {/* ════════════════════════════════════════════
               EXAMS

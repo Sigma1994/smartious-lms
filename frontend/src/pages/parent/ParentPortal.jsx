@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback, Component } from 'react'
 import IbWorkspace from '../../components/ib/IbWorkspace.jsx'
+import ReviewPrompt from '../../components/ReviewPrompt.jsx'
 import CommunityChatView from '../../components/CommunityChat.jsx'
 import AnnouncementsStrip from '../../components/AnnouncementsStrip.jsx'
 import { LessonPlan } from '../../components/lessons/LessonPlan.jsx'
@@ -300,6 +301,7 @@ export default function ParentPortal() {
           </div>
         </div>
 
+        <ReviewPrompt role="parent" />
         {/* Content */}
         <div key={isMobile ? page : undefined} className={isMobile ? 'sm-page-in' : undefined} style={{ flex:1, overflowY:'auto', WebkitOverflowScrolling:'touch', padding:isMobile?'16px 14px calc(96px + env(safe-area-inset-bottom))':'24px 28px', maxWidth:1400, margin:'0 auto', width:'100%', boxSizing:'border-box', animation:isMobile?undefined:'fadeIn .25s ease' }}>
           {kidsError && !selectedChild ? (
