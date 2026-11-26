@@ -349,3 +349,29 @@ export function approx(amountUsd, currency, rates) {
   const step = v >= 1000000 ? 10000 : v >= 100000 ? 1000 : v >= 10000 ? 100 : v >= 1000 ? 10 : 1
   return money(roundTo(v, step), currency)
 }
+
+/**
+ * The starting fee to state for a country, by its name: the Primary fee on
+ * that country's list. Used where a page quotes one figure (structured
+ * data, static pages), so it always agrees with the calculator.
+ */
+export function startingOffer(countryName) {
+  const country = COUNTRIES.find(c => c.name.toLowerCase() === String(countryName || '').trim().toLowerCase())
+  const list = PRICE_LISTS[(country && country.list) || 'international']
+  const term = list.term.primary
+  if (list.currency === 'USD') {
+    const month = Math.round(term / 3)
+    return { price: month, currency: 'USD', unitCode: 'MON', unitText: 'month',
+      text: 'From USD ' + month.toLocaleString('en-US') + '/month for Primary, payable termly; varies by curriculum and level' }
+  }
+  return { price: term, currency: list.currency, unitCode: null, unitText: 'term',
+    text: 'From ' + money(term, list.currency) + ' a term for Primary, payable termly; varies by curriculum and level' }
+}
+
+/** The same, as a schema.org Offer. */
+export function startingOfferLd(countryName) {
+  const o = startingOffer(countryName)
+  const spec = { '@type': 'UnitPriceSpecification', price: o.price, priceCurrency: o.currency, unitText: o.unitText }
+  if (o.unitCode) spec.unitCode = o.unitCode
+  return { '@type': 'Offer', price: o.price, priceCurrency: o.currency, description: o.text, priceSpecification: spec }
+}

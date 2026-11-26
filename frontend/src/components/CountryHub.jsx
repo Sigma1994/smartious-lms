@@ -20,6 +20,7 @@
    data file and Smartious renders the full hub automatically.
 ═══════════════════════════════════════════════════════════════════ */
 
+import { startingOfferLd } from '../data/fees.js'
 import CountryArtHero from './CountryArtHero.jsx'
 import { imageExists } from '../data/generated/publicImages.js'
 import GoogleReviews from './GoogleReviews.jsx'
@@ -104,11 +105,7 @@ function CountryHub({
         'areaServed': cities.length
           ? cities.map(c => ({ '@type':'Place','name': [c.name, c.county].filter(Boolean).join(', ') }))
           : { '@type':'Country','name': country.name },
-        'offers': {
-          '@type':'Offer', 'price': 423, 'priceCurrency':'USD',
-          'description':'From USD 423/month for Primary, payable termly; varies by curriculum and level',
-          'priceSpecification': { '@type':'UnitPriceSpecification', 'price': 423, 'priceCurrency':'USD', 'unitCode':'MON', 'unitText':'month' },
-        },
+        'offers': startingOfferLd(country.name),
       })}}/>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
         '@context':'https://schema.org','@type':'BreadcrumbList',

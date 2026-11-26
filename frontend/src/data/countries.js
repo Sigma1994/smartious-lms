@@ -1374,7 +1374,7 @@ export const COUNTRIES = [
         {
           mode: 'Homeschool · In-Person · Nairobi',
           plans: [
-            { name: 'Primary', who: 'Grades 1-6 · tutor visits your home · paid termly', usd: 'from 423/month', kes: '≈ KSh 54,600 (Oct 2026 rate)' },
+            { name: 'Primary', who: 'Grades 1-6 · tutor visits your home · paid termly', price: 'Fee confirmed after assessment', usd: 'from 423/month' },
             { name: 'Secondary, IGCSE, A-Level / IB', who: 'Varies by curriculum and level · paid termly', usd: 'on assessment' },
           ],
         },

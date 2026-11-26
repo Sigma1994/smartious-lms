@@ -389,7 +389,7 @@ const ENROLMENT_DATA = {
     description: 'Cambridge IGCSE, Cambridge International AS & A-Levels, and Cambridge Primary / Lower Secondary. Globally recognised by universities worldwide.',
     examBoard: 'Cambridge International Examinations (CIE)',
     levels: [
-      { id:'primary',     label:'Cambridge Primary',         years:'Year 1–6',   ages:'Ages 5–11',   feeFrom:'From USD 423/mo', feeRef:'Primary Homeschool tier' },
+      { id:'primary',     label:'Cambridge Primary',         years:'Year 1–6',   ages:'Ages 5–11',   feeFrom:'Fees by country', feeRef:'Primary Homeschool tier' },
       { id:'lowersec',    label:'Cambridge Lower Secondary', years:'Year 7–9',   ages:'Ages 11–14',  feeFrom:'Fees vary by curriculum and level', feeRef:'Junior Secondary tier' },
       { id:'igcse',       label:'Cambridge IGCSE',           years:'Year 10–11', ages:'Ages 14–16',  feeFrom:'Fees vary by curriculum and level', feeRef:'IGCSE tier · Most Popular' },
       { id:'alevel',      label:'Cambridge A-Level',         years:'Year 12–13', ages:'Ages 16–19',  feeFrom:'Fees vary by curriculum and level', feeRef:'A-Level tier · up to 4 subjects' },
@@ -411,7 +411,7 @@ const ENROLMENT_DATA = {
     description: 'IB Middle Years Programme (MYP) and IB Diploma Programme (DP). The most rigorous internationally recognised pathway.',
     examBoard: 'International Baccalaureate Organization (IBO)',
     levels: [
-      { id:'pyp',     label:'IB Primary Years (PYP)',  years:'Year 1–6',     ages:'Ages 5–11',   feeFrom:'From USD 423/mo', feeRef:'Primary Homeschool tier' },
+      { id:'pyp',     label:'IB Primary Years (PYP)',  years:'Year 1–6',     ages:'Ages 5–11',   feeFrom:'Fees by country', feeRef:'Primary Homeschool tier' },
       { id:'myp_1_3', label:'IB MYP Years 1–3',         years:'Grade 6–8',    ages:'Ages 11–14',  feeFrom:'Fees vary by curriculum and level', feeRef:'Junior Secondary tier' },
       { id:'myp_4_5', label:'IB MYP Years 4–5',         years:'Grade 9–10',   ages:'Ages 14–16',  feeFrom:'Fees vary by curriculum and level', feeRef:'IGCSE-equivalent tier' },
       { id:'dp',      label:'IB Diploma Programme',     years:'Grade 11–12',  ages:'Ages 16–19',  feeFrom:'Fees vary by curriculum and level', feeRef:'IB Diploma tier · 6 subjects + TOK / EE / CAS' },
@@ -423,9 +423,9 @@ const ENROLMENT_DATA = {
     description: 'Kenyan national curriculum following KICD standards. Pre-Primary through Senior School.',
     examBoard: 'Kenya National Examinations Council (KNEC)',
     levels: [
-      { id:'pp',          label:'Pre-Primary',            years:'PP1–PP2',         ages:'Ages 4–6',   feeFrom:'From USD 423/mo', feeRef:'Primary tier' },
-      { id:'lower',       label:'Lower Primary',          years:'Grade 1–3',       ages:'Ages 6–9',   feeFrom:'From USD 423/mo', feeRef:'Primary tier' },
-      { id:'upper',       label:'Upper Primary',          years:'Grade 4–6',       ages:'Ages 9–12',  feeFrom:'From USD 423/mo', feeRef:'Primary tier' },
+      { id:'pp',          label:'Pre-Primary',            years:'PP1–PP2',         ages:'Ages 4–6',   feeFrom:'Fees by country', feeRef:'Primary tier' },
+      { id:'lower',       label:'Lower Primary',          years:'Grade 1–3',       ages:'Ages 6–9',   feeFrom:'Fees by country', feeRef:'Primary tier' },
+      { id:'upper',       label:'Upper Primary',          years:'Grade 4–6',       ages:'Ages 9–12',  feeFrom:'Fees by country', feeRef:'Primary tier' },
       { id:'jss',         label:'Junior Secondary',       years:'Grade 7–9',       ages:'Ages 12–14', feeFrom:'Fees vary by curriculum and level', feeRef:'Junior Secondary tier' },
       { id:'sss',         label:'Senior Secondary',       years:'Grade 10–12',     ages:'Ages 14–17', feeFrom:'Fees vary by curriculum and level', feeRef:'Senior tier' },
     ],
@@ -436,7 +436,7 @@ const ENROLMENT_DATA = {
     description: 'American High School Diploma with Advanced Placement (AP) courses. Recognised by US universities and increasingly internationally.',
     examBoard: 'College Board (AP) and Smartious-issued transcripts',
     levels: [
-      { id:'elem',  label:'Elementary',     years:'K–5',     ages:'Ages 5–11',   feeFrom:'From USD 423/mo', feeRef:'Primary tier' },
+      { id:'elem',  label:'Elementary',     years:'K–5',     ages:'Ages 5–11',   feeFrom:'Fees by country', feeRef:'Primary tier' },
       { id:'mid',   label:'Middle School',  years:'Grade 6–8',  ages:'Ages 11–14',  feeFrom:'Fees vary by curriculum and level', feeRef:'Junior Secondary tier' },
       { id:'hs',    label:'High School',    years:'Grade 9–12', ages:'Ages 14–18',  feeFrom:'Fees vary by curriculum and level', feeRef:'High School tier' },
       { id:'ap',    label:'AP Courses',     years:'Grade 11–12', ages:'Ages 16–18', feeFrom:'Fees vary by curriculum and level', feeRef:'AP Subject add-on' },
@@ -1643,8 +1643,8 @@ const PAGE_META = {
     desc: 'One-to-one tuition in Nairobi, at home or online: IGCSE, A-Level, IB, Edexcel, American and CBC with qualified specialists. Online USD 15/hour.',
   },
   'homeschool': {
-    title: 'Online Homeschool, Live Classes from USD 423/month',
-    desc: 'A full homeschool with live lessons from qualified teachers, a structured curriculum and reports. From USD 423/month (Primary). January 2027 intake.',
+    title: 'Online Homeschool with Live Classes | Smartious',
+    desc: 'A full homeschool with live lessons from qualified teachers, a structured curriculum and reports. Fees for your country in our fee calculator. January 2027 intake.',
   },
   'tuition': {
     title: 'Online Tutors from USD 15/hour | IGCSE, A-Level, IB',
@@ -1719,8 +1719,8 @@ const PAGE_META = {
     desc: 'The language we teach in, how we support students learning English, and how we value every family’s languages.',
   },
   home: {
-    title: 'Online School & Homeschool from USD 423/month | Smartious',
-    desc: 'Accredited online homeschool with live classes: Cambridge IGCSE, A-Level, IB, Edexcel and American. From USD 423/month. January 2027 intake: apply now.',
+    title: 'Online School & Homeschool, Live Classes | Smartious',
+    desc: 'Accredited online homeschool with live classes: Cambridge IGCSE, A-Level, IB, Edexcel and American. Fees by country in our calculator. January 2027 intake: apply now.',
   },
   'homeschooling-malaysia': {
     title: 'Online School, Virtual School & Homeschool Malaysia | Cambridge IGCSE, A-Level, IB, OSSD — Smartious',
@@ -2056,7 +2056,7 @@ const PAGE_META = {
   },
   curricula: {
     title: 'Curricula: IGCSE, A-Level, IB, Edexcel & CBC | Smartious',
-    desc: 'Cambridge IGCSE and A-Level, IB, Pearson Edexcel, British, American and Kenya CBC, taught in live classes by specialists. From USD 423/month.',
+    desc: 'Cambridge IGCSE and A-Level, IB, Pearson Edexcel, British, American and Kenya CBC, taught in live classes by specialists.',
   },
   services: {
     title: 'Services: Homeschool, Online School & Tuition | Smartious',
@@ -2083,12 +2083,12 @@ const PAGE_META = {
     desc: 'How Saskatchewan home-based education funding works, and how families use it alongside live online Cambridge IGCSE and A-Level classes with Smartious.',
   },
   pricing: {
-    title: 'Fees 2026–27: from USD 423/month | Smartious',
-    desc: 'Online school fees from USD 423/month for Primary, payable termly; they vary by curriculum and level. Tuition USD 15/hour. January 2027 intake.',
+    title: 'Fees: Fee Calculator by Country | Smartious',
+    desc: 'Work out online school and homeschool fees for your country and your child\'s level with the Smartious fee calculator. Sibling discounts included. January 2027 intake.',
   },
   programs: {
     title: 'Programmes: Homeschool, Tuition, IUFP & Study Abroad',
-    desc: 'Live online homeschooling from USD 423/month, one-to-one tuition at USD 15/hour, the IUFP and study-abroad placement support from Smartious.',
+    desc: 'Live online homeschooling, one-to-one tuition, the IUFP and study-abroad placement support from Smartious.',
   },
   activities: {
     title: 'Student Activities, Sports & Enrichment — Smartious Homeschool',
@@ -2100,7 +2100,7 @@ const PAGE_META = {
   },
   faq: {
     title: 'FAQ: Fees, Live Classes & Enrolment | Smartious',
-    desc: 'Answers about homeschooling with Smartious: fees from USD 423/month, live classes, curricula, the January 2027 intake, tutors and examinations.',
+    desc: 'Answers about homeschooling with Smartious: fees, live classes, curricula, the January 2027 intake, tutors and examinations.',
   },
   blog: {
     title: 'Blog & Resources | Homeschooling & Curricula — Smartious',
@@ -2140,7 +2140,7 @@ const TERMS_OF_SERVICE = [
   {h:'1. About these terms',p:'These Terms of Service ("Terms") govern your use of smartioushomeschool.com and any educational services provided by Smartious E-School Ltd ("Smartious"). By enrolling a student, creating an account, or using any part of our website or services, you agree to these Terms. If you do not agree, please do not use our services.'},
   {h:'2. Eligibility',p:'To enrol a student, you must be the student\'s parent or legal guardian and at least 18 years old. Students under 18 cannot create an account without parental consent. We reserve the right to verify identity at any stage, particularly before releasing academic records or issuing predicted grades.'},
   {h:'3. Enrolment and assessment',p:'Enrolment begins when you submit an assessment request. If it is accepted, you pay the USD 45 assessment fee before the placement assessment is scheduled. The assessment fee is not refundable once the placement test has been served. We aim to match a tutor within 48 working hours of a completed assessment.'},
-  {h:'4. Fees and payment',p:'All fees are stated in US Dollars. Local currency equivalents (e.g. KES for Kenyan families) are shown for convenience but the dollar price is the contractual amount. Online school and homeschool fees start from USD 423 per month for Primary and vary by curriculum and level; the fee for each student is confirmed in writing after the assessment. Fees are payable termly in advance. One-to-one tuition is USD 15 per hour. Examination board fees are separate. Payments are processed via Paystack. We accept M-Pesa, Visa, Mastercard, bank transfer, and Apple Pay.'},
+  {h:'4. Fees and payment',p:'Fees depend on the country the student lives in, the curriculum and the level. Families living in Kenya, Uganda and Tanzania are quoted and invoiced in their own shillings; families in every other country are quoted and invoiced in US Dollars, and any amount shown in another currency is an approximate conversion for convenience. The fee calculator on our fees page shows the fees for each country. The fee for each student is confirmed in writing after the assessment, and that written confirmation is the contractual amount. Fees are payable termly in advance. One-to-one tuition is USD 15 per hour. Examination board fees are separate. Payments are processed via Paystack. We accept M-Pesa, Visa, Mastercard, bank transfer, and Apple Pay.'},
   {h:'5. Cancellation and refunds',p:'Fees are non-refundable once the student\'s assessment has been done, the timetable has been created and lessons have started. This applies to the whole term paid for. If you cancel in writing before that point, we refund tuition paid in advance, less the assessment fee once the assessment has been served. To withdraw at the end of a term, tell us in writing before the next term\'s invoice is due; no further fees will then be charged.'},
   {h:'6. Your obligations',p:'You agree to: (i) provide accurate information when enrolling; (ii) ensure your child attends scheduled lessons or gives reasonable notice for cancellations; (iii) provide a safe, supervised environment for home-visit tuition in Nairobi; (iv) treat Smartious staff, tutors, and our digital platforms with respect; (v) not share your portal login credentials with anyone outside your household; (vi) not record, reproduce, or redistribute our teaching materials or live lessons without written permission.'},
   {h:'7. Our obligations',p:'Smartious will: (i) deliver lessons, materials, and assessments as described in your enrolment package; (ii) provide qualified, background-checked tutors; (iii) keep academic records for at least 7 years; (iv) issue progress reports as specified in your plan; (v) communicate any material changes at least 30 days in advance; (vi) act in the student\'s best academic interests at all times.'},
@@ -5851,8 +5851,8 @@ export default function LandingPage() {
                 <span>for <em>IGCSE, A-Level,</em></span>
                 <span><em>IB, American &amp; CBC</em> Students</span>
               </h1>
-              <p className="h-sub h-sub-short">Live classes with qualified teachers. 1-on-1 tuition <strong style={{color:V.gold3}}>from USD 15/hour</strong> · full programmes <strong style={{color:V.gold3}}>from USD 423/month</strong>.</p>
-              <p className="h-sub h-sub-long">Live classes. Qualified teachers. Internationally recognised qualifications. Smartious is an accredited online school and homeschool provider delivering Cambridge IGCSE, A-Level, Pearson Edexcel, IB Diploma, Kenya CBC and American Curriculum — taught online by specialists serving families across Kenya, the UAE, UK, Canada and more than 40 countries worldwide. <strong style={{color:V.gold3}}>From USD 15/hour</strong> for 1-on-1 tuition · <strong style={{color:V.gold3}}>from USD 423/month</strong> for full homeschool programmes.</p>
+              <p className="h-sub h-sub-short">Live classes with qualified teachers. 1-on-1 tuition <strong style={{color:V.gold3}}>from USD 15/hour</strong> · full programmes <strong style={{color:V.gold3}}>priced for your country</strong>.</p>
+              <p className="h-sub h-sub-long">Live classes. Qualified teachers. Internationally recognised qualifications. Smartious is an accredited online school and homeschool provider delivering Cambridge IGCSE, A-Level, Pearson Edexcel, IB Diploma, Kenya CBC and American Curriculum — taught online by specialists serving families across Kenya, the UAE, UK, Canada and more than 40 countries worldwide. <strong style={{color:V.gold3}}>From USD 15/hour</strong> for 1-on-1 tuition · <strong style={{color:V.gold3}}>fees set for your country</strong> for full homeschool programmes.</p>
               <div className="h-act">
                 <a className="btn-p lp-btnlink" href={'/assessment'} onClick={linkClick(() => nav('/assessment'))}
                   style={{padding:'18px 36px',fontSize:16,fontWeight:800,borderRadius:10,boxShadow:'0 8px 24px rgba(201,151,58,.35)',transition:'all .18s ease'}}
@@ -5900,7 +5900,7 @@ export default function LandingPage() {
               { '@type': 'Question', 'name': 'What is Smartious Homeschool?',
                 'acceptedAnswer': { '@type': 'Answer', 'text': 'Smartious Homeschool & eSchool is an accredited international online school founded in Nairobi in 2018. We deliver Cambridge IGCSE, A-Level, IB Diploma, Pearson Edexcel and American High School curricula to students across Kenya, the UAE, UK, USA, Canada, Australia, Nigeria, South Africa, Qatar and 4 other countries. All classes are taught live by degree-qualified specialists.' } },
               { '@type': 'Question', 'name': 'How much does Smartious cost?',
-                'acceptedAnswer': { '@type': 'Answer', 'text': 'Smartious 1-on-1 tuition is USD 15 per hour at every level. Full online school and homeschool programmes start from USD 423 per month for Primary and vary by curriculum and level, paid termly. Fees are non-refundable once your child\'s assessment is done, the timetable is created and lessons have started. A USD 45 assessment fee, which is not refundable, covers the placement assessment. 10 percent sibling discount on every additional child.' } },
+                'acceptedAnswer': { '@type': 'Answer', 'text': 'Smartious 1-on-1 tuition is USD 15 per hour at every level. Full online school and homeschool programmes are priced by country, curriculum and level, and paid termly: the fee calculator shows yours. Fees are non-refundable once your child\'s assessment is done, the timetable is created and lessons have started. A USD 45 assessment fee, which is not refundable, covers the placement assessment. 10 percent sibling discount on every additional child.' } },
               { '@type': 'Question', 'name': 'Which countries does Smartious serve?',
                 'acceptedAnswer': { '@type': 'Answer', 'text': 'Smartious serves students worldwide with dedicated country support for the United Arab Emirates (Dubai, Abu Dhabi, Sharjah), United Kingdom, United States, Canada, Australia, Nigeria, South Africa, Qatar, Egypt, and Kenya. Live classes are scheduled to suit multiple time zones with full recording access for asynchronous review.' } },
               { '@type': 'Question', 'name': 'Will my child get a real qualification through Smartious?',
@@ -6427,10 +6427,10 @@ export default function LandingPage() {
               margin:'36px auto 0',
             }}>
               {[
-                {label:'Cambridge International', detail:'IGCSE · AS · A-Level', from:'Live small-group classes', monthly:'From USD 423/mo · Personalised'},
-                {label:'Pearson Edexcel', detail:'IGCSE · International A-Level', from:'Live small-group classes', monthly:'From USD 423/mo · Personalised'},
+                {label:'Cambridge International', detail:'IGCSE · AS · A-Level', from:'Live small-group classes', monthly:'Fees by country · see the calculator'},
+                {label:'Pearson Edexcel', detail:'IGCSE · International A-Level', from:'Live small-group classes', monthly:'Fees by country · see the calculator'},
                 {label:'International Baccalaureate', detail:'Diploma and MYP subject support (HL/SL)', from:'Live small-group classes', monthly:'Personalised pricing on request'},
-                {label:'American Curriculum', detail:'Elementary · Middle · High · AP', from:'Live small-group classes', monthly:'From USD 423/mo · Personalised'},
+                {label:'American Curriculum', detail:'Elementary · Middle · High · AP', from:'Live small-group classes', monthly:'Fees by country · see the calculator'},
                 {label:'Kenya Pathway (CBC)', detail:'KICD aligned · KCSE eligible', from:'Live small-group classes', monthly:'Personalised pricing on request'},
               ].map(c => (
                 <a key={c.label} className="reveal lp-divlink" style={{background:V.white,border:`1px solid ${V.bone3}`,borderRadius:12,padding:'20px 22px',cursor:'pointer',transition:'all .2s'}}
@@ -6501,7 +6501,7 @@ export default function LandingPage() {
             <div style={{maxWidth:780, margin:'36px auto 0'}}>
               {[
                 ['What is Smartious Homeschool?', 'Smartious Homeschool & eSchool is an international online school founded in Nairobi in 2018. We deliver Cambridge IGCSE, A-Level, IB Diploma, Pearson Edexcel, Kenya CBC and American Curriculum to students across 40+ countries. All classes are live, taught by degree-qualified specialists.'],
-                ['How much does Smartious cost?', '1-on-1 tuition USD 15/hour. Full homeschool programmes from USD 423/month for Primary, varying by curriculum and level, paid termly and non-refundable once the assessment is done, the timetable is created and lessons have started. USD 45 assessment fee. 10% sibling discount.'],
+                ['How much does Smartious cost?', '1-on-1 tuition USD 15/hour. Full homeschool programmes are priced by country, curriculum and level (use the fee calculator), paid termly and non-refundable once the assessment is done, the timetable is created and lessons have started. USD 45 assessment fee. 10% sibling discount.'],
                 ['Will my child get a real qualification?', 'Yes. Students sit official Cambridge International, Pearson Edexcel, IB Diploma or American High School Diploma exams at British Council and Cambridge centres worldwide. Qualifications are identical to those from any other school.'],
                 ['Which countries do you serve?', 'Dedicated country pages and support for the UAE, UK, USA, Canada, Australia, Nigeria, South Africa, Qatar, Egypt and Kenya. Live classes scheduled across time zones with recordings for asynchronous catch-up.'],
                 ['How do online students socialise?', 'Daily live classes with international classmates. Wednesday enrichment programme (2–4 PM) with sports, clubs, leadership and arts. Active online clubs in debate, coding, AI, Model UN and journalism.'],
@@ -6635,7 +6635,7 @@ export default function LandingPage() {
             <div className="wrap"><div className="cta-in">
               <div className="eyebrow" style={{color:V.gold3,justifyContent:'center',marginBottom:18}}>Start today</div>
               <h2 className="cta-h">Give Your Child a <em>Global Education</em> — Without Paying International School Fees</h2>
-              <p className="cta-sub">Book a free 30-minute consultation. We'll review your child's situation, current school reports, and recommend a Smartious pathway. From <strong style={{color:V.gold3}}>USD 15/hour</strong> tuition · <strong style={{color:V.gold3}}>From USD 423/month</strong> full homeschool.</p>
+              <p className="cta-sub">Book a free 30-minute consultation. We'll review your child's situation, current school reports, and recommend a Smartious pathway. From <strong style={{color:V.gold3}}>USD 15/hour</strong> tuition · <strong style={{color:V.gold3}}>fees set for your country</strong> for full homeschool.</p>
               <div className="cta-btns">
                 <a className="btn-p lp-btnlink" href={'/assessment'} onClick={linkClick(() => nav('/assessment'))}>Book assessment <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a>
 </div>
@@ -6950,7 +6950,7 @@ export default function LandingPage() {
                 ['Live teacher-led lessons','Real teachers, in real time. Not recordings, not chatbots, not self-paced apps. Every session is human-led.'],
                 ['Internationally recognised qualifications','Cambridge IGCSE and A-Level, IB Diploma, Pearson Edexcel, Kenya KCSE, American High School Diploma with AP.'],
                 ['University admissions support','UCAS for UK, Common App for US, KUCCPS for Kenyan state universities, plus Canadian, Australian and Gulf pathways.'],
-                ['Affordable vs international schools','Premium online homeschool from USD 423/month versus typical international school fees of USD 12,000–25,000/year.'],
+                ['Affordable vs international schools','Premium online homeschool at a fraction of typical international school fees of USD 12,000–25,000/year.'],
                 ['Personalised learning','Every student receives an individualised pace, curriculum and tutor matching based on a structured placement assessment.'],
                 ['Global mobility','Same curriculum, same tutor, same friends — wherever your family relocates. The school comes with you.'],
                 ['Academic excellence focus','We don\'t do superficial covering of material. We build genuine subject understanding that translates into long-term examination performance.'],
@@ -7273,7 +7273,7 @@ export default function LandingPage() {
             <div className="wrap"><div className="cta-in">
               <div className="eyebrow" style={{color:V.gold3,justifyContent:'center',marginBottom:18}}>Ready to start</div>
               <h2 className="cta-h">Give Your Child a <em>Real Education</em>. Not Just a School Day.</h2>
-              <p className="cta-sub">Book a free 30-minute consultation. We'll review your child's situation, current school reports if available, and recommend a Smartious pathway. From <strong style={{color:V.gold3}}>USD 15/hour</strong> tuition · <strong style={{color:V.gold3}}>From USD 423/month</strong> full homeschool. The USD 45 assessment fee applies only when your assessment request is accepted.</p>
+              <p className="cta-sub">Book a free 30-minute consultation. We'll review your child's situation, current school reports if available, and recommend a Smartious pathway. From <strong style={{color:V.gold3}}>USD 15/hour</strong> tuition · <strong style={{color:V.gold3}}>fees set for your country</strong> for full homeschool. The USD 45 assessment fee applies only when your assessment request is accepted.</p>
               <div className="cta-btns">
                 <a className="btn-p lp-btnlink" href={'/assessment'} onClick={linkClick(() => nav('/assessment'))}>Book assessment <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a>
 </div>
@@ -7296,7 +7296,7 @@ export default function LandingPage() {
                   We serve families in Kenya (Nairobi, Mombasa, Kisumu, Nakuru, Eldoret, Thika, Kiambu and across the country), the UAE (Dubai, Abu Dhabi, Sharjah and 27 emirate areas), the UK, USA, Canada, Australia, Qatar, Bahrain, Nigeria, South Africa, Uganda, Tanzania, Somalia and Pakistan. Our delivery is primarily online through the Smartious Learning Management System (LMS), with in-person tuition available at our Diamond Plaza, Parklands head office and our Karen West Centre in Nairobi.
                 </p>
                 <p style={{fontSize:13.5,lineHeight:1.75,marginBottom:14}}>
-                  Smartious supports families relocating between countries needing curriculum continuity, athletes and performers balancing serious training with academic ambition, gifted students whose schools move too slowly, students struggling at school due to oversized classrooms or bullying, IGCSE and A-Level candidates preparing for external examinations, IB Diploma students needing specialist HL subject support, and students with learning differences benefiting from 1-on-1 personal attention. Pricing starts at USD 15/hour (≈ KSh 1,940) for 1-on-1 tuition and from USD 423/month for full online homeschool programmes — meaningfully below typical premium international school fees while delivering equivalent qualifications.
+                  Smartious supports families relocating between countries needing curriculum continuity, athletes and performers balancing serious training with academic ambition, gifted students whose schools move too slowly, students struggling at school due to oversized classrooms or bullying, IGCSE and A-Level candidates preparing for external examinations, IB Diploma students needing specialist HL subject support, and students with learning differences benefiting from 1-on-1 personal attention. Pricing starts at USD 15/hour (≈ KSh 1,940) for 1-on-1 tuition, with full online homeschool programmes priced by country — meaningfully below typical premium international school fees while delivering equivalent qualifications.
                 </p>
                 <p style={{fontSize:12.5,lineHeight:1.7,marginTop:18,color:'rgba(247,243,237,.55)'}}>
                   Contact Smartious: <a href="mailto:hello@smartioushomeschool.com" style={{color:V.gold3,textDecoration:'none'}}>hello@smartioushomeschool.com</a> · WhatsApp· Diamond Plaza I Parklands Annex, 3rd Floor, Nairobi, Kenya · M-Pesa Paybill 247247, Account 745021 (Smartious Edtech).
@@ -11097,7 +11097,7 @@ export default function LandingPage() {
         <>
           {/* ══════════════════════════════════════════
               PRICING PAGE — one published price
-              Online school from USD 423/month (termly) · tuition USD 15/hour
+              Fees by country in the calculator · tuition USD 15/hour
               Form submits to POST /api/inquiries/public
               with campaignTag='pricing-request'
           ══════════════════════════════════════════ */}
@@ -11114,7 +11114,7 @@ export default function LandingPage() {
                 Fees, <em style={{color:V.gold3,fontStyle:'italic'}}>simply</em> stated
               </h1>
               <p style={{fontSize:16,color:'rgba(255,255,255,.92)',lineHeight:1.7,maxWidth:720,margin:'0 auto 24px'}}>
-                Online school and homeschool: from <strong style={{color:V.gold3}}>USD 1,269 per term</strong> for Primary, which is USD 423 a month, varying by curriculum and level. One to one tuition: <strong style={{color:V.gold3}}>USD 15 an hour</strong> at every level.
+                Online school and homeschool fees depend on <strong style={{color:V.gold3}}>where your child lives</strong>, the curriculum and the level. Use the calculator below to see yours in your own currency. One to one tuition: <strong style={{color:V.gold3}}>USD 15 an hour</strong> at every level.
               </p>
               <div style={{fontSize:13,color:'rgba(255,255,255,.65)',fontStyle:'italic'}}>
                 Free consultation call included · 10% sibling discount for the second child, 15% for three or more
@@ -13762,7 +13762,7 @@ export default function LandingPage() {
             cities={['CBC', 'IGCSE', 'A-Level', 'Edexcel', 'IB', 'American AP']} chipsLabel="Curricula we teach"
             primary={{ label: 'Book assessment', href: '/assessment' }}
             secondary={{ label: 'View pricing', href: '/pricing' }}
-            note="Established in 2018 · Two Nairobi centres (Diamond Plaza, Parklands and Karen West) · From USD 423/month"
+            note="Established in 2018 · Two Nairobi centres (Diamond Plaza, Parklands and Karen West) · Fees in Kenya shillings"
             alt="Online and virtual school in Kenya: live classes with expert teachers"/>
 
           {/* THE 10 WAYS SMARTIOUS WINS */}
@@ -13829,7 +13829,7 @@ export default function LandingPage() {
                       {c:'Centre to visit in Kenya',  sm:'\u2713 Two Nairobi centres', ta:'Some', sw:'\u2713 Campus', ov:'\u2717 No'},
                       {c:'Exam entries in Kenya',     sm:'\u2713 Managed by us', ta:'Usually the family', sw:'\u2713 On campus', ov:'Usually the family'},
                       {c:'Tests and written reports', sm:'\u2713 Weekly tests, termly report', ta:'Varies', sw:'\u2713 School report', ov:'Varies'},
-                      {c:'Fees',                      sm:'From USD 423/month', ta:'Per hour or month', sw:'Ask the school', ov:'In pounds, rand or dollars'},
+                      {c:'Fees',                      sm:'From KSh 132,000 a term', ta:'Per hour or month', sw:'Ask the school', ov:'In pounds, rand or dollars'},
                     ].map((row, i) => (
                       <tr key={row.c} style={{background: i%2 === 0 ? '#fff' : V.bone,borderBottom:`1px solid ${V.bone3}`}}>
                         <td style={{padding:'11px 12px',fontWeight:700,color:V.ink,fontSize:13}}>{row.c}</td>
@@ -13844,7 +13844,7 @@ export default function LandingPage() {
               </div>
 
               <div style={{textAlign:'center',marginTop:24,fontSize:12,color:V.sl2,fontStyle:'italic',maxWidth:820,margin:'24px auto 0'}}>
-                The three right-hand columns describe kinds of provider in general, not any one organisation; ask each provider for its own answers. Smartious fees start from USD 423 a month for Primary and vary by curriculum and level.
+                The three right-hand columns describe kinds of provider in general, not any one organisation; ask each provider for its own answers. Smartious fees for families living in Kenya start from KSh 132,000 a term for Primary and vary by curriculum and level.
               </div>
             </div>
           </div></section>

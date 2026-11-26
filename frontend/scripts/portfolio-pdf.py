@@ -7,7 +7,7 @@ Output: backend/src/assets/downloads/company-portfolio-2026.pdf (override with O
 
 A rebuild of the old "Smartious_Company_Portfolio_2026 (2).pdf" with the same
 sections and wording. Only the facts that had gone out of date were changed:
-prices (from USD 423 per month for Primary, paid termly; other levels quoted
+prices (set by country, shown in the website fee calculator; levels quoted
 after assessment; one-to-one tuition USD 15 per hour), the head-office address,
 the date line, and price-dependent offers that are not current (subscription
 tiers, fixed discount percentages). The layout is compact: sections flow on and
@@ -34,7 +34,7 @@ OUT = os.environ.get('OUT') or os.path.join(os.path.dirname(FRONT), 'backend', '
 LOGO = os.path.join(FRONT, 'public', 'brand', 'logo.png')
 LOGO_RATIO = 441 / 1200
 
-PRIMARY_FEE = 'From USD 423 per month (Primary), payable termly'
+PRIMARY_FEE = 'Fees set by country: see the fee calculator on our website'
 OTHER_FEES = 'Other levels quoted after assessment'
 TUITION = 'USD 15 per hour, one to one'
 ADDRESS = 'Diamond Plaza I Parklands Annex, 3rd Floor, Nairobi, Kenya'

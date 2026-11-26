@@ -200,7 +200,7 @@ const userSchema = new mongoose.Schema({
   // ── Fee / Billing ────────────────────────────────────────
   // Agreed monthly fee for this student's programme
   agreedFee:      { type: Number, default: 0 },          // e.g. 400 (USD)
-  feeCurrency:    { type: String, enum: ['USD','KES','GBP','EUR','AED'], default: 'USD' },
+  feeCurrency:    { type: String, enum: ['USD','KES','UGX','TZS','GBP','EUR','AED'], default: 'USD' },
   // Billing cycle: day of month fees are due (1-28)
   billingDay:     { type: Number, default: 15, min: 1, max: 28 },
   // Last payment date and next due date (auto-computed but stored for quick access)

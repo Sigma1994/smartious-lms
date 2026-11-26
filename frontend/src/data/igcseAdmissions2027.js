@@ -65,7 +65,7 @@ export const IGCSE_2027 = {
     { q: 'Can students from any country apply?', a: 'Yes. Classes are live online and students join from around the world. At the assessment we build a timetable that works in your time zone and confirm an exam centre near you.' },
     { q: 'Where are IGCSE exams sat?', a: 'At authorised exam centres near home as a private candidate, such as British Council offices and schools that accept private candidates. We confirm the centre and track the deadlines.' },
     { q: 'Are online IGCSEs accepted by schools and universities?', a: 'Yes. Students sit the same Cambridge and Pearson Edexcel exams and receive the same certificates as any school candidate; schools and universities accept the qualification, not the way it was taught.' },
-    { q: 'How much do IGCSEs cost at Smartious?', a: 'Fees start from USD 423 a month for Primary, payable termly, and vary by curriculum and level; we send the IGCSE fees for your child\'s subjects after the assessment. Exam entry fees are paid to the exam centre.' },
+    { q: 'How much do IGCSEs cost at Smartious?', a: 'Fees depend on the country your child lives in, the curriculum and the level, and are payable termly; the fee calculator on our fees page shows yours, and we send the IGCSE fees for your child\'s subjects after the assessment. Exam entry fees are paid to the exam centre.' },
   ],
 }
 
@@ -176,7 +176,7 @@ export const IGCSE_SUBJECTS = {
   }
 }
 
-export const IGCSE_FEE_LINE = 'From USD 423/month for Primary, payable termly; fees vary by curriculum and level.'
+export const IGCSE_FEE_LINE = 'Fees depend on the country your child lives in, the curriculum and the level: the fee calculator on our fees page shows yours.'
 
 export const ALL_IGCSE_SUBJECTS = [...new Set(Object.values(IGCSE_SUBJECTS).flatMap(b => Object.values(b).flat()))].sort((a, b) => a.localeCompare(b))
 

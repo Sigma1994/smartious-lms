@@ -222,7 +222,7 @@ export function InvoiceGenerator({ toast, onBack }) {
         <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:12 }}>
           <div><label style={lbl}>Currency</label>
             <select value={f.currency} onChange={e=>set('currency',e.target.value)} style={inp}>
-              {['USD','KES','GBP','EUR','AED'].map(c=><option key={c} value={c}>{c}</option>)}
+              {['USD','KES','UGX','TZS','GBP','EUR','AED'].map(c=><option key={c} value={c}>{c}</option>)}
             </select>
           </div>
           <div><label style={lbl}>Programme label</label><input value={f.programmeLabel} onChange={e=>set('programmeLabel',e.target.value)} placeholder="e.g. HOME TUITION PROGRAMME · 13 July – 21 August 2026" style={inp}/></div>

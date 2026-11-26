@@ -13,7 +13,7 @@
  *
  * Claims stay within what the site states: live online classes, a
  * Cambridge registered school and Pearson Edexcel approved centre,
- * families in 40+ countries, founded 2018, fees from USD 423/month for
+ * families in 40+ countries, founded 2018, fees set by country (see the fee calculator) for
  * Primary, January 2027 intake (Term 2 starts 5 January 2027).
  * Pure: no database, so it is unit-tested (test/leadEmails.test.js).
  */
@@ -102,7 +102,7 @@ function copy(key, v) {
 const WHY = [
   ['Live, small classes', 'Subject teachers teaching your child in real time.'],
   ['Recognised qualifications', 'A Cambridge registered school and Pearson Edexcel approved centre.'],
-  ['Clear fees', 'From USD 423/month for Primary, payable termly.'],
+  ['Clear fees', 'Set for the country you live in. Our fee calculator shows yours.'],
 ]
 
 /**

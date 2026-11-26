@@ -257,8 +257,8 @@ for t in ['Signed Admission Agreement (Part 2 of this pack)',
 
 story += [PageBreak()]
 story += section('6  Fees and payment',
-    'Online school and homeschool: from <b>USD 423 per month</b> for Primary. Fees for secondary, IGCSE, A-Level and IB vary by '
-    'curriculum and level; we confirm your child’s fee in writing after the assessment, and it is recorded in Section C. '
+    'Online school and homeschool fees depend on <b>the country your child lives in</b>, the curriculum and the level. The fee calculator at '
+    'smartioushomeschool.com/pricing shows the fees for your country; we confirm your child’s fee in writing after the assessment, and it is recorded in Section C. '
     'Fees are paid termly in advance. One-to-one tuition: <b>USD 15 per hour</b>. External examination fees are separate and charged at the examination board’s rate. '
     'Sibling discounts and need-based bursaries may be available; ask our admissions team in confidence.',
     'Payments are made through Paystack: M-Pesa, Visa, Mastercard, bank transfer or Apple Pay. The full payment terms are in '
@@ -395,8 +395,7 @@ story += [P('Fee payer and emergency contact', 'h2'),
 story += [P('Section C · Fees and payment terms', 'h1')]
 fees = Table([
     [P('<b>Programme</b>'), P('<b>Fee</b>'), P('<b>Billing</b>')],
-    [P('Online school and homeschool, Primary'), P('From USD 423 per month'), P('Paid termly, in advance')],
-    [P('Online school and homeschool, secondary, IGCSE, A-Level and IB'), P('Varies by curriculum and level'), P('Paid termly, in advance')],
+        [P('Online school and homeschool, every level'), P('Set by country, curriculum and level: see the fee calculator'), P('Paid termly, in advance')],
     [P('One-to-one tuition, any subject, any level'), P('USD 15 per hour'), P('As booked')],
     [P('External examination fees (Cambridge, Pearson Edexcel, IB, College Board)'), P('Board rate'), P('Separate, before entry')],
 ], colWidths=['52%', '22%', '26%'])
@@ -404,15 +403,15 @@ fees.setStyle(TableStyle([('BACKGROUND', (0, 0), (-1, 0), BONE), ('LINEBELOW', (
                           ('VALIGN', (0, 0), (-1, -1), 'TOP'), ('TOPPADDING', (0, 0), (-1, -1), 6), ('BOTTOMPADDING', (0, 0), (-1, -1), 6)]))
 story += [fees, Spacer(1, 8),
           P('<b>Fee for this student</b> (completed by Smartious after the assessment)', 'h2'),
-          Fields([('Programme and level', 0.4, 'fee programme'), ('Monthly fee (USD)', 0.2, 'fee monthly'),
-                  ('Fee per term (USD)', 0.2, 'fee term'), ('Confirmed by', 0.2, 'fee confirmed by')]),
+          Fields([('Programme and level', 0.4, 'fee programme'), ('Currency', 0.2, 'fee monthly'),
+                  ('Fee per term', 0.2, 'fee term'), ('Confirmed by', 0.2, 'fee confirmed by')]),
           Spacer(1, 6), boxed([
     P('<b>Refunds.</b> Fees are non-refundable once the student’s assessment has been done, the timetable has been created and '
       'lessons have started. This applies to the whole term paid for. Before that point, tuition paid in advance is refunded, '
       'less the assessment fee once the assessment has been served. To withdraw at the end of a term, tell Smartious in writing '
       'before the next term’s invoice is due.', 'box')]),
     Spacer(1, 6),
-    P('All fees are stated in US Dollars; local currency amounts are shown for convenience only. Payments are made through Paystack '
+    P('Families living in Kenya, Uganda and Tanzania are invoiced in their own shillings; families in every other country are invoiced in US Dollars. Payments are made through Paystack '
       '(M-Pesa, Visa, Mastercard, bank transfer, Apple Pay). Full terms are in the Terms of Service in Section D.'),
     PageBreak()]
 
