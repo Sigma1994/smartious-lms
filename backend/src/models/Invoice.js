@@ -64,7 +64,7 @@ const invoiceSchema = new mongoose.Schema({
 
   // ── Line items ────────────────────────────────────────────
   lineItems: [lineItemSchema],
-  currency:  { type: String, enum: ['USD','KES','GBP','EUR','AED'], default: 'USD' },
+  currency:  { type: String, enum: ['USD','KES','UGX','TZS','GBP','EUR','AED'], default: 'USD' },
 
   // ── Totals ────────────────────────────────────────────────
   subtotal:    { type: Number, default: 0 },

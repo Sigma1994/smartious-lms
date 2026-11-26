@@ -67,7 +67,7 @@ export const LOWER_SEC_2027 = {
     { q: 'Can students from any country apply?', a: 'Yes. Classes are live online and students join from around the world. At the assessment we build a timetable that works in your time zone.' },
     { q: 'How long is the school day online?', a: 'Lessons run on a weekly timetable with breaks between them, so the day is structured like school without long hours in front of a screen. Homework is set and marked online.' },
     { q: 'Will my child be ready for IGCSE?', a: 'That is what Lower Secondary is for. By the end of Year 9 students have covered the foundations IGCSE builds on, and they move into Year 10 with the same teachers and school.' },
-    { q: 'How much does Lower Secondary cost at Smartious?', a: 'Fees start from USD 423 a month for Primary, payable termly, and vary by curriculum and level; we send the Lower Secondary fees after the assessment.' },
+    { q: 'How much does Lower Secondary cost at Smartious?', a: 'Fees depend on the country your child lives in, the curriculum and the level, and are payable termly; the fee calculator on our fees page shows yours, and we send the Lower Secondary fees after the assessment.' },
   ],
 }
 
@@ -125,7 +125,7 @@ export const LOWER_SEC_SUBJECTS = {
   }
 }
 
-export const LOWER_SEC_FEE_LINE = 'From USD 423/month for Primary, payable termly; fees vary by curriculum and level.'
+export const LOWER_SEC_FEE_LINE = 'Fees depend on the country your child lives in, the curriculum and the level: the fee calculator on our fees page shows yours.'
 
 export const ALL_LOWER_SEC_SUBJECTS = [...new Set(Object.values(LOWER_SEC_SUBJECTS).flatMap(b => Object.values(b).flat()))].sort((a, b) => a.localeCompare(b))
 

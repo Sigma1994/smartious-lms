@@ -7,7 +7,7 @@
 // HTML. Each page has an English counterpart (enPath) for hreflang.
 //
 // ACCURACY RULES (same as the English blog):
-// • Fees: from USD 423/month for Primary, payable termly; fees vary by
+// • Fees: set by country (see data/fees.js); where a dollar figure is stated, fees vary by
 //   curriculum and level. One-to-one tuition USD 15/hour. Non-refundable
 //   once the assessment is done, the timetable created and lessons begun.
 // • Local currency approximate, October 2026: AED 3.6725, SAR 3.75, BHD 0.376.

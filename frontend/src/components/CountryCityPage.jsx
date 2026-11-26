@@ -28,6 +28,7 @@
    fetch. CTAs are real <a href> links, so they crawl and open in new tabs.
 ═══════════════════════════════════════════════════════════════════ */
 
+import { startingOfferLd } from '../data/fees.js'
 import { useEffect } from 'react'
 import { isNoindexSlug } from '../data/noindexSlugs.js'
 import { imageExists } from '../data/generated/publicImages.js'
@@ -79,11 +80,7 @@ export default function CountryCityPage({ country, cities, currentCitySlug, P, V
         'provider':{'@id': ORG_ID},
         'areaServed':{'@type':'Place','name': [city.name, city.county, countryName].filter(Boolean).join(', ')},
         'serviceType':'Online homeschooling and international curriculum delivery',
-        'offers':{
-          '@type':'Offer','price':423,'priceCurrency':'USD',
-          'description':'From USD 423/month for Primary, payable termly; varies by curriculum and level',
-          'priceSpecification':{'@type':'UnitPriceSpecification','price':423,'priceCurrency':'USD','unitCode':'MON','unitText':'month'},
-        },
+        'offers': startingOfferLd(countryName),
       })}}/>
 
       {/* HERO */}

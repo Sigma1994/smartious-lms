@@ -791,7 +791,7 @@ export function FeeCollectionModule({ toast, refreshKey }) {
         <select value={currF} onChange={e=>setCurrF(e.target.value)}
           style={{ padding:'9px 10px', borderRadius:7, border:'1.5px solid '+TOKENS.line, fontSize:12.5, fontFamily:'inherit' }}>
           <option value="">All currencies</option>
-          {['USD','KES','GBP','EUR','AED'].map(c=><option key={c} value={c}>{c}</option>)}
+          {['USD','KES','UGX','TZS','GBP','EUR','AED'].map(c=><option key={c} value={c}>{c}</option>)}
         </select>
 
         <button onClick={remindAll} disabled={remindingAll} style={{
@@ -913,7 +913,7 @@ export function FeeCollectionModule({ toast, refreshKey }) {
                 <div>
                   <label className="fl">Currency</label>
                   <select value={editForm.feeCurrency} onChange={e=>setEditForm(p=>({...p,feeCurrency:e.target.value}))} className="fsel">
-                    {['USD','KES','GBP','EUR','AED'].map(c=><option key={c} value={c}>{c}</option>)}
+                    {['USD','KES','UGX','TZS','GBP','EUR','AED'].map(c=><option key={c} value={c}>{c}</option>)}
                   </select>
                 </div>
               </div>
@@ -963,7 +963,7 @@ export function FeeCollectionModule({ toast, refreshKey }) {
                 <div>
                   <label className="fl">Currency</label>
                   <select value={payForm.currency} onChange={e=>setPayForm(p=>({...p,currency:e.target.value}))} className="fsel">
-                    {['USD','KES','GBP','EUR','AED'].map(c=><option key={c} value={c}>{c}</option>)}
+                    {['USD','KES','UGX','TZS','GBP','EUR','AED'].map(c=><option key={c} value={c}>{c}</option>)}
                   </select>
                 </div>
               </div>

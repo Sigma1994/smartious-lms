@@ -10,7 +10,7 @@
  * only. Admissions: /assessment only.
  */
 
-export const FEE_LINE = 'From USD 423/month for Primary, payable termly; fees vary by curriculum and level.'
+export const FEE_LINE = 'Fees depend on the country your child lives in, the curriculum and the level: the fee calculator on our fees page shows yours.'
 
 export const BOARD_SCHOOLS = {
   cambridge: {

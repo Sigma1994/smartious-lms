@@ -47,6 +47,7 @@
    from PAGE_META and the page branches below); keep them in step.
 ═══════════════════════════════════════════════════════════════════ */
 
+import { startingOffer } from '../src/data/fees.js'
 import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync } from 'node:fs'
 import { execFileSync } from 'node:child_process'
 import { dirname, join } from 'node:path'
@@ -97,9 +98,10 @@ const SITE = 'Smartious Homeschool & eSchool'
 const BUILD_DATE = new Date().toISOString().slice(0, 10)
 const BUILD_ID = (process.env.COMMIT_REF || '').slice(0, 10) || Date.now().toString(36)
 
-// The only published prices (see pricing page): school from USD 423/month
+// Fees are set by country (src/data/fees.js, the fee calculator). General pages
+// say so; a country page states that country's starting fee.
 // for Primary, payable termly; tuition USD 15/hour.
-const FEE_SCHOOL = 'From USD 423/month for Primary, payable termly; varies by curriculum and level'
+const FEE_SCHOOL = 'Fees depend on the country your child lives in, the curriculum and the level: the fee calculator on our fees page shows yours'
 const FEE_TUITION = 'USD 15/hour'
 
 // ── Text helpers ─────────────────────────────────────────────
@@ -166,8 +168,7 @@ const faqLd = (list) => (list && list.length) ? {
 const offer = (kind) => kind === 'tuition'
   ? { '@type': 'Offer', price: 15, priceCurrency: 'USD', description: FEE_TUITION + ' at every level',
       priceSpecification: { '@type': 'UnitPriceSpecification', price: 15, priceCurrency: 'USD', unitCode: 'HUR', unitText: 'hour' } }
-  : { '@type': 'Offer', price: 423, priceCurrency: 'USD', description: FEE_SCHOOL,
-      priceSpecification: { '@type': 'UnitPriceSpecification', price: 423, priceCurrency: 'USD', unitCode: 'MON', unitText: 'month', description: FEE_SCHOOL } }
+  : { '@type': 'Offer', description: FEE_SCHOOL }
 const serviceLd = ({ name, desc, path, area, kind = 'school' }) => ({
   '@context': 'https://schema.org', '@type': 'Service',
   name, description: clip(desc, 300), url: ORIGIN + path, provider: ORG,
@@ -732,7 +733,7 @@ for (const { file, country: c, cities } of CITY_FILES) {
       cityLinks.length ? h2(c.citiesSectionTitle || 'Cities') + p(c.citiesSectionBody) + links(cityLinks) : '',
       c.legalFramework?.length ? h2('Homeschool laws and regulation in ' + name) + p(c.legalFrameworkIntro) + c.legalFramework.map(x => h3(x.h) + p(x.p)).join('') : '',
       c.whySmartious?.length ? h2('Why ' + name + ' families choose Smartious') + c.whySmartious.map(x => x && x.h ? h3(x.h) + p(x.p) : p(itemText(x))).join('') : '',
-      h2('Fees and admission'), p(FEE_SCHOOL + '. One-to-one tuition: ' + FEE_TUITION + '.'),
+      h2('Fees and admission'), p(startingOffer(name).text + '. One-to-one tuition: ' + FEE_TUITION + '.'),
       c.slug === 'kenya' ? pressBlock() + h2('More for Kenyan families') + links([{ href: '/virtual-school-kenya', label: 'Virtual school in Kenya' }, { href: '/tuition-nairobi', label: 'Tuition in Nairobi' }]) : '',
       c.slug === 'ukraine' ? h2('Virtual school for Ukrainian families') + links([{ href: '/virtual-school-ukraine', label: 'Virtual school for Ukrainian families in Ukraine and abroad' }]) : '',
     ], faqs: c.faqs, related: guideLinks(c.hub, '', 'Guides for families in this country'), crumbs: [[name, c.hub]], src: ['src/data/' + file],
