@@ -114,10 +114,25 @@ section.band{padding-block:56px}
 .sm-btn{border-color:#7E1022;color:#7E1022}
 .split{display:grid;grid-template-columns:.8fr 1.2fr;gap:44px;align-items:center}
 .split.flip{grid-template-columns:1.2fr .8fr}
-.frame{border-radius:999px 999px 20px 20px;overflow:hidden;aspect-ratio:4/5;max-width:360px;width:100%;justify-self:center;background:#fff;box-shadow:0 0 0 8px var(--bg),0 0 0 11px var(--gold),0 24px 46px rgba(0,21,46,.22)}
-.band.alt .frame{box-shadow:0 0 0 8px var(--surface),0 0 0 11px var(--gold),0 24px 46px rgba(0,21,46,.22)}
-.frame img{width:100%;height:100%;object-fit:cover;display:block}
-.frame.fit img{object-fit:contain;padding:10% 4% 0}
+.open{position:relative;width:min(430px,100%);aspect-ratio:1/1;justify-self:center}
+.open .blob{position:absolute;inset:12% 3% 0 5%;border-radius:58% 42% 52% 48%/46% 54% 46% 54%;background:linear-gradient(150deg,#F6E6B4,#E8C36A)}
+.open.o-blue .blob{background:linear-gradient(150deg,#DCE7F7,#9FBCE6);border-radius:44% 56% 48% 52%/56% 44% 56% 44%}
+.open.o-navy .blob{background:linear-gradient(160deg,#16468A,#002147);border-radius:50% 50% 46% 54%/54% 46% 54% 46%}
+.open.o-rose .blob{background:linear-gradient(150deg,#F7DADA,#E3A1A8);border-radius:46% 54% 58% 42%/50% 46% 54% 50%}
+.open .ring{position:absolute;inset:4% -5% -5% -3%;border:2px dashed rgba(0,33,71,.24);border-radius:50%}
+.open .scene{position:absolute;inset:6% 0 4% 0;width:100%;height:90%;object-fit:cover;border-radius:58% 42% 52% 48%/46% 54% 46% 54%;box-shadow:0 24px 46px rgba(0,21,46,.25)}
+.open .cut{position:absolute;left:50%;bottom:0;translate:-50% 0;max-width:112%;max-height:108%;filter:drop-shadow(0 18px 22px rgba(0,21,46,.28))}
+.open .cut.wide{max-width:122%}
+.open .cut.front{left:auto;right:-10%;translate:0 0;max-width:58%;max-height:74%}
+.open .note{position:absolute;z-index:2;background:#fff;color:#002147;font-weight:700;font-size:.86rem;padding:8px 13px;border-radius:10px;box-shadow:0 8px 20px rgba(0,21,46,.2);white-space:nowrap}
+.open .note.n1{left:-6%;top:16%;rotate:-5deg}
+.open .note.n2{right:-8%;bottom:18%;rotate:4deg;background:#002147;color:#fff}
+.open .note.n3{left:-2%;bottom:6%;rotate:-3deg;background:#A31F34;color:#fff}
+.open .say{position:absolute;z-index:2;font-family:var(--serif);font-weight:700;font-size:1.05rem;padding:8px 15px;background:#002147;color:#fff;border-radius:18px 18px 18px 4px;box-shadow:0 8px 20px rgba(0,21,46,.2)}
+.open .say.s1{left:-4%;top:10%;rotate:-6deg}
+.open .say.s2{right:-6%;top:24%;rotate:5deg;background:#E8C36A;color:#00152E;border-radius:18px 18px 4px 18px}
+.open .say.s3{left:2%;bottom:20%;rotate:4deg;background:#A31F34}
+.open .say.s4{right:0;bottom:6%;rotate:-4deg;background:#fff;color:#002147;border-radius:18px 18px 4px 18px}
 .lead2{color:var(--muted);font-size:1.05rem;margin-top:10px;max-width:60ch}
 .lcols{display:grid;grid-template-columns:repeat(3,1fr);gap:22px 26px;margin-top:22px}
 .split h2,.ratecard h2{font-size:clamp(1.6rem,3vw,2.1rem)}
@@ -130,10 +145,10 @@ section.band{padding-block:56px}
 .hello a:hover{border-color:var(--gold)}
 .hello b{display:block;font-family:var(--serif);font-size:1.35rem;color:var(--gold)}
 .hello span{font-weight:700}
-.tests{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
-.tests a{text-decoration:none;background:var(--bg);border:1px solid var(--line);border-top:4px solid var(--gold);border-radius:var(--r);padding:22px;display:block}
+.tests{display:grid;grid-template-columns:1fr;gap:14px}
+.tests a{text-decoration:none;background:var(--bg);border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:var(--r);padding:22px;display:block}
 .tests a:hover{box-shadow:0 8px 22px rgba(0,21,46,.1)}
-.tests h3{font-size:1.4rem}.tests p{color:var(--muted);margin-top:8px}.tests span{display:inline-block;margin-top:12px;font-weight:700;text-decoration:underline}
+.tests a{padding:18px 20px}.tests h3{font-size:1.25rem}.tests p{color:var(--muted);margin-top:6px}.tests span{display:inline-block;margin-top:8px;font-weight:700;text-decoration:underline}
 .places{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:26px}
 .places a{position:relative;display:block;border-radius:var(--r);overflow:hidden;aspect-ratio:16/7;text-decoration:none;color:#fff}
 .places img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
@@ -152,9 +167,9 @@ section.band{padding-block:56px}
 .guides small{color:var(--gold);font-weight:700;letter-spacing:.12em;text-transform:uppercase;font-size:11.5px}
 .guides h3{font-size:1.2rem;margin-top:6px}.guides p{color:var(--muted);margin-top:8px;font-size:15px}
 .endcta{background:radial-gradient(520px 320px at 8% 10%,rgba(232,195,106,.55),transparent 70%),radial-gradient(560px 360px at 94% 90%,rgba(143,178,228,.55),transparent 70%),#FBF6EA;color:#00152E;text-align:center}
-.endcta .wrap{padding-block:56px}.endcta h2{font-size:clamp(1.7rem,3.4vw,2.4rem);color:#002147}.endcta p{margin:10px auto 22px;max-width:52ch;color:#33415A}
+.endcta{overflow:hidden}.endcta .wrap{padding-block:64px;position:relative}.endcta .cut{position:absolute;bottom:0;filter:drop-shadow(0 14px 18px rgba(0,21,46,.25))}.endcta .cut.l{left:-4%;height:76%}.endcta h2{max-width:16ch;margin-inline:auto}.endcta .cut.r{right:2%;height:118%;bottom:-22%}.endcta h2,.endcta p,.endcta .btn{position:relative;z-index:1}.endcta h2{font-size:clamp(1.7rem,3.4vw,2.4rem);color:#002147}.endcta p{margin:10px auto 22px;max-width:52ch;color:#33415A}
 .related{margin-top:30px;border-top:1px solid var(--line);padding-top:22px}.related h3{font-size:1.15rem}
-@media (max-width:860px){.split,.split.flip,.ratecard .wrap{grid-template-columns:1fr;gap:26px}.split .frame{max-width:260px;order:-1}.lcols{grid-template-columns:1fr 1fr}.tests,.guides{grid-template-columns:1fr}.places{grid-template-columns:1fr}}
+@media (max-width:860px){.split,.split.flip,.ratecard .wrap{grid-template-columns:1fr;gap:26px}.split .open{max-width:300px;order:-1}.open .note,.open .say{font-size:.78rem}.endcta .cut{display:none}.lcols{grid-template-columns:1fr 1fr}.tests,.guides{grid-template-columns:1fr}.places{grid-template-columns:1fr}}
 section.band.alt{background:var(--surface);border-block:1px solid var(--line)}
 .head{display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap;margin-bottom:26px}
 .head h2{font-size:clamp(1.6rem,3.2vw,2.2rem);margin-top:6px}
@@ -419,7 +434,7 @@ footer small{letter-spacing:.14em;text-transform:uppercase;font-size:11.5px}
 
 
   <section class="band alt"><div class="wrap split">
-    <div class="frame"><img src="/assets/tutor-student.webp" alt="A tutor guiding a student through written work at a desk" loading="lazy"></div>
+    <div class="open"><span class="blob"></span><span class="ring"></span><img class="cut" src="/assets/cut-tutor.webp" alt="A tutor guiding a student through written work" loading="lazy"><span class="note n1">Matched to the syllabus</span><span class="note n2">A report after every lesson</span></div>
     <div>
       <div class="eyebrow">Subject tuition</div><h2>A tutor for the exam your child is sitting</h2>
       <p class="lead2">Every syllabus asks for something different. We match by subject, level and exam board, then report to you after each lesson.</p>
@@ -448,15 +463,18 @@ footer small{letter-spacing:.14em;text-transform:uppercase;font-size:11.5px}
         <a href="/languages/kiswahili-lessons"><b lang="sw">Habari</b><span>Kiswahili lessons</span></a>
       </div>
     </div>
-    <div class="frame fit"><img src="/assets/learner-laptop.webp" alt="A learner working on a laptop during an online lesson" loading="lazy"></div>
+    <div class="open o-blue"><span class="blob"></span><img class="cut wide" src="/assets/cut-learner.webp" alt="A learner on a beanbag, working on a laptop" loading="lazy"><span class="say s1" lang="fr">Bonjour</span><span class="say s2" lang="es">Hola</span><span class="say s3" lang="zh">你好</span><span class="say s4" lang="sw">Habari</span></div>
   </div></section>
 
   <section class="band alt"><div class="wrap">
     <div class="head"><div><div class="eyebrow">Test preparation</div><h2>A plan built back from your test date</h2></div><a class="btn ghost" href="/test-prep">All test preparation</a></div>
+    <div class="split">
+    <div class="open o-rose"><span class="blob"></span><span class="ring"></span><img class="cut wide" src="/assets/cut-online.webp" alt="A student wearing a headset, working at a computer" loading="lazy"><span class="note n1">Timed practice</span><span class="note n3">A plan for your test date</span></div>
     <div class="tests">
       <a href="/test-prep/ielts-preparation"><h3>IELTS preparation</h3><p>Listening, Reading, Writing and Speaking, for Academic and General Training.</p><span>See IELTS preparation</span></a>
       <a href="/test-prep/sat-prep"><h3>SAT prep</h3><p>Reading and Writing, and Math, with full-length timed practice tests.</p><span>See SAT prep</span></a>
       <a href="/test-prep/act-prep"><h3>ACT prep</h3><p>English, math, reading and science, with pacing practice for every section.</p><span>See ACT prep</span></a>
+    </div>
     </div>
   </div></section>
 
@@ -527,6 +545,7 @@ footer small{letter-spacing:.14em;text-transform:uppercase;font-size:11.5px}
   </div></section>
 
   <section class="endcta"><div class="wrap">
+    <img class="cut l" src="/assets/cut-learner-2.webp" alt="" loading="lazy"><img class="cut r" src="/assets/cut-graduate.webp" alt="" loading="lazy">
     <h2>Tell us the subject. We will find the tutor.</h2>
     <p>One short form. We reply with a tutor match and a lesson plan.</p>
     <button class="btn navy" data-request="">Request a tutor</button>
