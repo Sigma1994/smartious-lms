@@ -357,6 +357,7 @@ const VirtualLabPage = lazyPage(() => import('./VirtualLabPage.jsx'))
 const CareersPage = lazyPage(() => import('./CareersPage.jsx'))
 import { CAREERS_META } from '../data/careers.js'
 import PressStrip from '../components/PressStrip.jsx'
+import FeeCalculator from '../components/FeeCalculator.jsx'
 const PartnershipsPage = lazyPage(() => import('./PartnershipsPage.jsx'))
 // /cambridge-online-school and /pearson-edexcel-online-school (data/boardSchools.js).
 const BoardSchoolPage = lazyPage(() => import('./BoardSchoolPage.jsx'))
@@ -11125,32 +11126,16 @@ export default function LandingPage() {
             </div>
           </section>
 
-          {/* PRICING ANCHOR TILES */}
-          <section className="sec" style={{background:V.bone,paddingTop:56,paddingBottom:40}}><div className="wrap">
-            <div style={{maxWidth:1080,margin:'0 auto'}}>
-              <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(240px,1fr))',gap:20}}>
-                {[
-                  {h:'Online School & Homeschool',v:'From USD 1,269 per term',sub:'Primary, paid termly, which is USD 423 a month. Fees rise by level; the full schedule is below. Live classes of 4 to 6 students.'},
-                  {h:'Private Tuition (1:1)',v:'USD 15/hour',sub:'Any subject, any level. One-on-one live online sessions scheduled to your family time zone.'},
-                  {h:'Study Abroad & IUFP',v:'Custom pricing',sub:'International University Foundation Programme + university placement support.'},
-                  {h:'Assessment fee',v:'USD 45',sub:'Paid once, before the placement assessment. Not refundable.'},
-                ].map(s => (
-                  <div key={s.h} style={{background:'#fff',border:`1px solid ${V.bone3}`,borderRadius:12,padding:'24px 22px',boxShadow:'0 2px 10px rgba(8,12,20,.04)'}}>
-                    <div style={{fontSize:11,fontWeight:700,letterSpacing:'.14em',textTransform:'uppercase',color:V.cr,marginBottom:10}}>{s.h}</div>
-                    <div style={{fontFamily:"'Source Serif 4',Georgia,serif",fontSize:'1.5rem',color:V.ink,marginBottom:8,lineHeight:1.15}}>{s.v}</div>
-                    <div style={{fontSize:13,color:V.sl2,lineHeight:1.55}}>{s.sub}</div>
-                  </div>
-                ))}
-              </div>
-
-              <div style={{textAlign:'center',marginTop:32,fontSize:13,color:V.sl2,fontStyle:'italic',maxWidth:720,margin:'32px auto 0'}}>
-                <strong style={{fontStyle:'normal',color:V.ink}}>Payment policy:</strong> fees are paid termly, or monthly at 5% more. They are non-refundable once your child's assessment is done, the timetable is created and lessons have started. Examination board fees are separate. Every family signs our Admission Agreement before lessons begin. Ask for a written quote below and our admissions team will respond within 24 hours.
-              </div>
-            </div>
+          {/* FEE CALCULATOR — replaces the price tiles; figures from data/fees2027.js */}
+          <section className="sec" style={{background:V.bone,paddingTop:56,paddingBottom:48}}><div className="wrap">
+            <FeeCalculator bookHref={'/assessment'} onBook={linkClick(() => nav('/assessment'))} />
           </div></section>
 
-          {/* FEE STRUCTURE 2027 — the published schedule (matches the Fee Structure 2027 PDF) */}
-          <section className="sec" style={{background:V.white,paddingTop:56,paddingBottom:56}}><div className="wrap">
+          {/* FEE STRUCTURE 2027 — the full published schedule, folded under the calculator */}
+          <section className="sec" style={{background:V.white,paddingTop:28,paddingBottom:36}}><div className="wrap">
+            <details className="sm-fee-table" style={{maxWidth:980,margin:'0 auto'}}>
+              <summary style={{cursor:'pointer',textAlign:'center',fontWeight:700,fontSize:14.5,color:V.cr,padding:'12px 0'}}>See the full fee table</summary>
+              <div style={{paddingTop:28}}>
             <div style={{maxWidth:980,margin:'0 auto'}}>
               <div style={{textAlign:'center',marginBottom:34}}>
                 <div className="eyebrow" style={{color:V.cr,marginBottom:10}}>Fee Structure 2027</div>
@@ -11265,6 +11250,8 @@ export default function LandingPage() {
                 <div style={{fontSize:12.5,color:V.sl2,marginTop:10}}>Your child's level and fee are confirmed in writing after the placement assessment.</div>
               </div>
             </div>
+              </div>
+            </details>
           </div></section>
 
           {/* REQUEST PRICING FORM */}
