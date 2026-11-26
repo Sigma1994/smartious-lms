@@ -29,3 +29,7 @@ export function reviewOffset(seed = '') {
   for (const c of String(seed)) h = (h + c.charCodeAt(0)) % 9973
   return h % GOOGLE_REVIEWS.length
 }
+
+// The review link the parent and student portals open from the
+// "How are we doing?" box (components/ReviewPrompt.jsx).
+export const PORTAL_REVIEW_URL = 'https://g.page/r/CSKLDdEjEpoBEAE/review'

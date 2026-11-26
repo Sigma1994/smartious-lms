@@ -220,6 +220,14 @@ const userSchema = new mongoose.Schema({
   breakEnd:       { type: Date, default: null },
   breakNote:      { type: String, default: '' },
   breakBlocksAccess: { type: Boolean, default: false }, // true only when the pause suspends portal access (e.g. fee hold)
+  // ── "How are we doing?" box ────────────────────────────
+  // When this parent or student was last asked to rate the school
+  // (lib/reviewPrompt.js).
+  reviewPrompt: {
+    lastDismissedAt: { type: Date, default: null },
+    lastActionAt:    { type: Date, default: null },
+    googleOpenedAt:  { type: Date, default: null },
+  },
   // ── Staff pause ────────────────────────────────────────
   // Staff on a break keep their account but cannot use the portal until
   // the pause is lifted or endAt passes (lib/staffPause.js).
