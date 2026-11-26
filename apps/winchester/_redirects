@@ -1,0 +1,4 @@
+# www goes to the bare domain
+https://www.winchestertuitionacademy.com/*  https://winchestertuitionacademy.com/:splat  301!
+# every page is drawn by index.html
+/*  /index.html  200

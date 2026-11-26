@@ -1,0 +1,19 @@
+# Winchester Tuition & Languages: a static site, served as it is.
+# In Netlify, create a second site from this repository with the base
+# directory set to apps/winchester. There is no build step.
+
+[build]
+  publish = "."
+  command = ""
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options = "DENY"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=604800"

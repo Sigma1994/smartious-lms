@@ -27,6 +27,8 @@ app.use(helmet({
 const ALLOWED_ORIGINS = [
   'https://smartioushomeschool.com',
   'https://www.smartioushomeschool.com',
+  'https://winchestertuitionacademy.com',       // Winchester Tuition & Languages (apps/winchester): tutor requests
+  'https://www.winchestertuitionacademy.com',
   process.env.CLIENT_URL,           // set in .env for each environment
 ].filter(Boolean);
 
