@@ -32,6 +32,7 @@ import QuizGame from './QuizGame.jsx'
 import AchievementTab from './AchievementTab.jsx'
 import IbWorkspace from '../../components/ib/IbWorkspace.jsx'
 import ReviewPrompt from '../../components/ReviewPrompt.jsx'
+import StoryVideos from '../../components/StoryVideos.jsx'
 import { programmeOf as ibProgrammeOf } from '../../data/ib.js'
 import StudentDashboard from './StudentDashboard.jsx'
 import SubjectIcon from '../../components/SubjectIcon.jsx'
@@ -371,6 +372,7 @@ const NAV_SECTIONS = [
     { id:'ib',           label:'IB Projects',     icon:'curriculum',   svg:'<path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>' },
     { id:'exams',        label:'Exams',           icon:'exams',        svg:'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',  badge:'1' },
     { id:'results',      label:'My Results',      icon:'results',      svg:'<circle cx="12" cy="8" r="6"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/>' },
+    { id:'story',        label:'Share Your Story', icon:'liveclasses',  svg:'<path d="M15 10l4.55-2.28A1 1 0 0 1 21 8.62v6.76a1 1 0 0 1-1.45.9L15 14"/><rect x="3" y="6" width="12" height="12" rx="2"/>' },
     { id:'live',         label:'Live Classes',    icon:'live',         svg:'<polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/>', live:true },
     { id:'timetable',    label:'Timetable',       icon:'timetable',    svg:'<rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>' },
     { id:'lessonplan',   label:'My Lesson Plan',  icon:'timetable',    svg:'<path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>' },
@@ -714,6 +716,7 @@ export default function StudentPortal() {
     page === 'practice'     ? 'Adaptive Practice' :
     page === 'homework'     ? 'Homework' :
     page === 'ib'           ? 'IB Projects' :
+    page === 'story'        ? 'Share Your Story' :
     page === 'tutor'        ? 'Mshauri AI Tutor' :
     page === 'studyplan'    ? 'My Personalised Study Plan' :
     page === 'curriculum'   ? 'My Curriculum' :
@@ -744,6 +747,7 @@ export default function StudentPortal() {
     page === 'practice'     ? 'Adaptive learning' :
     page === 'homework'     ? 'Assignments' :
     page === 'ib'           ? 'Your coursework, milestones and deadlines' :
+    page === 'story'        ? 'A short video about your Smartious journey' :
     page === 'tutor'        ? 'AI companion' :
     page === 'studyplan'    ? 'Personalised plan' :
     page === 'curriculum'   ? 'Programme map' :
@@ -1691,7 +1695,8 @@ export default function StudentPortal() {
           {page === 'practice' && <PracticeTab user={user} toast={toast} goTo={goTo} />}
           {page === 'homework' && <HomeworkTab user={user} toast={toast} />}
           {page === 'ib' && <IbWorkspace mode="student" toast={toast} />}
-          <ReviewPrompt role="student" />
+          {page === 'story' && <StoryVideos role="student" toast={toast} />}
+          <ReviewPrompt role="student" onShareStory={() => setPage('story')} />
 
           {/* ════════════════════════════════════════════
               EXAMS

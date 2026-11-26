@@ -145,6 +145,7 @@ app.use('/api/payroll',    require('./routes/payroll'));
 app.use('/api/parent',     require('./routes/parent-portal'));
 app.use('/api/ratings',        require('./routes/ratings'));
 app.use('/api/school-reviews', require('./routes/school-reviews'));
+app.use('/api/story-videos',   require('./routes/story-videos'));
 app.use('/api/weekly-reports', require('./routes/weekly-reports'));
 app.use('/api/seed-subjects',  require('./routes/seed-subjects'));
 app.use('/api/quiz',           require('./routes/quiz'));

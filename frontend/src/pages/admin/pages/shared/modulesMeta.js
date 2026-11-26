@@ -61,7 +61,7 @@ export const MODULES = {
   feecollection:  { label: 'Fee Collection',   accent: TOKENS.accentEmerald, icon: 'billing' },
   cooreports:     { label: 'Report Overview',  accent: TOKENS.accentAmber,   icon: 'reports' },
   teacherratings: { label: 'Teacher Ratings',  accent: TOKENS.accentAmber,   icon: 'payroll' },
-  schoolreviews:  { label: 'School Ratings',   accent: TOKENS.accentAmber,   icon: 'payroll' },
+  storyvideos:    { label: 'Story Videos',     accent: TOKENS.accentAmber,   icon: 'liveclasses' },
   studio:      { label: 'Studio',       accent: TOKENS.gold,        icon: 'website' },
   website:     { label: 'Website',      accent: TOKENS.accentNavy,  icon: 'website' },
   settings:    { label: 'Settings',     accent: TOKENS.s500,        icon: 'settings' },
