@@ -8,6 +8,7 @@
  * Dean & Operations can review these (admin → Admission Documents).
  * Files are private: opening one fetches a 10-minute signed link.
  */
+import { wordsForUpload } from '../lib/errorWords.js'
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { api } from '../context/ctx.jsx'
 
@@ -79,7 +80,7 @@ export default function AdmissionDocuments({ studentId = null, toast: toastProp 
         xhr.open('PUT', pd.uploadUrl)
         xhr.setRequestHeader('Content-Type', up.file.type || 'application/octet-stream')
         xhr.upload.onprogress = e => { if (e.total) setPct(Math.round((e.loaded / e.total) * 100)) }
-        xhr.onload = () => (xhr.status >= 200 && xhr.status < 300) ? resolve() : reject(new Error('Upload failed (' + xhr.status + ').'))
+        xhr.onload = () => (xhr.status >= 200 && xhr.status < 300) ? resolve() : reject(new Error(wordsForUpload(xhr.status)))
         xhr.onerror = () => reject(new Error('Upload failed. Check your connection.'))
         xhr.send(up.file)
       })

@@ -4,6 +4,7 @@
  * send it, and the videos already sent. A parent also sees their children's
  * videos that wait for consent. Server: backend/src/routes/story-videos.js.
  */
+import { wordsForUpload } from '../lib/errorWords.js'
 import React, { useState, useEffect, useCallback, useRef } from 'react'
 import { api } from '../context/ctx.jsx'
 
@@ -45,7 +46,7 @@ function put(url, file, onPct) {
     const xhr = new XMLHttpRequest()
     xhr.open('PUT', url); xhr.setRequestHeader('Content-Type', file.type || 'application/octet-stream')
     xhr.upload.onprogress = e => { if (e.total) onPct(Math.round(100 * e.loaded / e.total)) }
-    xhr.onload = () => (xhr.status >= 200 && xhr.status < 300 ? resolve() : reject(new Error('Upload failed (' + xhr.status + '). Please try again.')))
+    xhr.onload = () => (xhr.status >= 200 && xhr.status < 300 ? resolve() : reject(new Error(wordsForUpload(xhr.status))))
     xhr.onerror = () => reject(new Error('Upload failed. Check your connection and try again.'))
     xhr.send(file)
   })

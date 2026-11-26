@@ -16,6 +16,7 @@
  * Teacher files are oversight only (admin, ops, dos, qa); writes are
  * enforced on the server.
  */
+import { wordsForUpload } from '../../../../lib/errorWords.js'
 import React, { useState, useEffect, useMemo, useCallback } from 'react'
 import { api } from '../../../../context/ctx.jsx'
 import { TOKENS } from '../shared/tokens.js'
@@ -48,7 +49,7 @@ const ACC_TYPES = ['Accreditation', 'License', 'Membership', 'Registration', 'Ot
 // ── Uploads (presigned straight to R2) ─────────────────────
 async function putToR2(uploadUrl, file) {
   const put = await fetch(uploadUrl, { method: 'PUT', headers: { 'Content-Type': file.type || 'application/octet-stream' }, body: file })
-  if (!put.ok) throw new Error('Upload failed (' + put.status + ').')
+  if (!put.ok) throw new Error(wordsForUpload(put.status))
 }
 
 // TDP photos/files and accreditation certificates.
