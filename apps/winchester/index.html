@@ -1,0 +1,829 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One-to-one tuition and language lessons | Winchester Tuition &amp; Languages</title>
+<meta name="description" content="One-to-one tuition and language teaching, online or at home, with tutors we recruit and train. A written report after every lesson. Part of Smartious Education.">
+<link rel="canonical" href="https://winchestertuitionacademy.com/">
+<link rel="icon" type="image/png" href="/assets/crest.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Winchester Tuition &amp; Languages">
+<meta property="og:title" content="One-to-one tuition and language lessons | Winchester Tuition &amp; Languages">
+<meta property="og:description" content="One-to-one tuition and language teaching, online or at home, with tutors we recruit and train.">
+<meta property="og:url" content="https://winchestertuitionacademy.com/">
+<meta property="og:image" content="https://winchestertuitionacademy.com/assets/hero.webp">
+<meta name="theme-color" content="#0B2545">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,600;0,8..60,700;1,8..60,600&display=swap">
+<style>
+/* Layout: a navy masthead and hero carrying the crest, then quiet white working sections; gold is used only for the crest, rules and the one primary action. */
+:root{
+  --navy:#002147; --navy-2:#0B2F5E; --navy-ink:#00152E;
+  --gold:#C9973A; --gold-soft:#E8C36A;
+  --bg:#F5F7FA; --surface:#FFFFFF; --line:#D9DFE8;
+  --ink:#0E1B2C; --muted:#55627A;
+  --on-navy:#FFFFFF; --on-navy-muted:#C5CEDD;
+  --ok:#1E6B4A; --ok-bg:#E6F3EC;
+  --serif:'Source Serif 4',Georgia,'Times New Roman',serif;
+  --sans:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --r:10px;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#07111F; --surface:#0E1C30; --line:#22344F; --ink:#EEF2F8; --muted:#9FB0C8;
+  --navy:#001A38; --navy-2:#0B2F5E; --ok:#7AD0A6; --ok-bg:#0F2A20; color-scheme:dark } }
+:root[data-theme="dark"]{
+  --bg:#07111F; --surface:#0E1C30; --line:#22344F; --ink:#EEF2F8; --muted:#9FB0C8;
+  --navy:#001A38; --navy-2:#0B2F5E; --ok:#7AD0A6; --ok-bg:#0F2A20; color-scheme:dark }
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.6;margin:0}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--navy)}
+h1,h2,h3{font-family:var(--serif);font-weight:700;line-height:1.15;text-wrap:balance;margin:0;letter-spacing:-.01em}
+p{margin:0}
+a{color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--gold-soft);outline-offset:2px}
+.wrap{max-width:1120px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.eyebrow{font-size:12.5px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--gold)}
+
+/* masthead */
+.top{background:var(--navy);color:var(--on-navy);position:sticky;top:env(safe-area-inset-top,0px);z-index:9;border-bottom:1px solid rgba(232,195,106,.28)}
+.top .wrap{display:flex;align-items:center;gap:12px;padding-block:10px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--on-navy);margin-right:auto;background:none;border:0;cursor:pointer;padding:0;text-align:left}
+.brand img{height:50px;width:auto}
+.brand b{display:block;font-family:var(--serif);font-size:21px;line-height:1.05}
+.brand span{display:block;font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold-soft);font-weight:700;margin-top:3px}
+nav{display:flex;gap:2px;flex-wrap:nowrap}
+nav a,nav button{text-decoration:none;display:inline-block;background:none;border:0;color:var(--on-navy-muted);padding:8px 8px;border-radius:8px;cursor:pointer;font-weight:500;font-size:14.5px}
+nav a:hover,nav button:hover{color:var(--on-navy)}
+nav a[aria-current="page"],nav button[aria-current="page"]{color:var(--on-navy);box-shadow:inset 0 -2px 0 var(--gold-soft);border-radius:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:8px;padding:12px 20px;font-weight:700;cursor:pointer;border:1.5px solid transparent;text-decoration:none;font-size:15px}
+.btn.gold{background:var(--gold-soft);color:var(--navy-ink)}
+.btn.gold:hover{background:#F0D182}
+.btn.line{border-color:rgba(255,255,255,.45);color:var(--on-navy);background:transparent}
+.btn.navy{background:var(--navy-2);color:var(--on-navy)}
+.btn.ghost{border-color:var(--line);background:var(--surface);color:var(--ink)}
+.btn.sm{padding:9px 14px;font-size:14px}
+
+.proto{background:var(--navy-ink);color:var(--on-navy-muted);font-size:13px}
+.proto .wrap{padding-block:7px}
+
+/* hero */
+.hero{background:linear-gradient(180deg,var(--navy) 0%,var(--navy-2) 100%);color:var(--on-navy)}
+.hero .wrap{display:grid;grid-template-columns:1.25fr .75fr;gap:40px;align-items:center;padding-block:56px 64px}
+.hero h1{font-size:clamp(2.1rem,5vw,3.5rem)}
+.hero h1 em{font-style:italic;font-weight:600;color:var(--gold-soft)}
+.hero p.lead{color:var(--on-navy-muted);font-size:1.1rem;max-width:56ch;margin-top:18px}
+.hero .girl{justify-self:center;align-self:end;max-height:470px;width:auto;filter:drop-shadow(0 18px 26px rgba(0,10,25,.45))}
+.hero .wrap{padding-bottom:0!important}.hero .wrap>div{padding-bottom:56px}
+.finder{margin-top:28px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.18);border-radius:var(--r);padding:14px;display:grid;grid-template-columns:1fr 1fr auto;gap:10px}
+.finder label{font-size:11.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--gold-soft);display:block;margin-bottom:4px}
+.finder select{width:100%;padding:11px 10px;border-radius:8px;border:1px solid rgba(255,255,255,.3);background:var(--navy-ink);color:var(--on-navy)}
+.finder .btn{align-self:end}
+.endorse{margin-top:22px;font-size:12.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--on-navy-muted)}
+
+section.band{padding-block:56px}
+.sm{background:var(--surface);border-bottom:1px solid var(--line)}
+.sm .wrap{display:flex;align-items:center;gap:18px;padding-block:18px;flex-wrap:wrap}
+.sm img{height:46px}
+.sm div{flex:1;min-width:240px}
+.sm b{display:block;font-family:var(--serif);font-size:1.1rem}
+.sm span{color:var(--muted);font-size:14.5px}
+.sm-btn{border-color:#7E1022;color:#7E1022}
+section.band.alt{background:var(--surface);border-block:1px solid var(--line)}
+.head{display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap;margin-bottom:26px}
+.head h2{font-size:clamp(1.6rem,3.2vw,2.2rem);margin-top:6px}
+.head p{color:var(--muted);max-width:60ch;margin-top:8px}
+
+/* two doors */
+.doors{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.door{background:var(--surface);border:1px solid var(--line);border-top:4px solid var(--gold);border-radius:var(--r);padding:26px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.alt .door{background:var(--bg)}
+.door h3{font-size:1.5rem}
+.door p{color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:transparent;border-radius:99px;padding:6px 13px;font-size:14px;cursor:pointer;color:var(--ink)}
+.chip:hover{border-color:var(--gold)}
+.chip[aria-pressed="true"]{background:var(--navy-2);border-color:var(--navy-2);color:var(--on-navy)}
+.door .btn{align-self:flex-start;margin-top:6px}
+
+/* steps: a real sequence */
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:0;counter-reset:s;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:var(--surface)}
+.steps li{list-style:none;padding:22px;border-right:1px solid var(--line);counter-increment:s;min-width:0}
+.steps li:last-child{border-right:0}
+.steps li::before{content:counter(s);font-family:var(--serif);font-weight:700;font-size:1.6rem;color:var(--gold);display:block;margin-bottom:6px}
+.steps b{display:block;font-size:1.05rem}
+.steps span{color:var(--muted);font-size:14.5px}
+ol.steps{margin:0;padding:0}
+
+/* standards */
+.std{display:grid;grid-template-columns:repeat(3,1fr);gap:26px}
+.std div{border-left:2px solid var(--gold);padding-left:16px;min-width:0}
+.std b{font-family:var(--serif);font-size:1.15rem;display:block;margin-bottom:4px}
+.std span{color:var(--muted);font-size:15px}
+
+/* catalogue + tutors */
+.layout{display:grid;grid-template-columns:260px 1fr;gap:26px;align-items:start}
+.filters{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px;display:grid;gap:14px;position:sticky;top:calc(env(safe-area-inset-top,0px) + 86px)}
+.filters label{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:5px}
+.filters select,.filters input,.form input,.form select,.form textarea{width:100%;padding:10px 11px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.count{font-size:14px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.card h3{font-size:1.15rem}
+.card .meta{font-size:14px;color:var(--muted)}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{font-size:12px;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:2px 8px}
+.card .btn{margin-top:auto;align-self:flex-start}
+
+.card.sub{padding:0;overflow:hidden;gap:0}
+.card.sub .cover{display:block;width:100%;aspect-ratio:32/15;height:auto}
+.card.sub .body{padding:16px 18px 18px;display:flex;flex-direction:column;gap:10px;flex:1}
+.card.sub .btn{margin-top:auto;align-self:flex-start}
+.from{margin-top:20px;color:var(--on-navy);font-size:1.05rem}.from b{color:var(--gold-soft);font-size:1.25rem}
+.lnk{background:none;border:0;color:var(--gold-soft);text-decoration:underline;cursor:pointer;padding:0;font-weight:700;margin-left:6px}
+.feegrid{display:grid;grid-template-columns:1.25fr .75fr;gap:30px;align-items:start}
+.ratewrap{min-width:0;overflow-x:auto}
+.rates{width:100%;border-collapse:collapse;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.rates th{text-align:left;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--on-navy);background:var(--navy-2);padding:14px 20px}
+.rates td{padding:16px 20px;border-top:1px solid var(--line);font-size:1.05rem}
+.rates td:last-child,.rates th:last-child{text-align:right;white-space:nowrap}
+.rates tbody td:last-child{font-family:var(--serif);font-weight:700;font-size:1.3rem;font-variant-numeric:tabular-nums}
+.rates tfoot td{background:var(--bg);color:var(--muted)}
+.feenote{color:var(--muted);font-size:14.5px;margin-top:12px}
+.est h3{font-size:1.25rem}
+.est .sum{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.est .sum div{padding:12px 4px;text-align:center;border-right:1px solid var(--line);min-width:0}.est .sum div:last-child{border-right:0;background:var(--bg)}
+.est .sum small{display:block;font-size:11.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.est .sum b{font-family:var(--serif);font-size:1.02rem;font-variant-numeric:tabular-nums;white-space:nowrap}
+.price{font-weight:700;color:var(--ink)}
+.pkgs{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;align-items:stretch}
+.stepper{display:flex;gap:10px;align-items:center}.stepper input{flex:1;padding:0;accent-color:var(--gold)}.stepper .btn{width:42px;padding:8px 0;font-size:18px}
+.saveline{font-weight:700;font-size:14.5px;color:var(--ok);background:var(--ok-bg);border-radius:6px;padding:8px 12px;text-align:center}
+.saveline.none{color:var(--muted);background:var(--bg)}
+.tiers{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.tiers span{border:1px solid var(--line);border-radius:6px;padding:4px 10px;font-size:13.5px;background:var(--surface)}.tiers b{color:var(--ok)}
+@media (max-width:1100px){.pkgs{grid-template-columns:1fr 1fr}}
+.pkg{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:20px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.pkg.mid{border:2px solid var(--gold)}
+.pkg .tagline{font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+.pkg h3{font-size:1.4rem}
+.pkg .amt{font-family:var(--serif);font-weight:700;font-size:2rem;line-height:1;font-variant-numeric:tabular-nums;margin-top:4px}
+.pkg .amt small{font-family:var(--sans);font-size:14px;font-weight:500;color:var(--muted)}
+.pkg .each{color:var(--muted);font-size:14.5px}
+.pkg .save{display:inline-block;align-self:flex-start;background:var(--ok-bg);color:var(--ok);font-weight:700;font-size:13px;border-radius:6px;padding:3px 9px}
+.pkg ul{margin:6px 0 4px;padding-left:18px;color:var(--muted);font-size:15px}.pkg li{margin-bottom:4px}
+.pkg .btn{margin-top:auto}
+@media (max-width:860px){.pkgs{grid-template-columns:1fr}}
+@media (max-width:860px){.feegrid{grid-template-columns:1fr}}
+.chero{background:linear-gradient(180deg,var(--navy),var(--navy-2));color:var(--on-navy)}
+.chero .wrap{padding-block:44px;display:grid;grid-template-columns:1.2fr .8fr;gap:34px;align-items:center}
+.chero h1{font-size:clamp(1.9rem,4.4vw,3rem);margin-top:10px}
+.chero p{color:var(--on-navy-muted);font-size:1.08rem;margin-top:14px;max-width:58ch}
+.chero .cover{width:100%;aspect-ratio:32/17;height:auto;border-radius:14px;border:1px solid rgba(232,195,106,.4);display:block}
+.chero .back{background:none;border:0;color:var(--gold-soft);cursor:pointer;padding:0;font-weight:700}
+.facts{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line);border-radius:var(--r);background:var(--surface);overflow:hidden}
+.facts div{padding:18px 20px;border-right:1px solid var(--line);min-width:0}.facts div:last-child{border-right:0}
+.facts small{display:block;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin-bottom:4px}
+.facts b{font-size:1.02rem}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:34px;margin-top:34px}
+.cols h3{font-size:1.3rem;margin-bottom:10px}.cols p{color:var(--muted);margin-bottom:12px}
+.cols ul{margin:0;padding-left:20px;color:var(--muted)}.cols li{margin-bottom:6px}
+details.faq{border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:14px 18px;margin-bottom:10px}
+details.faq summary{font-weight:700;cursor:pointer}details.faq p{color:var(--muted);margin-top:10px}
+@media (max-width:860px){.chero .wrap,.cols{grid-template-columns:1fr}.facts{grid-template-columns:1fr 1fr}.facts div:nth-child(2){border-right:0}.facts div:nth-child(-n+2){border-bottom:1px solid var(--line)}}
+.grid.blog{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+.card.sub.link{cursor:pointer;text-align:left;font:inherit;color:inherit}
+.card.sub.link:hover{border-color:var(--gold)}
+.card.sub .kicker{font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+.card.sub .more{font-weight:700;font-size:14.5px;color:var(--navy-2);margin-top:auto}
+:root[data-theme="dark"] .card.sub .more{color:var(--gold-soft)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .card.sub .more{color:var(--gold-soft)}}
+.post{max-width:720px;margin:0 auto}
+.post .back{background:none;border:0;color:var(--muted);cursor:pointer;padding:0;font-weight:700;margin-bottom:18px}
+.post .cover{width:100%;aspect-ratio:32/15;height:auto;border-radius:var(--r);display:block;margin-bottom:22px}
+.post h1{font-size:clamp(1.8rem,4vw,2.6rem);margin:8px 0 10px}
+.post .by{color:var(--muted);font-size:14.5px;margin-bottom:22px}
+.post h2{font-size:1.35rem;margin:26px 0 8px}
+.post p{margin-bottom:14px;font-size:1.05rem;line-height:1.7}
+.post .cta{background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--gold);border-radius:8px;padding:18px 20px;margin-top:28px;display:flex;gap:16px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+.avatar{width:52px;height:52px;border-radius:50%;background:var(--navy-2);color:var(--gold-soft);display:grid;place-items:center;font-family:var(--serif);font-weight:700;font-size:1.15rem;flex:none}
+.who{display:flex;gap:12px;align-items:center}
+.badge{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;border-radius:5px;padding:2px 7px}
+.badge.sample{background:transparent;border:1px dashed var(--muted);color:var(--muted)}
+.badge.ok{background:var(--ok-bg);color:var(--ok)}
+.empty{border:1px dashed var(--line);border-radius:var(--r);padding:28px;text-align:center;color:var(--muted);grid-column:1/-1}
+.note{background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--gold);border-radius:8px;padding:12px 16px;font-size:14.5px;color:var(--muted);margin-bottom:20px}
+
+/* forms */
+.form{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:26px;display:grid;gap:16px;max-width:720px}
+.form .two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.form label{font-weight:700;font-size:14px;display:block;margin-bottom:5px}
+.form .hint{font-size:13px;color:var(--muted);font-weight:400}
+.form .err{color:#B3261E;font-size:13.5px}
+.progress{display:flex;gap:6px;margin-bottom:4px}
+.progress i{flex:1;height:4px;border-radius:2px;background:var(--line)}
+.progress i.on{background:var(--gold)}
+.done{background:var(--ok-bg);color:var(--ok);border-radius:var(--r);padding:22px;max-width:720px}
+.done h3{color:var(--ok);margin-bottom:6px}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:34px;align-items:start}
+.split ul{margin:14px 0 0;padding-left:20px;color:var(--muted)}
+.split li{margin-bottom:6px}
+
+/* dialog */
+dialog{border:0;border-radius:14px;padding:0;max-width:min(640px,calc(100vw - 32px));width:100%;background:var(--surface);color:var(--ink)}
+dialog::backdrop{background:rgba(0,10,25,.6)}
+dialog .in{padding:24px}
+dialog .form{border:0;padding:0;max-width:none}
+.x{float:right;background:none;border:0;font-size:22px;cursor:pointer;color:var(--muted);line-height:1}
+
+footer{background:var(--navy);color:var(--on-navy-muted);margin-top:0}
+footer .wrap{padding-block:34px;display:flex;gap:26px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+footer img{height:64px}
+footer b{color:var(--on-navy);font-family:var(--serif);font-size:1.15rem;display:block}
+footer small{letter-spacing:.14em;text-transform:uppercase;font-size:11.5px}
+
+[data-view]{display:none}
+[data-view].show{display:block}
+@media (max-width:860px){
+  .hero .wrap{grid-template-columns:1fr;padding-block:36px 44px}
+  .hero .girl{max-height:300px;justify-self:center}.hero .wrap>div{padding-bottom:20px}
+  .finder{grid-template-columns:1fr}
+  .doors,.split,.form .two{grid-template-columns:1fr}
+  .steps{grid-template-columns:1fr 1fr}.steps li:nth-child(2){border-right:0}.steps li:nth-child(-n+2){border-bottom:1px solid var(--line)}
+  .std{grid-template-columns:1fr}
+  .layout{grid-template-columns:1fr}.filters{position:static}
+  nav{width:100%;order:3;overflow-x:auto;flex-wrap:nowrap}nav a,nav button{white-space:nowrap}
+  .brand b{font-size:18px}.brand img{height:42px}
+}
+@media (prefers-reduced-motion:no-preference){ [data-view].show{animation:in .25s ease-out} @keyframes in{from{opacity:.4;transform:translateY(6px)}to{opacity:1;transform:none}} }
+</style>
+</head>
+<body>
+
+
+<header class="top"><div class="wrap">
+  <button class="brand" data-go="home" aria-label="Winchester Tuition and Languages, home">
+    <img src="/assets/crest.png" alt="">
+    <div><b>Winchester</b><span>Tuition &amp; Languages</span></div>
+  </button>
+  <nav aria-label="Main">
+    <a href="/tuition" data-go="tuition">Tuition</a>
+    <a href="/languages" data-go="languages">Languages</a>
+    <a href="/how-it-works" data-go="how">How it works</a>
+    <a href="/fees" data-go="fees">Fees</a>
+    <a href="/countries" data-go="countries">Countries</a>
+    <a href="/blog" data-go="blog">Blog</a>
+    <a href="/teach" data-go="teach">Teach with us</a>
+  </nav>
+  <button class="btn gold sm" data-request="">Request a tutor</button>
+</div></header>
+
+<main>
+<!-- HOME -->
+<div data-view="home">
+  <section class="hero"><div class="wrap">
+    <div>
+      <div class="eyebrow" style="color:var(--gold-soft)">One-to-one tuition and language teaching</div>
+      <h1 style="margin-top:12px">A tutor we chose, trained and <em>stand behind.</em></h1>
+      <p class="lead">Tell us the subject and the level. We match your child with a Winchester tutor, schedule the lessons online or at home, and send you a report after every one.</p>
+      <form class="finder" id="finder">
+        <div><label for="f-subject">Subject or language</label><select id="f-subject"></select></div>
+        <div><label for="f-place">Where</label><select id="f-place"></select></div>
+        <button class="btn gold" type="submit">Request a tutor</button>
+      </form>
+      <p class="from">From <b>USD 25</b> per hour, one to one. <button class="lnk" data-go="fees">See all fees</button></p>
+      <p class="endorse">Part of Smartious Education</p>
+    </div>
+    <img class="girl" src="/assets/hero.webp" alt="A student in a crimson hoodie sitting with a laptop and headphones, smiling">
+  </div></section>
+
+  <section class="sm"><div class="wrap">
+    <img src="/assets/smartious-crest.svg" alt="">
+    <div><b>From the team behind Smartious Homeschool &amp; eSchool Global</b><span>Winchester tutors teach in the Smartious live classroom, and families use the same parent portal.</span></div>
+    <a class="btn ghost sm-btn" href="https://smartioushomeschool.com" target="_blank" rel="noopener">Visit the online school</a>
+  </div></section>
+
+  <section class="band"><div class="wrap">
+    <div class="head"><div><div class="eyebrow">What we teach</div><h2>Two services, one standard</h2></div></div>
+    <div class="doors">
+      <div class="door">
+        <h3>Tuition</h3>
+        <p>School subjects taught one to one, to the syllabus your child is examined on.</p>
+        <div class="chips" id="home-tuition"></div>
+        <button class="btn navy" data-go="tuition">See all tuition</button>
+      </div>
+      <div class="door">
+        <h3>Languages</h3>
+        <p>Conversation, school language courses and preparation for language certificates.</p>
+        <div class="chips" id="home-lang"></div>
+        <button class="btn navy" data-go="languages">See all languages</button>
+      </div>
+    </div>
+  </div></section>
+
+  <section class="band alt"><div class="wrap">
+    <div class="head"><div><div class="eyebrow">From request to lesson</div><h2>How it works</h2></div><button class="btn ghost" data-go="how">Read the full process</button></div>
+    <ol class="steps">
+      <li><b>Request</b><span>Subject, level, and when your child is free.</span></li>
+      <li><b>Match</b><span>We propose a tutor who teaches that syllabus.</span></li>
+      <li><b>Learn</b><span>Lessons in our online classroom or at your home.</span></li>
+      <li><b>Report</b><span>A written note to you after every lesson.</span></li>
+    </ol>
+  </div></section>
+
+  <section class="band"><div class="wrap">
+    <div class="head"><div><div class="eyebrow">The Winchester standard</div><h2>Why the tutor is ours, not a listing</h2></div></div>
+    <div class="std">
+      <div><b>Recruited by us</b><span>Every tutor applies, is interviewed and gives a demonstration lesson before joining.</span></div>
+      <div><b>Trained by us</b><span>Tutors complete our teaching and child-safeguarding training before their first lesson.</span></div>
+      <div><b>Accountable to us</b><span>You deal with Winchester for scheduling, payment and any concern. Tutors do not exchange contact details with families.</span></div>
+    </div>
+  </div></section>
+</div>
+
+<!-- TUITION -->
+<div data-view="tuition">
+  <section class="band"><div class="wrap">
+    <div class="head"><div><div class="eyebrow">Tuition</div><h2>Choose a curriculum, then a subject</h2><p>Pick a subject and we match your child with a tutor who teaches that syllabus.</p></div></div>
+    <div class="chips" id="curr" role="group" aria-label="Curriculum" style="margin-bottom:18px"></div>
+    <div class="chips" id="lvl" role="group" aria-label="Level" style="margin-bottom:22px"></div>
+    <div class="grid" id="subjects"></div>
+  </div></section>
+</div>
+
+<!-- LANGUAGES -->
+<div data-view="languages">
+  <section class="band"><div class="wrap">
+    <div class="head"><div><div class="eyebrow">Languages</div><h2>Learn a language with a trained teacher</h2><p>For children and adults, from first words to certificate preparation.</p></div></div>
+    <div class="chips" id="lgoal" role="group" aria-label="Goal" style="margin-bottom:22px"></div>
+    <div class="grid" id="langs"></div>
+  </div></section>
+</div>
+
+<!-- HOW -->
+<div data-view="how">
+  <section class="band"><div class="wrap">
+    <div class="head"><div><div class="eyebrow">How it works</div><h2>What happens after you send a request</h2></div></div>
+    <ol class="steps" style="margin-bottom:34px">
+      <li><b>Request</b><span>You tell us the subject, curriculum, level, and the times that suit your child.</span></li>
+      <li><b>Match</b><span>Our team proposes a tutor and a schedule. You can ask for a different tutor.</span></li>
+      <li><b>Learn</b><span>Online lessons run in our classroom. Home lessons are confirmed by you after each visit.</span></li>
+      <li><b>Report</b><span>The tutor writes what was covered and what to practise. You see it the same day.</span></li>
+    </ol>
+    <div class="split">
+      <div><h3>For parents</h3><ul>
+        <li>One point of contact at Winchester, not a different arrangement with each tutor.</li>
+        <li>You pay Winchester. Tutors never ask families for payment.</li>
+        <li>If a tutor is not the right fit, we replace them.</li>
+        <li>Fees are set by level, from USD 25 per hour, and are the same in every country.</li></ul></div>
+      <div><h3>Safeguarding</h3><ul>
+        <li>Identity and qualification checks before a tutor is approved.</li>
+        <li>Safeguarding training is part of every tutor's onboarding.</li>
+        <li>Online lessons take place in our classroom, where attendance is recorded.</li>
+        <li>Any concern can be reported to us and is acted on at once.</li></ul></div>
+    </div>
+    <p style="margin-top:28px"><button class="btn navy" data-request="">Request a tutor</button></p>
+  </div></section>
+</div>
+
+<!-- TEACH -->
+<div data-view="teach">
+  <section class="band"><div class="wrap">
+    <div class="head"><div><div class="eyebrow">Teach with us</div><h2>Apply to become a Winchester tutor</h2><p>We recruit, train and schedule our tutors, and we pay you for every confirmed lesson.</p></div></div>
+    <div class="split">
+      <div>
+        <ol class="steps" style="grid-template-columns:1fr 1fr">
+          <li><b>Apply</b><span>Subjects, levels, where you are, and your qualifications.</span></li>
+          <li><b>Interview</b><span>A conversation and a short demonstration lesson.</span></li>
+          <li><b>Train</b><span>Our teaching standard, safeguarding and the online classroom.</span></li>
+          <li><b>Teach</b><span>Your profile goes live and we send you students.</span></li>
+        </ol>
+        <ul><li>We find the students and handle scheduling and billing.</li><li>Your profile appears in searches for your subjects and area.</li><li>Your personal contact details are never published.</li></ul>
+      </div>
+      <div>
+        <form class="form" id="apply" novalidate>
+          <div class="progress" aria-hidden="true"><i class="on"></i><i></i><i></i></div>
+          <div data-step="1">
+            <h3 style="margin-bottom:12px">About you</h3>
+            <div class="two"><div><label for="a-name">Full name</label><input id="a-name" required></div><div><label for="a-email">Email</label><input id="a-email" type="email" required></div></div>
+            <div class="two" style="margin-top:14px"><div><label for="a-country">Country</label><select id="a-country"></select></div><div><label for="a-city">City or area</label><input id="a-city" required></div></div>
+          </div>
+          <div data-step="2" hidden>
+            <h3 style="margin-bottom:12px">What you teach</h3>
+            <label>Subjects and languages <span class="hint">choose all that apply</span></label>
+            <div class="chips" id="a-subjects"></div>
+            <label style="margin-top:14px">Curricula</label>
+            <div class="chips" id="a-curr"></div>
+          </div>
+          <div data-step="3" hidden>
+            <h3 style="margin-bottom:12px">Experience</h3>
+            <div class="two"><div><label for="a-qual">Highest qualification</label><input id="a-qual" required></div><div><label for="a-years">Years teaching</label><input id="a-years" type="number" min="0" max="60" required></div></div>
+            <div style="margin-top:14px"><label for="a-mode">How you can teach</label><select id="a-mode"><option>Online and in person</option><option>Online only</option><option>In person only</option></select></div>
+            <div style="margin-top:14px"><label for="a-note">Anything else we should know <span class="hint">optional</span></label><textarea id="a-note" rows="3"></textarea></div>
+          </div>
+          <p class="err" id="a-err" hidden></p>
+          <div style="display:flex;gap:10px;justify-content:space-between">
+            <button class="btn ghost" type="button" id="a-back" hidden>Back</button>
+            <button class="btn navy" type="submit" id="a-next" style="margin-left:auto">Continue</button>
+          </div>
+        </form>
+        <div class="done" id="a-done" hidden><h3>Thank you. We have your application.</h3><p>Our recruitment team reads every application and replies by email. If your subjects are needed, the next step is a short interview and a demonstration lesson.</p></div>
+      </div>
+    </div>
+  </div></section>
+</div>
+<!-- FEES -->
+<div data-view="fees">
+  <section class="band"><div class="wrap">
+    <div class="head"><div><div class="eyebrow">Fees</div><h2>One rate card, in every country</h2><p>One-to-one lessons of 60 minutes, online, with a tutor we recruited and trained. Prices are in US dollars.</p></div></div>
+    <div class="feegrid">
+      <div class="ratewrap"><table class="rates">
+        <thead><tr><th scope="col">Level</th><th scope="col">Rate per hour</th></tr></thead>
+        <tbody id="rates"></tbody>
+        <tfoot><tr><td>In person, where offered</td><td>Add USD 8 for travel</td></tr></tfoot>
+      </table>
+      <p class="feenote">In-person lessons are available only where a Winchester tutor lives near you. Every lesson includes a written report to the parent.</p></div>
+      <form class="form est" id="est" aria-label="Rate calculator">
+        <h3>Rate calculator</h3>
+        <div><label for="e-level">Level</label><select id="e-level"></select></div>
+        <div><label for="e-n">Lessons a week: <b id="e-nv">2</b></label>
+          <div class="stepper"><button type="button" class="btn ghost sm" id="e-minus" aria-label="One lesson fewer">−</button><input id="e-n" type="range" min="1" max="7" step="1" value="2"><button type="button" class="btn ghost sm" id="e-plus" aria-label="One lesson more">+</button></div></div>
+        <div><label for="e-mode">Lesson type</label><select id="e-mode"><option value="0">Online</option><option value="8">In person (adds USD 8 a lesson)</option></select></div>
+        <div class="sum" aria-live="polite"><div><small>Per lesson</small><b id="e-one"></b></div><div><small>Per week</small><b id="e-week"></b></div><div><small>Per month</small><b id="e-month"></b></div></div>
+        <div class="saveline" id="e-save" aria-live="polite"></div>
+        <button class="btn navy" type="button" id="e-go" data-request="">Request this plan</button>
+        <p class="feenote" style="margin:0">A month is four weeks of lessons.</p>
+      </form>
+    </div>
+  </div></section>
+</div>
+<!-- COUNTRIES -->
+<div data-view="countries">
+  <section class="band"><div class="wrap">
+    <div class="head"><div><div class="eyebrow">Where we teach</div><h2>Tuition by country</h2><p>Online lessons reach students anywhere. These pages cover the curricula, exams and lesson times in each country we focus on.</p></div></div>
+    <div class="grid blog" id="clist"></div>
+    <h3 style="margin:34px 0 10px;font-size:1.2rem">Opening later</h3>
+    <p style="color:var(--muted);margin-bottom:12px">Families in these countries can already book online lessons. A full country page follows once we have tutors based there.</p>
+    <div class="chips" id="clater"></div>
+  </div></section>
+</div>
+<div data-view="country"><div id="cpage"></div></div>
+<!-- BLOG -->
+<div data-view="blog">
+  <section class="band"><div class="wrap">
+    <div class="head"><div><div class="eyebrow">Blog</div><h2>Advice from our tutors</h2><p>Short, practical guides for parents and students on tuition, exams and learning a language.</p></div></div>
+    <div class="chips" id="bcat" role="group" aria-label="Topic" style="margin-bottom:22px"></div>
+    <div class="grid blog" id="posts"></div>
+  </div></section>
+</div>
+<div data-view="post">
+  <section class="band"><div class="wrap">
+    <article class="post" id="post"></article>
+  </div></section>
+</div>
+</main>
+
+<footer><div class="wrap">
+  <div style="display:flex;gap:16px;align-items:center"><img src="/assets/crest.png" alt="" width="40" height="64"><div><b>Winchester Tuition &amp; Languages</b><small>Part of Smartious Education</small></div></div>
+  <div style="font-size:14px;line-height:1.9">
+    <a href="/tuition" data-go="tuition" style="color:inherit">Tuition</a> · <a href="/languages" data-go="languages" style="color:inherit">Languages</a> · <a href="/fees" data-go="fees" style="color:inherit">Fees</a> · <a href="/countries" data-go="countries" style="color:inherit">Countries</a> · <a href="/blog" data-go="blog" style="color:inherit">Blog</a> · <a href="/teach" data-go="teach" style="color:inherit">Teach with us</a><br>
+    WhatsApp <a href="https://wa.me/254745021212" style="color:inherit">+254 745 021 212</a> · <a href="mailto:hello@smartioushomeschool.com" style="color:inherit">hello@smartioushomeschool.com</a><br>
+    <small>Winchester Tuition &amp; Languages is a service of Smartious Edtech, Nairobi. It is not connected with Winchester College or the University of Winchester.</small>
+  </div>
+</div></footer>
+
+<dialog id="req" aria-labelledby="req-h"><div class="in">
+  <button class="x" id="req-x" aria-label="Close">×</button>
+  <h3 id="req-h" style="font-size:1.4rem;margin-bottom:4px">Request a tutor</h3>
+  <p style="color:var(--muted);margin-bottom:16px" id="req-sub">Tell us what you need and we will propose a tutor and a schedule.</p>
+  <form class="form" id="reqf" novalidate>
+    <div class="two"><div><label for="r-subject">Subject or language</label><select id="r-subject"></select></div><div><label for="r-level">Level</label><select id="r-level"></select></div></div>
+    <div class="two"><div><label for="r-mode">Lesson type</label><select id="r-mode"><option>Online</option><option>In person, at home</option><option>Either</option></select></div><div><label for="r-place">Country</label><select id="r-place"></select></div></div>
+    <div class="two"><div><label for="r-name">Your name</label><input id="r-name" required></div><div><label for="r-contact">Email or WhatsApp number</label><input id="r-contact" required></div></div>
+    <div><label for="r-when">When is your child free <span class="hint">optional</span></label><input id="r-when" placeholder="For example weekdays after 4 pm"></div>
+    <p class="err" id="r-err" hidden></p>
+    <button class="btn navy" type="submit">Send request</button>
+  </form>
+  <div class="done" id="req-done" hidden><h3>Thank you. We have your request.</h3><p id="req-sum"></p><p style="margin-top:8px">Our team will reply with a proposed tutor and schedule, usually within one working day.</p></div>
+</div></dialog>
+
+<script>
+const TUITION = [
+  ['Mathematics',['Cambridge','Edexcel','IB','American','CBC']],['Additional Mathematics',['Cambridge']],['Physics',['Cambridge','Edexcel','IB','American']],
+  ['Chemistry',['Cambridge','Edexcel','IB','American']],['Biology',['Cambridge','Edexcel','IB','American']],['English Language',['Cambridge','Edexcel','IB','American','CBC']],
+  ['English Literature',['Cambridge','Edexcel','IB']],['Economics',['Cambridge','Edexcel','IB']],['Business Studies',['Cambridge','Edexcel','IB']],
+  ['Accounting',['Cambridge','Edexcel']],['Computer Science',['Cambridge','Edexcel','IB','American']],['Geography',['Cambridge','Edexcel','IB','CBC']],
+  ['History',['Cambridge','Edexcel','IB','American']],['Science',['Cambridge','CBC','American']],['Kiswahili',['CBC','Cambridge']],
+]
+const LANGS = [['French','Français'],['German','Deutsch'],['Spanish','Español'],['Arabic','العربية'],['Mandarin Chinese','中文'],['Kiswahili','Kiswahili'],['Italian','Italiano'],['Portuguese','Português'],['English for speakers of other languages','English']]
+const LGOALS = ['Conversation','School course','Certificate preparation','Business']
+const CURR = ['Cambridge','Edexcel','IB','American','CBC']
+const LEVELS = ['Primary','Lower Secondary','IGCSE / GCSE','A-Level / IB Diploma']
+const PLACES = ['Kenya','United Arab Emirates','United Kingdom','Online, anywhere']
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)]
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))
+const ALL_SUBJECTS = [...TUITION.map(t => t[0]), ...LANGS.map(l => l[0])].filter((v, i, a) => a.indexOf(v) === i)
+const an = w => /^[aeiou]/i.test(w) ? 'an' : 'a'
+const opts = (list, any) => (any ? `<option value="">${any}</option>` : '') + list.map(v => `<option>${esc(v)}</option>`).join('')
+const state = { curr: '', lvl: '', lgoal: 'Conversation', bcat: '', pk: 'Primary and Lower Secondary' }
+
+
+// Splash covers: one illustrated cover per subject, drawn in the page (no photos to license).
+const W = 'stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"'
+const G = 'stroke="#E8C36A" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"'
+const ART = {
+  'Mathematics': ['#0B2F5E','#1B4F8F', `<path ${W} d="M70 120V34M70 120h180"/><path ${G} d="M78 108c40 0 50-66 90-66s44 40 76 40"/><text x="232" y="62" font-size="44" font-family="Georgia,serif" fill="#fff">π</text>`],
+  'Additional Mathematics': ['#132B63','#3A2F7A', `<path ${W} d="M96 40c-22 0-22 70 0 70M224 40c22 0 22 70 0 70"/><text x="160" y="92" text-anchor="middle" font-size="46" font-family="Georgia,serif" fill="#E8C36A">∫ x²</text>`],
+  'Physics': ['#10244F','#0E5A7A', `<ellipse ${W} cx="160" cy="76" rx="74" ry="26"/><ellipse ${W} cx="160" cy="76" rx="74" ry="26" transform="rotate(60 160 76)"/><ellipse ${W} cx="160" cy="76" rx="74" ry="26" transform="rotate(120 160 76)"/><circle cx="160" cy="76" r="10" fill="#E8C36A"/>`],
+  'Chemistry': ['#0F3B46','#127060', `<path ${W} d="M140 30h40M148 30v34l-38 58c-5 8 0 16 9 16h82c9 0 14-8 9-16l-38-58V30"/><path ${G} d="M124 106h72"/><circle cx="150" cy="120" r="5" fill="#E8C36A"/><circle cx="172" cy="114" r="4" fill="#E8C36A"/>`],
+  'Biology': ['#123F33','#2E7D4F', `<path ${W} d="M130 26c0 34 60 34 60 62s-60 28-60 44"/><path ${G} d="M190 26c0 34-60 34-60 62s60 28 60 44"/><path ${W} stroke-width="3" d="M138 50h44M142 76h36M138 104h44"/>`],
+  'English Language': ['#3A1846','#6A2C6B', `<path ${W} d="M70 44h120a12 12 0 0 1 12 12v40a12 12 0 0 1-12 12h-60l-26 22v-22H82a12 12 0 0 1-12-12V56a12 12 0 0 1 12-12z"/><text x="136" y="92" text-anchor="middle" font-size="40" font-family="Georgia,serif" fill="#E8C36A">Aa</text><path ${G} d="M222 60h30M222 80h30M222 100h20"/>`],
+  'English Literature': ['#4A1626','#7E1022', `<path ${W} d="M160 44c-22-14-58-14-76-6v80c18-8 54-8 76 6 22-14 58-14 76-6V38c-18-8-54-8-76 6zM160 44v80"/><path ${G} stroke-width="3" d="M100 62h40M100 80h40M100 98h40M180 62h40M180 80h40M180 98h40"/>`],
+  'Economics': ['#1B2A5B','#28508C', `<path ${W} d="M70 122h180"/><path ${W} d="M92 122V88M132 122V70M172 122V96M212 122V52"/><path ${G} d="M84 76l44-22 42 28 56-44"/><path ${G} d="M208 36h20v20"/>`],
+  'Business Studies': ['#27325A','#445A8C', `<rect ${W} x="92" y="58" width="136" height="72" rx="10"/><path ${W} d="M136 58V44a8 8 0 0 1 8-8h32a8 8 0 0 1 8 8v14M92 90h136"/><rect x="150" y="82" width="20" height="16" rx="3" fill="#E8C36A"/>`],
+  'Accounting': ['#22344A','#3E6272', `<rect ${W} x="112" y="26" width="96" height="104" rx="10"/><rect x="126" y="40" width="68" height="22" rx="4" fill="#E8C36A"/><path ${W} stroke-width="6" d="M132 80h.1M160 80h.1M188 80h.1M132 98h.1M160 98h.1M188 98h.1M132 116h.1M160 116h.1M188 116h.1"/>`],
+  'Computer Science': ['#101C3A','#2A3F7A', `<rect ${W} x="76" y="34" width="168" height="86" rx="10"/><path ${G} d="M132 62l-18 16 18 16M188 62l18 16-18 16M168 56l-16 44"/><path ${W} d="M130 134h60"/>`],
+  'Geography': ['#0F3D55','#1D7A7A', `<circle ${W} cx="160" cy="78" r="50"/><path ${W} stroke-width="3" d="M110 78h100M160 28c-26 26-26 74 0 100M160 28c26 26 26 74 0 100M118 52h84M118 104h84"/><path d="M196 34l10 20-10-6-10 6z" fill="#E8C36A"/>`],
+  'History': ['#3F2E1E','#7A5A2E', `<path ${W} d="M90 124h140M100 110h120M110 110V60M140 110V60M180 110V60M210 110V60M92 60h136M160 28l72 32H88z"/><circle cx="160" cy="46" r="5" fill="#E8C36A"/>`],
+  'Science': ['#143A52','#2A6F94', `<path ${W} d="M150 34l34 34M172 28l22 22-40 40-22-22zM132 90c0 22 18 36 40 36h30M118 128h100"/><circle cx="132" cy="82" r="9" fill="#E8C36A"/>`],
+}
+const HELLO = { 'French':'Bonjour','German':'Hallo','Spanish':'Hola','Arabic':'مرحبا','Mandarin Chinese':'你好','Kiswahili':'Habari','Italian':'Ciao','Portuguese':'Olá','English for speakers of other languages':'Hello' }
+const LCOL = { 'French':['#1B2F6B','#3757A8'],'German':['#3A2A16','#8A6A1E'],'Spanish':['#6A1420','#B23A2A'],'Arabic':['#0F3F33','#1E7A5A'],'Mandarin Chinese':['#5A0E1A','#A0242C'],'Kiswahili':['#123F33','#7E1022'],'Italian':['#14432F','#2F7D52'],'Portuguese':['#0F3D55','#2A7A56'],'English for speakers of other languages':['#132B63','#3A2F7A'] }
+let coverId = 0
+function cover(name) {
+  const id = 'cv' + (coverId++)
+  let a, b, art
+  if (HELLO[name]) { [a, b] = LCOL[name]; const w = HELLO[name]
+    art = `<path ${W} d="M62 34h196a14 14 0 0 1 14 14v52a14 14 0 0 1-14 14H150l-34 26v-26H62a14 14 0 0 1-14-14V48a14 14 0 0 1 14-14z"/><text x="160" y="90" text-anchor="middle" font-size="${w.length > 6 ? 38 : 46}" font-weight="700" font-family="Georgia,'Noto Sans Arabic','Noto Sans SC',serif" fill="#E8C36A">${w}</text>` }
+  else [a, b, art] = CART[name] || ART[name] || ART['Science']
+  return `<svg class="cover" viewBox="0 0 320 150" role="img" aria-label="${esc(name)}" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="320" height="150" fill="url(#${id})"/><circle cx="274" cy="20" r="70" fill="#fff" opacity=".06"/><circle cx="30" cy="150" r="60" fill="#fff" opacity=".05"/>${art}</svg>`
+}
+
+const POSTS = [
+  { slug: 'choosing-a-maths-tutor', cat: 'Tuition', art: 'Mathematics', min: 4, t: 'How to choose a maths tutor for IGCSE', sum: 'Four questions to ask before the first lesson, and what a good answer sounds like.',
+    body: [['', 'Most parents start looking for a maths tutor after a disappointing test. That is a reasonable moment to act, but it also makes it tempting to book the first person available. A little checking at the start saves a term of lessons that do not help.'],
+      ['Ask which syllabus they teach', 'IGCSE Mathematics is offered by more than one exam board, and the papers are not the same. A tutor should be able to tell you which syllabus your child is entered for, which papers they will sit, and how the lessons will follow that structure.'],
+      ['Ask how the first lesson works', 'A good first lesson is mostly diagnosis. The tutor should find out what your child can already do, where the working breaks down, and whether the problem is the topic or the exam technique. Be cautious of anyone who starts teaching a new chapter in the first ten minutes.'],
+      ['Ask what you will hear afterwards', 'You should receive a short note after each lesson: what was covered, what went well, and what to practise before next time. Without it, you are relying on your child to tell you how it went.'],
+      ['Ask what happens if it is not working', 'Sometimes a tutor and a student do not fit, and that is nobody\'s fault. Find out in advance how you change tutor and how quickly it can happen.']] },
+  { slug: 'how-much-tuition', cat: 'Tuition', art: 'Economics', min: 3, t: 'How much tuition does a child need?', sum: 'More hours is not always better. How to decide between one lesson a week and several.',
+    body: [['', 'There is no fixed number that suits every child. The right amount depends on how far behind they are, how close the exam is, and how much they practise between lessons.'],
+      ['Start with one subject and one lesson a week', 'One focused lesson, followed by set practice, is enough for most students who need steady support. It also shows you quickly whether the tutor is the right one.'],
+      ['Add lessons when the gap is large or the exam is near', 'Two lessons a week in the same subject make sense when a student has missed a large part of the syllabus, or in the last term before an exam, when past papers need marking and reviewing.'],
+      ['Watch the practice, not the hours', 'Progress comes from what the student does between lessons. If the practice is not being done, more lessons will not fix it. Ask the tutor to set less and check it more closely.']] },
+  { slug: 'one-to-one-or-group', cat: 'Tuition', art: 'Business Studies', min: 3, t: 'One-to-one or small group?', sum: 'What each format is good at, and which suits a quiet student.',
+    body: [['', 'Both formats work. They are good at different things, and the choice depends more on the student than on the subject.'],
+      ['One-to-one', 'The lesson moves at exactly one student\'s pace. It suits a child with specific gaps, a child who has lost confidence, and anyone preparing for an exam in a short time.'],
+      ['Small group', 'A few students at a similar level learn from each other\'s questions, and discussion subjects such as English and History often benefit. It can also feel less intense for a student who dislikes being the only one answering.'],
+      ['For a quiet student', 'Quiet students are sometimes placed in groups to bring them out, and it does not always work. Many do better starting one-to-one, building confidence with a tutor who waits for their answer, and joining a group later.']] },
+  { slug: 'reading-a-lesson-report', cat: 'Parents', art: 'English Literature', min: 3, t: 'What a good lesson report tells you', sum: 'The three things every report should contain, and what to do with them.',
+    body: [['', 'A lesson report is the main way a parent sees what tuition is achieving. It does not need to be long, but it does need to be specific.'],
+      ['What was covered', 'The topic and, ideally, the type of question. "Quadratic equations, solving by factorising" is useful. "Algebra" is not.'],
+      ['How it went', 'An honest line on what the student could do alone by the end of the lesson and what still needed help. This is the part that shows progress from week to week.'],
+      ['What to practise', 'A small, clear task before the next lesson. If the same task appears three weeks running, raise it with the tutor.']] },
+  { slug: 'starting-french-as-a-family', cat: 'Languages', art: 'French', min: 4, t: 'Starting French as a family', sum: 'How to begin when nobody at home speaks the language yet.',
+    body: [['', 'Parents often worry that they cannot support a language they do not speak. In practice, your interest matters more than your accuracy.'],
+      ['Keep the first goal small', 'Aim for greetings, numbers and a few everyday phrases in the first month. A child who can say a little with confidence will want to say more.'],
+      ['Little and often', 'Ten minutes a day does more than an hour once a week. Short listening and speaking practice between lessons is what makes words stay.'],
+      ['Let them teach you', 'Ask your child to teach you one new phrase after each lesson. Explaining it to someone else is one of the best ways to remember it.'],
+      ['Choose a teacher who speaks in the language', 'From the first lesson, a good language teacher uses the language itself as much as possible, and keeps explanations in English short.']] },
+  { slug: 'preparing-for-ielts', cat: 'Exams', art: 'English Language', min: 4, t: 'Preparing for IELTS without wasting time', sum: 'Where to spend your effort across the four parts of the test.',
+    body: [['', 'IELTS tests listening, reading, writing and speaking. Most candidates are stronger in some parts than others, so the first step is finding out which.'],
+      ['Sit a full practice test first', 'Do one complete test under timed conditions before you plan anything. Your weakest part is where the first weeks should go.'],
+      ['Writing needs feedback', 'You can practise reading and listening alone and check your answers. Writing is different: you need someone to mark it against the published band descriptors and show you what to change.'],
+      ['Speaking needs a real person', 'Record yourself answering practice questions, then practise with a teacher who can correct you as you go. Fluency improves with regular short sessions.'],
+      ['Know the format', 'Many marks are lost to timing and instructions, not English. Learn how long each part takes and what each question type asks for.']] },
+]
+const BCATS = ['Tuition', 'Languages', 'Exams', 'Parents']
+
+// Country pages: only countries we focus on get a full page.
+const CART = {
+  'Kenya': ['#123F33','#7E1022', `<circle cx="236" cy="52" r="20" fill="#E8C36A"/><path ${W} d="M40 124h240M132 124V84M132 84c-34-4-56-18-56-30 24-12 88-12 112 0 0 12-22 26-56 30zM110 66l22 18 22-18"/>`],
+  'United Arab Emirates': ['#10244F','#0E5A7A', `<path ${W} d="M40 126h240M150 126V44l10-22 10 22v82M118 126V78h32M170 126V66h30v60M216 126V92h26v34M88 126V96h30"/><circle cx="252" cy="42" r="14" fill="#E8C36A"/>`],
+  'United Kingdom': ['#1B2A5B','#3A2F7A', `<path ${W} d="M40 126h240M140 126V58h40v68M134 58h52M146 58V40l14-18 14 18v18M96 126V94h44M180 126V86h46v40"/><circle ${G} cx="160" cy="80" r="12"/><path ${G} d="M160 72v8l6 4"/>`],
+}
+const COUNTRIES = [
+  { slug: 'kenya', name: 'Kenya', short: 'Kenya', tz: 'East Africa Time (UTC+3)', modes: 'Online and in person', where: 'In person in Nairobi, online everywhere else',
+    curr: ['CBC', 'Cambridge', 'Edexcel', 'IB'], cities: ['Nairobi', 'Mombasa', 'Kisumu', 'Nakuru', 'Eldoret'],
+    intro: 'One-to-one tuition and language lessons for families in Kenya, taught by tutors we recruit and train. Lessons run in East Africa Time, after school and at weekends.',
+    school: 'Kenyan schools follow the national Competency-Based Curriculum, with KPSEA at the end of Grade 6 and KJSEA at the end of Grade 9. International schools teach Cambridge, Pearson Edexcel or the IB. Our tutors are matched to the syllabus your child is examined on.',
+    exams: ['Cambridge and Pearson Edexcel private candidates enter through an approved exam centre. Check entry deadlines early, as they fall several months before each series.', 'National assessments are run by KNEC through registered schools and centres.', 'We help you plan revision around the exam timetable, but families make their own exam entries.'],
+    pop: ['Mathematics', 'English Language', 'Science', 'Kiswahili', 'French', 'Chemistry'],
+    faqs: [['Can a tutor come to our home?', 'In Nairobi, yes, where a tutor is available in your area. In other towns lessons are online.'], ['Do you teach CBC as well as IGCSE?', 'Yes. Tell us the grade and curriculum in your request and we match a tutor who teaches it.'], ['When do lessons take place?', 'Usually after school on weekdays and in the daytime at weekends, in East Africa Time.']] },
+  { slug: 'uae', name: 'United Arab Emirates', short: 'the UAE', tz: 'Gulf Standard Time (UTC+4)', modes: 'Online', where: 'Online across all emirates',
+    curr: ['Cambridge', 'Edexcel', 'IB', 'American'], cities: ['Dubai', 'Abu Dhabi', 'Sharjah', 'Al Ain', 'Ras Al Khaimah'],
+    intro: 'Online one-to-one tuition and language lessons for families in the UAE. Lessons are scheduled in Gulf Standard Time, around the school day.',
+    school: 'Private schools in the UAE teach a range of curricula, most often British, American and the IB. That makes it important to match a tutor to the exact syllabus and exam board, which is how we assign every student.',
+    exams: ['IGCSE, GCSE and A-Level students usually sit exams at their own school. Private candidates enter through an approved exam centre.', 'For English tests such as IELTS, book your test date first and plan lessons back from it.', 'We help you plan revision around the exam timetable, but families make their own exam entries.'],
+    pop: ['Mathematics', 'Physics', 'Chemistry', 'English Language', 'Arabic', 'French'],
+    faqs: [['Are lessons in person?', 'Lessons in the UAE are online for now. In-person tuition will be added only where we have trained tutors living there.'], ['Can you match my child\'s school curriculum?', 'Yes. Give the school, year group and exam board in your request.'], ['What time are lessons?', 'After school and at weekends, in Gulf Standard Time.']] },
+  { slug: 'uk', name: 'United Kingdom', short: 'the UK', tz: 'UK time (GMT or BST)', modes: 'Online', where: 'Online across the UK',
+    curr: ['Cambridge', 'Edexcel'], cities: ['London', 'Birmingham', 'Manchester', 'Leeds', 'Glasgow'],
+    intro: 'Online one-to-one tuition and language lessons for families in the UK, scheduled in UK time around school and clubs.',
+    school: 'Most students in England, Wales and Northern Ireland work towards GCSEs and then A-Levels, set by exam boards including Pearson Edexcel. Some independent schools use IGCSEs. We match tutors to the board and specification your child follows.',
+    exams: ['Students sit GCSEs and A-Levels at their school. Home-educated students enter as private candidates through an exam centre that accepts them.', 'Check which board and specification your child is on before lessons start, since content differs between boards.', 'We help you plan revision around the exam timetable, but families make their own exam entries.'],
+    pop: ['Mathematics', 'English Language', 'Physics', 'Chemistry', 'Biology', 'Spanish'],
+    faqs: [['Do you cover GCSE as well as IGCSE?', 'Yes. Tell us the exam board and we match a tutor for that specification.'], ['Are lessons in person?', 'Lessons in the UK are online.'], ['Can lessons fit around school clubs?', 'Yes. You choose the days and times when you send your request.']] },
+]
+const LATER = ['Nigeria', 'Saudi Arabia', 'Qatar', 'Uganda', 'Tanzania', 'South Africa']
+// Rate card (USD, one-to-one, 60 minutes, online)
+const RATES = [['Primary and Lower Secondary', 25], ['IGCSE and GCSE', 30], ['A-Level and IB Diploma', 38], ['Languages, children and adults', 25], ['Test preparation (IELTS, SAT and similar)', 35]]
+const LEVEL_RATE = { 'Primary': 25, 'Lower Secondary': 25, 'IGCSE / GCSE': 30, 'A-Level / IB Diploma': 38 }
+const TRAVEL = 8
+// No volume saving: the rate card is the price. A month is four weeks.
+const TIER = {}
+const WEEKS = 4
+function plan(rate, perWeek, travel) {           // travel is per lesson and is never discounted
+  const n = perWeek * WEEKS, off = TIER[perWeek] || 0, full = rate * n, lessons = Math.round(full * (1 - off))
+  return { n, off, lessons, total: lessons + travel * n, each: lessons / n + travel, saving: full - lessons }
+}
+const money = v => 'USD ' + (Number.isInteger(v) ? v : v.toFixed(2))
+const usd = n => 'USD ' + n.toLocaleString('en-US')
+// Routing on real addresses, so every page can be linked and indexed.
+const SITE = 'Winchester Tuition & Languages'
+const PATHS = { home: '/', tuition: '/tuition', languages: '/languages', how: '/how-it-works', fees: '/fees', countries: '/countries', blog: '/blog', teach: '/teach' }
+const META = {
+  home: ['One-to-one tuition and language lessons | ' + SITE, 'One-to-one tuition and language teaching, online or at home, with tutors we recruit and train. A written report after every lesson. Part of Smartious Education.'],
+  tuition: ['Private tuition by curriculum and subject | ' + SITE, 'One-to-one tuition for Cambridge, Pearson Edexcel, IB, American and CBC students, matched to the syllabus your child is examined on.'],
+  languages: ['Language lessons for children and adults | ' + SITE, 'One-to-one lessons in French, German, Spanish, Arabic, Mandarin, Kiswahili and more, from first words to certificate preparation.'],
+  how: ['How Winchester tuition works | ' + SITE, 'Request, match, learn, report: how we choose your tutor, where lessons happen, and how we keep children safe.'],
+  fees: ['Tuition fees and rate card | ' + SITE, 'One rate card in every country: one-to-one lessons from USD 25 an hour, set by level, with a rate calculator.'],
+  countries: ['Tuition by country | ' + SITE, 'Online one-to-one tuition anywhere, with in-person lessons in Nairobi. Country pages for Kenya, the UAE and the UK.'],
+  blog: ['Guides for parents and students | ' + SITE, 'Short, practical guides on choosing a tutor, how much tuition a child needs, lesson reports and learning a language.'],
+  teach: ['Teach with Winchester: apply to be a tutor | ' + SITE, 'Apply to tutor with Winchester. We recruit, train and schedule our tutors and pay for every confirmed lesson.'],
+}
+const VIEWS = Object.keys(PATHS).concat('country', 'post')
+const pathOf = v => v.startsWith('blog-') ? '/blog/' + v.slice(5) : v.startsWith('in-') ? '/countries/' + v.slice(3) : (PATHS[v] || '/')
+function viewOf(path) {
+  let p = path || '/'
+  while (p.length > 1 && p.endsWith('/')) p = p.slice(0, -1)
+  if (p.startsWith('/blog/')) return 'blog-' + p.slice(6)
+  if (p.startsWith('/countries/')) return 'in-' + p.slice(11)
+  return Object.keys(PATHS).find(k => PATHS[k] === p) || 'home'
+}
+function setMeta(title, desc, path) {
+  document.title = title
+  $('meta[name=description]').setAttribute('content', desc)
+  $('link[rel=canonical]').setAttribute('href', 'https://winchestertuitionacademy.com' + path)
+}
+function show(v) {
+  let post = null
+  if (v.startsWith('blog-')) { post = POSTS.find(p => 'blog-' + p.slug === v); v = post ? 'post' : 'blog' }
+  let ctry = null
+  if (v.startsWith('in-')) { ctry = COUNTRIES.find(c => 'in-' + c.slug === v); v = ctry ? 'country' : 'countries' }
+  if (!VIEWS.includes(v) || (v === 'post' && !post) || (v === 'country' && !ctry)) v = 'home'
+  if (post) { renderPost(post); setMeta(post.t + ' | ' + SITE, post.sum, '/blog/' + post.slug) }
+  else if (ctry) { renderCountry(ctry); setMeta('Private tuition in ' + ctry.short + ' | ' + SITE, ctry.intro, '/countries/' + ctry.slug) }
+  else setMeta(META[v][0], META[v][1], PATHS[v])
+  $$('[data-view]').forEach(e => e.classList.toggle('show', e.dataset.view === v))
+  const navKey = v === 'post' ? 'blog' : v === 'country' ? 'countries' : v
+  $$('nav [data-go]').forEach(b => b.dataset.go === navKey ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'))
+  window.scrollTo(0, 0)
+}
+function go(v) { const p = pathOf(v); if (location.pathname !== p) history.pushState(null, '', p); show(v) }
+addEventListener('popstate', () => show(viewOf(location.pathname)))
+document.addEventListener('click', e => {
+  const g = e.target.closest('[data-go]'); if (g) { if (e.metaKey || e.ctrlKey) return; e.preventDefault(); go(g.dataset.go); return }
+  const r = e.target.closest('[data-request]'); if (r) { openReq(r.dataset.request, r.dataset.tutor, r.dataset.country); req.dataset.pkg = r.dataset.pkg || ''; if (r.dataset.pkg) $('#req-sub').textContent = 'Your plan: ' + r.dataset.pkg + '. Tell us the subject and we will propose a tutor and a schedule.' }
+})
+
+// home
+$('#f-subject').innerHTML = opts(ALL_SUBJECTS, 'Any subject'); $('#f-place').innerHTML = opts(PLACES, 'Anywhere')
+$('#home-tuition').innerHTML = ['Mathematics','Physics','Chemistry','Biology','English Language','Economics'].map(s => `<button class="chip" data-request="${esc(s)}">${esc(s)}</button>`).join('')
+$('#home-lang').innerHTML = ['French','German','Spanish','Arabic','Mandarin Chinese','Kiswahili'].map(s => `<button class="chip" data-request="${esc(s)}">${esc(s)}</button>`).join('')
+$('#finder').addEventListener('submit', e => { e.preventDefault(); const p = $('#f-place').value; openReq($('#f-subject').value, '', p === 'Online, anywhere' ? '' : p) })
+
+// tuition catalogue
+function chipRow(el, list, key, anyLabel, after) {
+  el.innerHTML = (anyLabel ? [['', anyLabel]] : []).concat(list.map(v => [v, v])).map(([v, l]) => `<button class="chip" type="button" data-v="${esc(v)}" aria-pressed="${state[key] === v}">${esc(l)}</button>`).join('')
+  el.onclick = e => { const b = e.target.closest('.chip'); if (!b) return; state[key] = b.dataset.v; chipRow(el, list, key, anyLabel, after); after() }
+}
+function renderSubjects() {
+  const rows = TUITION.filter(([, c]) => !state.curr || c.includes(state.curr))
+  $('#subjects').innerHTML = rows.map(([s, c]) => `<div class="card sub">${cover(s)}<div class="body"><h3>${esc(s)}</h3><div class="meta">${state.lvl || 'All levels'} · <span class="price">${state.lvl ? usd(LEVEL_RATE[state.lvl]) : 'from ' + usd(25)} per hour</span></div><div class="tags">${c.map(x => `<span class="tag">${x}</span>`).join('')}</div><button class="btn ghost sm" data-request="${esc(s)}">Request ${an(s)} ${esc(s)} tutor</button></div></div>`).join('') || '<div class="empty">No subjects for this choice yet.</div>'
+}
+chipRow($('#curr'), CURR, 'curr', 'All curricula', renderSubjects); chipRow($('#lvl'), LEVELS, 'lvl', 'All levels', renderSubjects); renderSubjects()
+
+// languages
+function renderLangs() { $('#langs').innerHTML = LANGS.map(([l, native]) => `<div class="card sub">${cover(l)}<div class="body"><h3>${esc(l)}</h3><div class="meta" lang="und">${esc(native)}</div><div class="tags"><span class="tag">${esc(state.lgoal)}</span><span class="tag">Children and adults</span></div><div class="meta"><span class="price">${usd(25)} per hour</span></div><button class="btn ghost sm" data-request="${esc(l)}">Request ${an(l)} ${esc(l.split(' ')[0])} teacher</button></div></div>`).join('') }
+chipRow($('#lgoal'), LGOALS, 'lgoal', '', renderLangs); renderLangs()
+
+
+// fees
+$('#rates').innerHTML = RATES.map(([l, r]) => `<tr><td>${esc(l)}</td><td>${usd(r)}</td></tr>`).join('')
+$('#e-level').innerHTML = RATES.map(([l, r]) => `<option value="${r}">${esc(l)}</option>`).join('')
+function estimate() {
+  const rate = +$('#e-level').value, w = +$('#e-n').value, travel = +$('#e-mode').value, p = plan(rate, w, travel)
+  $('#e-nv').textContent = w; $('#e-one').textContent = money(Math.round(p.each * 100) / 100); $('#e-week').textContent = money(Math.round(p.total / WEEKS * 100) / 100); $('#e-month').textContent = usd(p.total)
+  $('#e-save').textContent = `${p.n} lessons a month.`
+  const lvl = $('#e-level').selectedOptions[0].textContent
+  $('#e-go').dataset.pkg = `${w} ${w === 1 ? 'lesson' : 'lessons'} a week, ${lvl}, ${travel ? 'in person' : 'online'}, ${usd(p.total)} a month`
+}
+$('#est').addEventListener('input', estimate); $('#est').addEventListener('submit', e => e.preventDefault())
+$('#e-minus').onclick = () => { const r = $('#e-n'); r.value = Math.max(1, +r.value - 1); estimate() }
+$('#e-plus').onclick = () => { const r = $('#e-n'); r.value = Math.min(7, +r.value + 1); estimate() }
+estimate()
+
+// countries
+$('#clist').innerHTML = COUNTRIES.map(c => `<button class="card sub link" data-go="in-${c.slug}">${cover(c.name)}<div class="body"><div class="kicker">${esc(c.modes)}</div><h3>Tuition in ${esc(c.short)}</h3><div class="meta">${esc(c.where)}. ${esc(c.tz)}.</div><div class="tags">${c.curr.map(x => `<span class="tag">${x}</span>`).join('')}</div><div class="more">See tuition in ${esc(c.short)}</div></div></button>`).join('')
+$('#clater').innerHTML = LATER.map(n => `<button class="chip" data-request="">${esc(n)}</button>`).join('')
+function renderCountry(c) {
+  $('#cpage').innerHTML = `
+  <section class="chero"><div class="wrap">
+    <div><button class="back" data-go="countries">← All countries</button><div class="eyebrow" style="color:var(--gold-soft);margin-top:14px">Tuition and languages</div>
+      <h1>Private tuition in ${esc(c.short)}</h1><p>${esc(c.intro)}</p>
+      <p style="margin-top:20px"><button class="btn gold" data-request="" data-country="${esc(c.name)}">Request a tutor in ${esc(c.short)}</button></p></div>
+    ${cover(c.name)}
+  </div></section>
+  <section class="band"><div class="wrap">
+    <div class="facts"><div><small>Lesson types</small><b>${esc(c.modes)}</b></div><div><small>Time zone</small><b>${esc(c.tz)}</b></div><div><small>Curricula</small><b>${c.curr.join(', ')}</b></div><div><small>Where</small><b>${esc(c.where)}</b></div></div>
+    <div class="cols">
+      <div><h3>School and curriculum in ${esc(c.short)}</h3><p>${esc(c.school)}</p>
+        <h3 style="margin-top:22px">Most requested here</h3><div class="chips">${c.pop.map(s => `<button class="chip" data-request="${esc(s)}" data-country="${esc(c.name)}">${esc(s)}</button>`).join('')}</div>
+        <h3 style="margin-top:26px">Cities and towns</h3><div class="tags">${c.cities.map(x => `<span class="tag" style="font-size:14px;padding:4px 10px">${esc(x)}</span>`).join('')}</div></div>
+      <div><h3>Exams</h3><ul>${c.exams.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+        <h3 style="margin-top:26px">Questions from parents</h3>${c.faqs.map(([q, a]) => `<details class="faq"><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</div>
+    </div>
+  </div></section>`
+}
+
+// blog
+function renderPosts() {
+  const rows = POSTS.filter(p => !state.bcat || p.cat === state.bcat)
+  $('#posts').innerHTML = rows.map(p => `<button class="card sub link" data-go="blog-${p.slug}">${cover(p.art)}<div class="body"><div class="kicker">${p.cat} · ${p.min} min read</div><h3>${esc(p.t)}</h3><div class="meta">${esc(p.sum)}</div><div class="more">Read the guide</div></div></button>`).join('') || '<div class="empty">No guides in this topic yet.</div>'
+}
+function renderPost(p) {
+  $('#post').innerHTML = `<button class="back" data-go="blog">← All guides</button>${cover(p.art)}<div class="eyebrow">${p.cat} · ${p.min} min read</div><h1>${esc(p.t)}</h1><div class="by">By the Winchester teaching team</div>` +
+    p.body.map(([h, x]) => (h ? `<h2>${esc(h)}</h2>` : '') + `<p>${esc(x)}</p>`).join('') +
+    `<div class="cta"><div><b>Want help with this?</b><br><span style="color:var(--muted)">Tell us the subject and level and we will propose a tutor.</span></div><button class="btn navy" data-request="${esc(ALL_SUBJECTS.includes(p.art) ? p.art : '')}">Request a tutor</button></div>`
+}
+
+// Requests and applications go to the Smartious admissions team as enquiries.
+const API = 'https://smartious-backend.onrender.com/api'
+const CONTACT = 'Please try again, or message us on WhatsApp at +254 745 021 212.'
+function sendLead(body) {
+  return fetch(API + '/inquiries/public', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ source: 'website', sourcePage: 'winchester' + location.pathname, ...body }) })
+    .then(r => r.json().catch(() => ({})).then(d => { if (!r.ok || d.success === false) throw (d.message || 'We could not send that. ' + CONTACT) }))
+    .catch(e => { throw (typeof e === 'string' ? e : 'We could not reach our system. ' + CONTACT) })
+}
+
+// request dialog
+const req = $('#req')
+$('#r-subject').innerHTML = opts(ALL_SUBJECTS); $('#r-level').innerHTML = opts([...LEVELS, 'Adult']); $('#r-place').innerHTML = opts(['Kenya','United Arab Emirates','United Kingdom','Another country'])
+function openReq(subject, tutor, country) {
+  tutor = ''
+  if (country && [...$('#r-place').options].some(o => o.value === country)) $('#r-place').value = country
+  $('#reqf').hidden = false; $('#req-done').hidden = true; $('#r-err').hidden = true
+  if (subject && ALL_SUBJECTS.includes(subject)) $('#r-subject').value = subject
+  req.dataset.tutor = tutor || ''
+  $('#req-sub').textContent = tutor ? 'You are requesting ' + tutor + '. We confirm availability and propose a schedule.' : 'Tell us what you need and we will propose a tutor and a schedule.'
+  req.showModal()
+}
+$('#req-x').onclick = () => req.close()
+req.addEventListener('click', e => { if (e.target === req) req.close() })
+$('#reqf').addEventListener('submit', e => {
+  e.preventDefault()
+  const name = $('#r-name').value.trim(), contact = $('#r-contact').value.trim(), err = $('#r-err')
+  if (!name || !contact) { err.textContent = 'Add your name and an email or WhatsApp number so we can reply.'; err.hidden = false; (name ? $('#r-contact') : $('#r-name')).focus(); return }
+  const summary = `${$('#r-subject').value}, ${$('#r-level').value}, ${$('#r-mode').value.toLowerCase()}, ${$('#r-place').value}` + (req.dataset.pkg ? `. Plan: ${req.dataset.pkg}` : '') + '.'
+  const btn = $('#reqf button[type=submit]'); btn.disabled = true; btn.textContent = 'Sending...'
+  sendLead({
+    parentName: name, ...(contact.includes('@') ? { parentEmail: contact } : { parentPhone: contact }),
+    country: $('#r-place').value, curriculum: $('#r-subject').value, studentGrade: $('#r-level').value,
+    campaignTag: 'winchester-tutor-request',
+    message: 'Winchester tutor request. ' + summary + ' Lesson type: ' + $('#r-mode').value + '.' + ($('#r-when').value.trim() ? ' Free: ' + $('#r-when').value.trim() + '.' : ''),
+  }).then(() => { $('#req-sum').textContent = summary; $('#reqf').hidden = true; $('#req-done').hidden = false; $('#reqf').reset() })
+    .catch(m => { err.textContent = m; err.hidden = false })
+    .finally(() => { btn.disabled = false; btn.textContent = 'Send request' })
+})
+
+// tutor application, three steps
+$('#a-country').innerHTML = opts(['Kenya','United Arab Emirates','United Kingdom','Another country'])
+const multi = (el, list) => { el.innerHTML = list.map(v => `<button class="chip" type="button" aria-pressed="false">${esc(v)}</button>`).join(''); el.onclick = e => { const b = e.target.closest('.chip'); if (b) b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true') } }
+multi($('#a-subjects'), ALL_SUBJECTS); multi($('#a-curr'), CURR)
+let step = 1
+function setStep(n) { step = n; $$('#apply [data-step]').forEach(d => d.hidden = +d.dataset.step !== n); $$('#apply .progress i').forEach((i, k) => i.classList.toggle('on', k < n)); $('#a-back').hidden = n === 1; $('#a-next').textContent = n === 3 ? 'Submit application' : 'Continue'; $('#a-err').hidden = true }
+$('#a-back').onclick = () => setStep(step - 1)
+$('#apply').addEventListener('submit', e => {
+  e.preventDefault(); const err = $('#a-err'); let msg = ''
+  if (step === 1) { if (!$('#a-name').value.trim() || !$('#a-city').value.trim()) msg = 'Add your name and your city or area.'; else if (!/^\S+@\S+\.\S+$/.test($('#a-email').value.trim())) msg = 'Enter an email address we can reply to, such as name@example.com.' }
+  if (step === 2 && !$$('#a-subjects [aria-pressed="true"]').length) msg = 'Choose at least one subject or language you teach.'
+  if (step === 3 && (!$('#a-qual').value.trim() || $('#a-years').value === '')) msg = 'Add your highest qualification and your years of teaching.'
+  if (msg) { err.textContent = msg; err.hidden = false; return }
+  if (step < 3) { setStep(step + 1); return }
+  const picked = sel => $$(sel + ' [aria-pressed="true"]').map(b => b.textContent).join(', ')
+  const btn = $('#a-next'); btn.disabled = true; btn.textContent = 'Sending...'
+  sendLead({
+    parentName: $('#a-name').value.trim(), parentEmail: $('#a-email').value.trim(), country: $('#a-country').value, city: $('#a-city').value.trim(),
+    curriculum: picked('#a-curr'), campaignTag: 'winchester-tutor-application',
+    message: 'Winchester TUTOR APPLICATION (not a parent). Subjects: ' + picked('#a-subjects') + '. Curricula: ' + (picked('#a-curr') || 'not given') + '. Qualification: ' + $('#a-qual').value.trim() + '. Years teaching: ' + $('#a-years').value + '. Can teach: ' + $('#a-mode').value + '.' + ($('#a-note').value.trim() ? ' Note: ' + $('#a-note').value.trim() : ''),
+  }).then(() => { $('#apply').hidden = true; $('#a-done').hidden = false })
+    .catch(m => { err.textContent = m; err.hidden = false })
+    .finally(() => { btn.disabled = false; btn.textContent = 'Submit application' })
+})
+chipRow($('#bcat'), BCATS, 'bcat', 'All topics', renderPosts); renderPosts()
+show(viewOf(location.pathname))
+</script>
+</body>
+</html>
