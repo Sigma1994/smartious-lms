@@ -8,6 +8,7 @@
  * upload into the right category. Same store as the QA portal's Team
  * Profiles, so uploads appear there at once and verification shows here.
  */
+import { wordsForUpload } from '../lib/errorWords.js'
 import { useState, useEffect, useCallback } from 'react'
 import { api } from '../context/ctx.jsx'
 
@@ -89,7 +90,7 @@ export default function StaffFile({ toast, onOpenLibrary, showTeaching = true })
         xhr.open('PUT', pd.uploadUrl)
         xhr.setRequestHeader('Content-Type', up.file.type || 'application/octet-stream')
         xhr.upload.onprogress = evt => { if (evt.total) setPct(Math.round((evt.loaded / evt.total) * 100)) }
-        xhr.onload = () => (xhr.status >= 200 && xhr.status < 300) ? resolve() : reject(new Error('Upload failed (' + xhr.status + ').'))
+        xhr.onload = () => (xhr.status >= 200 && xhr.status < 300) ? resolve() : reject(new Error(wordsForUpload(xhr.status)))
         xhr.onerror = () => reject(new Error('Upload failed. Check your connection.'))
         xhr.send(up.file)
       })

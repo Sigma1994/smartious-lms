@@ -1,3 +1,4 @@
+import { wordsForUpload } from '../../lib/errorWords.js'
 import { useState, useRef, useEffect, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
 import MessagesHub from '../../components/MessagesHub.jsx'
@@ -7298,7 +7299,7 @@ function TeacherDocsLibrary({ user, toast, onBack }) {
         xhr.open('PUT', pd.uploadUrl)
         xhr.setRequestHeader('Content-Type', up.file.type || 'application/octet-stream')
         xhr.upload.onprogress = evt => { if (evt.total) setUpPct(Math.round((evt.loaded / evt.total) * 100)) }
-        xhr.onload = () => (xhr.status >= 200 && xhr.status < 300) ? resolve() : reject(new Error('Upload failed (' + xhr.status + ').'))
+        xhr.onload = () => (xhr.status >= 200 && xhr.status < 300) ? resolve() : reject(new Error(wordsForUpload(xhr.status)))
         xhr.onerror = () => reject(new Error('Upload failed. Check your connection.'))
         xhr.send(up.file)
       })

@@ -8,6 +8,7 @@
  * closing date. Publishing puts it on /careers with its own page; closing
  * takes it down and keeps its applications.
  */
+import { wordsForUpload } from '../../../../lib/errorWords.js'
 import React, { useCallback, useEffect, useState } from 'react'
 import { api, useAuth } from '../../../../context/ctx.jsx'
 import { TOKENS } from '../shared/tokens.js'
@@ -66,7 +67,7 @@ export default function CareersOpenings({ toast, onShowApplications }) {
         const xhr = new XMLHttpRequest()
         xhr.open('PUT', r.data.data.uploadUrl); xhr.setRequestHeader('Content-Type', file.type)
         xhr.upload.onprogress = e => { if (e.total) setPct(Math.round(100 * e.loaded / e.total)) }
-        xhr.onload = () => (xhr.status >= 200 && xhr.status < 300 ? resolve() : reject(new Error('Upload failed (' + xhr.status + ').')))
+        xhr.onload = () => (xhr.status >= 200 && xhr.status < 300 ? resolve() : reject(new Error(wordsForUpload(xhr.status))))
         xhr.onerror = () => reject(new Error('Upload failed. Check your connection.'))
         xhr.send(file)
       })

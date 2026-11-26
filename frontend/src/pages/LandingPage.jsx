@@ -5772,7 +5772,7 @@ export default function LandingPage() {
       {page === 'not-found' && (
         <section className="sec" style={{background:V.bone,padding:'96px 0 80px'}}>
           <div className="wrap" style={{maxWidth:760,textAlign:'center'}}>
-            <div className="eyebrow" style={{justifyContent:'center'}}>Error 404</div>
+            <div className="eyebrow" style={{justifyContent:'center'}}>Page not found</div>
             <h1 className="display" style={{marginTop:10}}>Page not found</h1>
             <p className="lead" style={{margin:'16px auto 0',maxWidth:560}}>The page you were looking for does not exist or has moved. These links will take you somewhere useful.</p>
             <nav aria-label="Helpful links" style={{display:'flex',flexWrap:'wrap',justifyContent:'center',gap:12,marginTop:32}}>

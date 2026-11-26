@@ -1,3 +1,4 @@
+import { wordsForError } from '../lib/errorWords.js'
 import React, { createContext, useContext, useState, useEffect, useCallback, useMemo } from 'react'
 import axios from 'axios'
 // ── API ───────────────────────────────────────────────────
@@ -55,6 +56,9 @@ api.interceptors.response.use(r => {
 }, err => {
   const status = err.response?.status
   const url = err.config?.url || ''
+  // Plain words, never "Request failed with status code 401": whatever a
+  // screen shows from err.message now reads as a sentence (lib/errorWords.js).
+  try { err.message = wordsForError(err) } catch (e) { /* keep the original message */ }
   // The server could not check the session for a moment (a database
   // blip): 503 AUTH_UNAVAILABLE. It is not a sign-out; retry once.
   const cfg = err.config

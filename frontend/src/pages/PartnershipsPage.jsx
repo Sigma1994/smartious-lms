@@ -11,6 +11,7 @@
  * enquiry; files go straight to private storage via a signed upload link.
  * Backend: routes/partnerships.js.
  */
+import { wordsForUpload } from '../lib/errorWords.js'
 import { useState } from 'react'
 import { api } from '../context/ctx.jsx'
 import { PARTNERSHIP_TYPES, PARTNER_DOCS } from '../data/careers.js'
@@ -37,7 +38,7 @@ function put(url, file, onPct) {
     xhr.open('PUT', url)
     xhr.setRequestHeader('Content-Type', file.type || 'application/octet-stream')
     xhr.upload.onprogress = e => { if (e.total) onPct(Math.round(100 * e.loaded / e.total)) }
-    xhr.onload = () => (xhr.status >= 200 && xhr.status < 300 ? resolve() : reject(new Error('Upload failed (' + xhr.status + '). Please try again.')))
+    xhr.onload = () => (xhr.status >= 200 && xhr.status < 300 ? resolve() : reject(new Error(wordsForUpload(xhr.status))))
     xhr.onerror = () => reject(new Error('Upload failed. Check your connection and try again.'))
     xhr.send(file)
   })

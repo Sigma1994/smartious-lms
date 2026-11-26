@@ -1,3 +1,4 @@
+import { wordsForUpload } from '../../../../lib/errorWords.js'
 import React, { useState, useEffect, useCallback } from 'react'
 import { api } from '../../../../context/ctx.jsx'
 import { TOKENS } from '../shared/tokens.js'
@@ -81,7 +82,7 @@ export default function AnnouncementsModule({ toast }) {
           const left = speed > 0 ? Math.ceil((evt.total - evt.loaded) / speed) : 0
           setVidNote((evt.loaded / (1024 * 1024)).toFixed(1) + ' of ' + mb + ' MB at ' + (speed * 8 / 1_000_000).toFixed(1) + ' Mbps' + (left > 0 ? ' \u00b7 about ' + (left > 90 ? Math.ceil(left / 60) + ' min' : left + 's') + ' left' : ''))
         }
-        xhr.onload = () => (xhr.status >= 200 && xhr.status < 300) ? resolve() : reject(new Error('Upload failed (' + xhr.status + ').'))
+        xhr.onload = () => (xhr.status >= 200 && xhr.status < 300) ? resolve() : reject(new Error(wordsForUpload(xhr.status)))
         xhr.onerror = () => reject(new Error('Upload failed. Check your connection.'))
         xhr.send(file)
       })
