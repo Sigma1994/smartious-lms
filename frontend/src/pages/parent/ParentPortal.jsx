@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback, Component } from 'react'
 import IbWorkspace from '../../components/ib/IbWorkspace.jsx'
 import ReviewPrompt from '../../components/ReviewPrompt.jsx'
+import StoryVideos from '../../components/StoryVideos.jsx'
 import CommunityChatView from '../../components/CommunityChat.jsx'
 import AnnouncementsStrip from '../../components/AnnouncementsStrip.jsx'
 import { LessonPlan } from '../../components/lessons/LessonPlan.jsx'
@@ -51,6 +52,7 @@ const NAV_SECTIONS = [
     { id:'messages',   label:'Messages',          icon:'M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z' },
     { id:'settings',   label:'Settings',          icon:'M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z' },
     { id:'community',  label:'Community',         icon:'M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75' },
+    { id:'story',      label:'Share Your Story',  icon:'M15 10l4.553-2.276A1 1 0 0 1 21 8.618v6.764a1 1 0 0 1-1.447.894L15 14M3 8a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8z' },
   ]},
   { section:'Finance', items:[
     { id:'rateteacher',label:'Rate Teachers',    icon:'M12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2' },
@@ -301,7 +303,7 @@ export default function ParentPortal() {
           </div>
         </div>
 
-        <ReviewPrompt role="parent" />
+        <ReviewPrompt role="parent" onShareStory={() => setPage('story')} />
         {/* Content */}
         <div key={isMobile ? page : undefined} className={isMobile ? 'sm-page-in' : undefined} style={{ flex:1, overflowY:'auto', WebkitOverflowScrolling:'touch', padding:isMobile?'16px 14px calc(96px + env(safe-area-inset-bottom))':'24px 28px', maxWidth:1400, margin:'0 auto', width:'100%', boxSizing:'border-box', animation:isMobile?undefined:'fadeIn .25s ease' }}>
           {kidsError && !selectedChild ? (
@@ -310,13 +312,14 @@ export default function ParentPortal() {
               <div style={{ fontSize:13.5, color:C.s500, marginBottom:16 }}>{kidsError}</div>
               <button onClick={loadChildren} style={{ background:C.crimson, color:'#fff', border:'none', padding:'9px 20px', borderRadius:8, fontSize:13, fontWeight:700, cursor:'pointer' }}>Try again</button>
             </div>
-          ) : !selectedChild&&page!=='messages'&&page!=='programme'&&page!=='tutor' ? (
+          ) : !selectedChild&&page!=='messages'&&page!=='programme'&&page!=='tutor'&&page!=='story' ? (
             <NoChildLinked onLink={()=>setLinkModal(true)}/>
           ) : (
             <SectionBoundary key={page + ':' + (selectedChild?._id || '')} onHome={() => setPage('dashboard')}>
               {page==='dashboard'  && <ParentDashboard   child={selectedChild} showToast={showToast} setPage={setPage}/>}
               {page==='reports'    && <ParentReports      child={selectedChild} showToast={showToast}/>}
               {page==='homework'   && <ParentHomework     child={selectedChild} showToast={showToast}/>}
+              {page==='story'      && <StoryVideos role="parent" toast={{ ok: m => showToast(m, 'ok'), error: m => showToast(m, 'error') }}/>}
               {page==='ib'         && <IbWorkspace mode="parent" key={selectedChild?._id} childId={selectedChild?._id} toast={{ ok: m => showToast(m, 'ok'), error: m => showToast(m, 'error') }}/>}
               {page==='results'    && <ParentResults      child={selectedChild} showToast={showToast}/>}
               {page==='attendance' && <ParentAttendance   child={selectedChild} showToast={showToast}/>}
