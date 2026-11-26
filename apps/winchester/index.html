@@ -70,13 +70,34 @@ nav a[aria-current="page"],nav button[aria-current="page"]{color:var(--on-navy);
 .proto .wrap{padding-block:7px}
 
 /* hero */
-.hero{background:linear-gradient(180deg,var(--navy) 0%,var(--navy-2) 100%);color:var(--on-navy)}
-.hero .wrap{display:grid;grid-template-columns:1.25fr .75fr;gap:40px;align-items:center;padding-block:56px 64px}
-.hero h1{font-size:clamp(2.1rem,5vw,3.5rem)}
-.hero h1 em{font-style:italic;font-weight:600;color:var(--gold-soft)}
-.hero p.lead{color:var(--on-navy-muted);font-size:1.1rem;max-width:56ch;margin-top:18px}
-.hero .girl{justify-self:center;align-self:end;max-height:470px;width:auto;filter:drop-shadow(0 18px 26px rgba(0,10,25,.45))}
-.hero .wrap{padding-bottom:0!important}.hero .wrap>div{padding-bottom:56px}
+.hero{position:relative;overflow:hidden;color:var(--navy-ink);background:
+  radial-gradient(520px 380px at 8% 12%,rgba(232,195,106,.55),transparent 70%),
+  radial-gradient(560px 420px at 94% 20%,rgba(143,178,228,.55),transparent 70%),
+  radial-gradient(520px 360px at 14% 96%,rgba(163,31,52,.16),transparent 70%),
+  radial-gradient(600px 400px at 88% 100%,rgba(232,195,106,.45),transparent 70%),
+  #FBF6EA}
+.hero .wrap{position:relative;padding-block:34px 0;text-align:center}
+.hero .eyebrow{color:#8A6212!important}
+.hero .stage{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:76px;margin-top:6px}
+.hero h1{display:contents;font-size:clamp(2.2rem,4.4vw,3.6rem);line-height:1.04;color:var(--navy)}
+.hero h1 span{display:block;position:relative;z-index:2}
+.hero h1 .l{text-align:right;grid-column:1;grid-row:1}
+.hero h1 .r{text-align:left;grid-column:3;grid-row:1;font-style:italic;font-weight:600;color:#A31F34}
+.hero .pic{grid-column:2;grid-row:1;position:relative;width:min(390px,34vw);aspect-ratio:1/1.12;display:grid;place-items:end center}
+.hero .pic::before{content:"";position:absolute;left:50%;bottom:0;width:92%;aspect-ratio:1;transform:translateX(-50%);border-radius:50%;background:linear-gradient(160deg,#0B2F5E,#002147);box-shadow:0 0 0 8px #FBF6EA,0 0 0 11px var(--gold)}
+.hero .pic::after{content:"";position:absolute;left:50%;bottom:-5%;width:116%;aspect-ratio:1;transform:translateX(-50%);border-radius:50%;border:2px dashed rgba(0,33,71,.28)}
+.hero .girl{position:relative;z-index:1;max-height:100%;max-width:100%;width:auto;filter:drop-shadow(0 16px 22px rgba(0,21,46,.35))}
+.hero .tag{position:absolute;z-index:2;padding:7px 13px;border-radius:999px;background:var(--navy);border:1px solid var(--navy);color:#fff;font-weight:700;font-size:.86rem;white-space:nowrap;box-shadow:0 6px 14px rgba(0,21,46,.25);animation:bob 5s ease-in-out infinite}
+.hero .tag:nth-of-type(2n){animation-delay:-2.5s}
+.hero .tag.g{background:var(--gold-soft);color:var(--navy-ink);border-color:var(--gold)}
+.hero .art{position:absolute;z-index:0;pointer-events:none;filter:drop-shadow(0 10px 14px rgba(0,21,46,.18));animation:bob 7s ease-in-out infinite}
+.hero .art:nth-of-type(2n){animation-delay:-3.5s}
+@keyframes bob{50%{translate:0 -7px}}
+@media (prefers-reduced-motion:reduce){.hero .tag,.hero .art{animation:none}}
+.hero .dock{position:relative;z-index:3;margin:-34px auto 0;max-width:760px}
+.hero .dock .finder{margin-top:0;background:var(--navy);border-color:var(--gold);box-shadow:0 18px 40px rgba(0,21,46,.35);text-align:left}
+.hero .from{position:relative;z-index:2;margin:14px 0 26px;color:#33415A}
+.hero .from b{color:var(--navy)}.hero .from .lnk{color:#A31F34}
 .finder{margin-top:28px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.18);border-radius:var(--r);padding:14px;display:grid;grid-template-columns:1fr 1fr auto;gap:10px}
 .finder label{font-size:11.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--gold-soft);display:block;margin-bottom:4px}
 .finder select{width:100%;padding:11px 10px;border-radius:8px;border:1px solid rgba(255,255,255,.3);background:var(--navy-ink);color:var(--on-navy)}
@@ -246,8 +267,12 @@ footer small{letter-spacing:.14em;text-transform:uppercase;font-size:11.5px}
 [data-view]{display:none}
 [data-view].show{display:block}
 @media (max-width:860px){
-  .hero .wrap{grid-template-columns:1fr;padding-block:36px 44px}
-  .hero .girl{max-height:300px;justify-self:center}.hero .wrap>div{padding-bottom:20px}
+  .hero .stage{grid-template-columns:1fr;gap:0}
+  .hero h1 .l,.hero h1 .r{grid-column:1;text-align:center}.hero h1 .l{grid-row:1}.hero h1 .r{grid-row:2}
+  .hero .pic{grid-column:1;grid-row:3;margin:18px auto 0}
+  .hero .tag{font-size:.76rem;padding:5px 10px}.hero .pic{width:min(270px,70vw)}
+  .hero .dock{margin-top:-22px}
+  .hero .art.d{display:none}.hero .art{scale:.46;top:10px!important}.hero .art.al{transform-origin:0 0;left:10px!important}.hero .art.ar{transform-origin:100% 0;right:10px!important}
   .finder{grid-template-columns:1fr}
   .doors,.split,.form .two{grid-template-columns:1fr}
   .steps{grid-template-columns:1fr 1fr}.steps li:nth-child(2){border-right:0}.steps li:nth-child(-n+2){border-bottom:1px solid var(--line)}
@@ -283,19 +308,44 @@ footer small{letter-spacing:.14em;text-transform:uppercase;font-size:11.5px}
 <!-- HOME -->
 <div data-view="home">
   <section class="hero"><div class="wrap">
-    <div>
-      <div class="eyebrow" style="color:var(--gold-soft)">One-to-one tuition and language teaching</div>
-      <h1 style="margin-top:12px">A tutor we chose, trained and <em>stand behind.</em></h1>
-      <p class="lead">Tell us the subject and the level. We match your child with a Winchester tutor, schedule the lessons online or at home, and send you a report after every one.</p>
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+      <symbol id="a-books" viewBox="0 0 150 120"><rect x="14" y="78" width="124" height="30" rx="5" fill="#002147"/><rect x="24" y="84" width="104" height="18" rx="2" fill="#FBF6EA"/><rect x="14" y="78" width="26" height="30" rx="5" fill="#0B2F5E"/><rect x="2" y="46" width="132" height="32" rx="5" fill="#A31F34"/><rect x="96" y="46" width="12" height="32" fill="#E8C36A"/><rect x="26" y="14" width="112" height="32" rx="5" fill="#E8C36A"/><rect x="36" y="20" width="94" height="20" rx="2" fill="#FBF6EA"/><rect x="26" y="14" width="24" height="32" rx="5" fill="#C9973A"/></symbol>
+      <symbol id="a-open" viewBox="0 0 160 110"><path d="M80 22Q44 0 6 14V96Q44 82 80 104Q116 82 154 96V14Q116 0 80 22Z" fill="#002147"/><path d="M80 28Q46 10 14 20V86Q46 76 80 94Z" fill="#fff"/><path d="M80 28Q114 10 146 20V86Q114 76 80 94Z" fill="#FBF6EA"/><path d="M26 34Q48 28 68 38M26 48Q48 42 68 52M26 62Q48 56 68 66M92 38Q112 28 134 34M92 52Q112 42 134 48M92 66Q112 56 134 62" stroke="#C9973A" stroke-width="3.5" stroke-linecap="round" fill="none"/><path d="M112 14v34l9-8 9 8V12z" fill="#A31F34"/></symbol>
+      <symbol id="a-laptop" viewBox="0 0 170 120"><rect x="24" y="6" width="122" height="82" rx="9" fill="#002147"/><rect x="33" y="15" width="104" height="64" rx="4" fill="#BFD3EE"/><circle cx="85" cy="42" r="13" fill="#E8C36A"/><path d="M62 79q23-30 46 0z" fill="#A31F34"/><rect x="42" y="22" width="26" height="6" rx="3" fill="#fff"/><path d="M4 92h162l-10 20H14z" fill="#C9973A"/><rect x="66" y="96" width="38" height="6" rx="3" fill="#FBF6EA"/></symbol>
+      <symbol id="a-pencil" viewBox="0 0 150 40"><path d="M2 8h20v24H2z" fill="#A31F34"/><path d="M22 8h12v24H22z" fill="#BFD3EE"/><path d="M34 8h82v24H34z" fill="#E8C36A"/><path d="M34 16h82v8H34z" fill="#C9973A"/><path d="M116 8l32 12-32 12z" fill="#F3DFC0"/><path d="M136 15.5l12 4.5-12 4.5z" fill="#002147"/></symbol>
+      <symbol id="a-globe" viewBox="0 0 120 140"><circle cx="60" cy="56" r="50" fill="#BFD3EE"/><path d="M34 22q20 4 14 20t-22 10q-6 14 6 26-16-8-20-26 2-20 22-30zM72 40q18-6 30 8 6 20-6 38-10-6-6-20-18-2-18-26zM50 84q14-2 18 12-6 10-14 8z" fill="#1E6B4A"/><circle cx="60" cy="56" r="50" fill="none" stroke="#002147" stroke-width="5"/><path d="M60 106v16M34 132h52" stroke="#002147" stroke-width="7" stroke-linecap="round"/></symbol>
+      <symbol id="a-cap" viewBox="0 0 150 110"><path d="M34 52v30q41 26 82 0V52z" fill="#0B2F5E"/><path d="M75 8l73 34-73 34L2 42z" fill="#002147"/><path d="M128 50v34" stroke="#C9973A" stroke-width="5" stroke-linecap="round"/><circle cx="128" cy="90" r="8" fill="#E8C36A"/></symbol>
+      <symbol id="a-talk" viewBox="0 0 130 110"><path d="M16 4h98q12 0 12 12v52q0 12-12 12H56L30 104V80H16Q4 80 4 68V16Q4 4 16 4z" fill="#A31F34"/><path d="M28 60l14-36 14 36M33 48h18" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M72 60V44q0-12 12-12t12 12v16M72 48h24" stroke="#E8C36A" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
+    </defs></svg>
+    <svg class="art al" style="left:1%;top:6%;width:150px;rotate:-10deg" viewBox="0 0 160 110"><use href="#a-open"/></svg>
+    <svg class="art d" style="left:16%;top:58%;width:120px;rotate:8deg" viewBox="0 0 150 120"><use href="#a-books"/></svg>
+    <svg class="art d" style="left:2%;top:74%;width:90px;rotate:-8deg" viewBox="0 0 130 110"><use href="#a-talk"/></svg>
+    <svg class="art d" style="left:24%;top:9%;width:120px;rotate:-28deg" viewBox="0 0 150 40"><use href="#a-pencil"/></svg>
+    <svg class="art ar" style="right:1%;top:5%;width:150px;rotate:9deg" viewBox="0 0 170 120"><use href="#a-laptop"/></svg>
+    <svg class="art d" style="right:20%;top:8%;width:100px;rotate:-10deg" viewBox="0 0 150 110"><use href="#a-cap"/></svg>
+    <svg class="art d" style="right:3%;top:68%;width:96px;rotate:8deg" viewBox="0 0 120 140"><use href="#a-globe"/></svg>
+    <svg class="art d" style="right:17%;top:64%;width:120px;rotate:24deg" viewBox="0 0 150 40"><use href="#a-pencil"/></svg>
+    <div class="eyebrow">Tuition and languages</div>
+    <div class="stage">
+      <h1><span class="l">The right tutor,</span><span class="r">one to one.</span></h1>
+      <div class="pic">
+        <span class="tag" style="left:-13%;top:22%">Maths</span>
+        <span class="tag g" style="right:-13%;top:10%">Bonjour</span>
+        <span class="tag g" style="left:-15%;top:53%">IGCSE</span>
+        <span class="tag" style="right:-15%;top:42%">A Level</span>
+        <span class="tag" style="left:-8%;top:82%">你好</span>
+        <span class="tag" style="right:-9%;top:72%">IB</span>
+        <img class="girl" src="/assets/hero.webp" alt="A student in a crimson hoodie sitting with a laptop and headphones, smiling">
+      </div>
+    </div>
+    <div class="dock">
       <form class="finder" id="finder">
         <div><label for="f-subject">Subject or language</label><select id="f-subject"></select></div>
         <div><label for="f-place">Where</label><select id="f-place"></select></div>
         <button class="btn gold" type="submit">Request a tutor</button>
       </form>
-      <p class="from">From <b>USD 25</b> per hour, one to one. <button class="lnk" data-go="fees">See all fees</button></p>
-      <p class="endorse">Part of Smartious Education</p>
     </div>
-    <img class="girl" src="/assets/hero.webp" alt="A student in a crimson hoodie sitting with a laptop and headphones, smiling">
+    <p class="from">Online or at home, from <b>USD 25</b> an hour. <button class="lnk" data-go="fees">See fees</button></p>
   </div></section>
 
   <section class="sm"><div class="wrap">
@@ -487,7 +537,7 @@ footer small{letter-spacing:.14em;text-transform:uppercase;font-size:11.5px}
 <footer><div class="wrap">
   <div style="display:flex;gap:16px;align-items:center"><img src="/assets/crest.png" alt="" width="40" height="64"><div><b>Winchester Tuition &amp; Languages</b><small>Part of Smartious Education</small></div></div>
   <div style="font-size:14px;line-height:1.9">
-    <a href="/tuition" data-go="tuition" style="color:inherit">Tuition</a> · <a href="/languages" data-go="languages" style="color:inherit">Languages</a> · <a href="/fees" data-go="fees" style="color:inherit">Fees</a> · <a href="/countries" data-go="countries" style="color:inherit">Countries</a> · <a href="/blog" data-go="blog" style="color:inherit">Blog</a> · <a href="/teach" data-go="teach" style="color:inherit">Teach with us</a><br>
+    <a href="/tuition" data-go="tuition" style="color:inherit">Tuition</a> · <a href="/languages" data-go="languages" style="color:inherit">Languages</a> · <a href="/fees" data-go="fees" style="color:inherit">Fees</a> · <a href="/countries" data-go="countries" style="color:inherit">Countries</a> · <a href="/tutors" style="color:inherit">Tutors by city</a> · <a href="/test-prep" style="color:inherit">Test prep</a> · <a href="/blog" data-go="blog" style="color:inherit">Blog</a> · <a href="/teach" data-go="teach" style="color:inherit">Teach with us</a><br>
     WhatsApp <a href="https://wa.me/254745021212" style="color:inherit">+254 745 021 212</a> · <a href="mailto:hello@smartioushomeschool.com" style="color:inherit">hello@smartioushomeschool.com</a><br>
     <small>Winchester Tuition &amp; Languages is a service of Smartious Edtech, Nairobi. It is not connected with Winchester College or the University of Winchester.</small>
   </div>

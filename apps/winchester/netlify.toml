@@ -1,10 +1,11 @@
-# Winchester Tuition & Languages: a static site, served as it is.
-# In Netlify, create a second site from this repository with the base
-# directory set to apps/winchester. There is no build step.
+# Winchester Tuition & Languages.
+# In Netlify this site uses the base directory apps/winchester. On every deploy
+# the build script writes the city, subject, language and test preparation
+# pages and the sitemap into dist/, which is what gets published.
 
 [build]
-  publish = "."
-  command = ""
+  command = "node build/build.mjs"
+  publish = "dist"
 
 [[headers]]
   for = "/*"
@@ -16,4 +17,4 @@
 [[headers]]
   for = "/assets/*"
   [headers.values]
-    Cache-Control = "public, max-age=604800"
+    Cache-Control = "public, max-age=86400"
