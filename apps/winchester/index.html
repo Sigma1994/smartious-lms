@@ -112,6 +112,49 @@ section.band{padding-block:56px}
 .sm b{display:block;font-family:var(--serif);font-size:1.1rem}
 .sm span{color:var(--muted);font-size:14.5px}
 .sm-btn{border-color:#7E1022;color:#7E1022}
+.split{display:grid;grid-template-columns:.8fr 1.2fr;gap:44px;align-items:center}
+.split.flip{grid-template-columns:1.2fr .8fr}
+.frame{border-radius:999px 999px 20px 20px;overflow:hidden;aspect-ratio:4/5;max-width:360px;width:100%;justify-self:center;background:#fff;box-shadow:0 0 0 8px var(--bg),0 0 0 11px var(--gold),0 24px 46px rgba(0,21,46,.22)}
+.band.alt .frame{box-shadow:0 0 0 8px var(--surface),0 0 0 11px var(--gold),0 24px 46px rgba(0,21,46,.22)}
+.frame img{width:100%;height:100%;object-fit:cover;display:block}
+.frame.fit img{object-fit:contain;padding:10% 4% 0}
+.lead2{color:var(--muted);font-size:1.05rem;margin-top:10px;max-width:60ch}
+.lcols{display:grid;grid-template-columns:repeat(3,1fr);gap:22px 26px;margin-top:22px}
+.split h2,.ratecard h2{font-size:clamp(1.6rem,3vw,2.1rem)}
+.lcols h3{font-size:1.02rem;font-family:var(--sans);font-weight:700;letter-spacing:.04em;color:var(--gold);text-transform:uppercase;margin-bottom:6px}
+.lcols a,.lk a{display:block;text-decoration:none;padding:5px 0;font-weight:500;border-bottom:1px solid var(--line)}
+.lcols a:hover,.lk a:hover{color:var(--gold)}
+.lk{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:0 26px;margin-top:14px}
+.hello{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:22px}
+.hello a{text-decoration:none;border:1px solid var(--line);border-radius:var(--r);padding:14px;background:var(--surface);display:block}
+.hello a:hover{border-color:var(--gold)}
+.hello b{display:block;font-family:var(--serif);font-size:1.35rem;color:var(--gold)}
+.hello span{font-weight:700}
+.tests{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.tests a{text-decoration:none;background:var(--bg);border:1px solid var(--line);border-top:4px solid var(--gold);border-radius:var(--r);padding:22px;display:block}
+.tests a:hover{box-shadow:0 8px 22px rgba(0,21,46,.1)}
+.tests h3{font-size:1.4rem}.tests p{color:var(--muted);margin-top:8px}.tests span{display:inline-block;margin-top:12px;font-weight:700;text-decoration:underline}
+.places{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:26px}
+.places a{position:relative;display:block;border-radius:var(--r);overflow:hidden;aspect-ratio:16/7;text-decoration:none;color:#fff}
+.places img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.places a::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 30%,rgba(0,21,46,.82))}
+.places div{position:absolute;left:18px;bottom:14px;z-index:1}
+.places b{display:block;font-family:var(--serif);font-size:1.5rem}.places span{font-size:14px}
+.ratecard{background:var(--navy);color:var(--on-navy)}
+.ratecard .wrap{padding-block:48px;display:grid;grid-template-columns:.9fr 1.1fr;gap:40px;align-items:center}
+.ratecard h2{margin-top:8px}.ratecard p{color:var(--on-navy-muted);margin-top:10px}
+.ratecard ul{list-style:none;margin:0;padding:0}
+.ratecard li{display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.16)}
+.ratecard li b{color:var(--gold-soft);white-space:nowrap}
+.guides{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.guides a{text-decoration:none;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:20px;display:block}
+.guides a:hover{border-color:var(--gold)}
+.guides small{color:var(--gold);font-weight:700;letter-spacing:.12em;text-transform:uppercase;font-size:11.5px}
+.guides h3{font-size:1.2rem;margin-top:6px}.guides p{color:var(--muted);margin-top:8px;font-size:15px}
+.endcta{background:radial-gradient(520px 320px at 8% 10%,rgba(232,195,106,.55),transparent 70%),radial-gradient(560px 360px at 94% 90%,rgba(143,178,228,.55),transparent 70%),#FBF6EA;color:#00152E;text-align:center}
+.endcta .wrap{padding-block:56px}.endcta h2{font-size:clamp(1.7rem,3.4vw,2.4rem);color:#002147}.endcta p{margin:10px auto 22px;max-width:52ch;color:#33415A}
+.related{margin-top:30px;border-top:1px solid var(--line);padding-top:22px}.related h3{font-size:1.15rem}
+@media (max-width:860px){.split,.split.flip,.ratecard .wrap{grid-template-columns:1fr;gap:26px}.split .frame{max-width:260px;order:-1}.lcols{grid-template-columns:1fr 1fr}.tests,.guides{grid-template-columns:1fr}.places{grid-template-columns:1fr}}
 section.band.alt{background:var(--surface);border-block:1px solid var(--line)}
 .head{display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap;margin-bottom:26px}
 .head h2{font-size:clamp(1.6rem,3.2vw,2.2rem);margin-top:6px}
@@ -295,6 +338,8 @@ footer small{letter-spacing:.14em;text-transform:uppercase;font-size:11.5px}
   <nav aria-label="Main">
     <a href="/tuition" data-go="tuition">Tuition</a>
     <a href="/languages" data-go="languages">Languages</a>
+    <a href="/test-prep">Test prep</a>
+    <a href="/tutors">Cities</a>
     <a href="/how-it-works" data-go="how">How it works</a>
     <a href="/fees" data-go="fees">Fees</a>
     <a href="/countries" data-go="countries">Countries</a>
@@ -372,7 +417,50 @@ footer small{letter-spacing:.14em;text-transform:uppercase;font-size:11.5px}
     </div>
   </div></section>
 
+
+  <section class="band alt"><div class="wrap split">
+    <div class="frame"><img src="/assets/tutor-student.webp" alt="A tutor guiding a student through written work at a desk" loading="lazy"></div>
+    <div>
+      <div class="eyebrow">Subject tuition</div><h2>A tutor for the exam your child is sitting</h2>
+      <p class="lead2">Every syllabus asks for something different. We match by subject, level and exam board, then report to you after each lesson.</p>
+      <div class="lcols">
+        <div><h3>IGCSE</h3><a href="/tuition/igcse-maths-tutor">IGCSE Maths tutor</a><a href="/tuition/igcse-physics-tutor">IGCSE Physics tutor</a><a href="/tuition/igcse-chemistry-tutor">IGCSE Chemistry tutor</a><a href="/tuition/igcse-biology-tutor">IGCSE Biology tutor</a><a href="/tuition/igcse-english-tutor">IGCSE English tutor</a></div>
+        <div><h3>A-Level</h3><a href="/tuition/a-level-maths-tutor">A-Level Maths tutor</a><a href="/tuition/a-level-physics-tutor">A-Level Physics tutor</a><a href="/tuition/a-level-chemistry-tutor">A-Level Chemistry tutor</a><a href="/tuition/a-level-biology-tutor">A-Level Biology tutor</a></div>
+        <div><h3>IB Diploma</h3><a href="/tuition/ib-maths-tutor">IB Maths tutor</a><a href="/tuition/ib-physics-tutor">IB Physics tutor</a><a href="/tuition/ib-chemistry-tutor">IB Chemistry tutor</a></div>
+        <div><h3>GCSE</h3><a href="/tuition/gcse-maths-tutor">GCSE Maths tutor</a><a href="/tuition/gcse-english-tutor">GCSE English tutor</a><a href="/tuition/gcse-science-tutor">GCSE Science tutor</a></div>
+        <div><h3>American</h3><a href="/tuition/math-tutor">Math tutor</a><a href="/tuition/science-tutor">Science tutor</a><a href="/tuition/english-tutor">English tutor</a></div>
+        <div><h3>Kenya CBC</h3><a href="/tuition/cbc-tutor">CBC tuition, Grade 1 to 9</a></div>
+      </div>
+    </div>
+  </div></section>
+
+  <section class="band"><div class="wrap split flip">
+    <div>
+      <div class="eyebrow">Language lessons</div><h2>Say hello in a new language</h2>
+      <p class="lead2">For children, teenagers and adults: conversation, school courses and certificates such as DELF, DELE, Goethe and HSK.</p>
+      <div class="hello">
+        <a href="/languages/french-lessons"><b lang="fr">Bonjour</b><span>French lessons</span></a>
+        <a href="/languages/spanish-lessons"><b lang="es">Hola</b><span>Spanish lessons</span></a>
+        <a href="/languages/german-lessons"><b lang="de">Hallo</b><span>German lessons</span></a>
+        <a href="/languages/arabic-lessons"><b lang="ar">مرحبا</b><span>Arabic lessons</span></a>
+        <a href="/languages/mandarin-lessons"><b lang="zh">你好</b><span>Mandarin lessons</span></a>
+        <a href="/languages/english-lessons"><b>Hello</b><span>English lessons</span></a>
+        <a href="/languages/kiswahili-lessons"><b lang="sw">Habari</b><span>Kiswahili lessons</span></a>
+      </div>
+    </div>
+    <div class="frame fit"><img src="/assets/learner-laptop.webp" alt="A learner working on a laptop during an online lesson" loading="lazy"></div>
+  </div></section>
+
   <section class="band alt"><div class="wrap">
+    <div class="head"><div><div class="eyebrow">Test preparation</div><h2>A plan built back from your test date</h2></div><a class="btn ghost" href="/test-prep">All test preparation</a></div>
+    <div class="tests">
+      <a href="/test-prep/ielts-preparation"><h3>IELTS preparation</h3><p>Listening, Reading, Writing and Speaking, for Academic and General Training.</p><span>See IELTS preparation</span></a>
+      <a href="/test-prep/sat-prep"><h3>SAT prep</h3><p>Reading and Writing, and Math, with full-length timed practice tests.</p><span>See SAT prep</span></a>
+      <a href="/test-prep/act-prep"><h3>ACT prep</h3><p>English, math, reading and science, with pacing practice for every section.</p><span>See ACT prep</span></a>
+    </div>
+  </div></section>
+
+  <section class="band"><div class="wrap">
     <div class="head"><div><div class="eyebrow">From request to lesson</div><h2>How it works</h2></div><button class="btn ghost" data-go="how">Read the full process</button></div>
     <ol class="steps">
       <li><b>Request</b><span>Subject, level, and when your child is free.</span></li>
@@ -380,6 +468,23 @@ footer small{letter-spacing:.14em;text-transform:uppercase;font-size:11.5px}
       <li><b>Learn</b><span>Lessons in our online classroom or at your home.</span></li>
       <li><b>Report</b><span>A written note to you after every lesson.</span></li>
     </ol>
+  </div></section>
+
+
+  <section class="band alt"><div class="wrap">
+    <div class="head"><div><div class="eyebrow">Where we teach</div><h2>Find a tutor in your city</h2><p>Online in every city, in your time zone. In Nairobi, a tutor can also come to your home.</p></div><a class="btn ghost" href="/tutors">All 55 cities</a></div>
+    <div class="places">
+      <a href="/tutors/nairobi"><img src="/assets/nairobi.webp" alt="The Nairobi skyline at night" loading="lazy"><div><b>Tutors in Nairobi</b><span>Online and at home</span></div></a>
+      <a href="/tutors/dubai"><img src="/assets/dubai.webp" alt="The Dubai coastline" loading="lazy"><div><b>Tutors in Dubai</b><span>Online, in Gulf Standard Time</span></div></a>
+    </div>
+    <div class="lcols">
+      <div><h3>East Africa</h3><a href="/tutors/nairobi">Nairobi</a><a href="/tutors/mombasa">Mombasa</a><a href="/tutors/kampala">Kampala</a><a href="/tutors/dar-es-salaam">Dar es Salaam</a><a href="/tutors/kigali">Kigali</a><a href="/tutors/addis-ababa">Addis Ababa</a></div>
+      <div><h3>Middle East</h3><a href="/tutors/dubai">Dubai</a><a href="/tutors/abu-dhabi">Abu Dhabi</a><a href="/tutors/doha">Doha</a><a href="/tutors/riyadh">Riyadh</a><a href="/tutors/kuwait-city">Kuwait City</a><a href="/tutors/muscat">Muscat</a></div>
+      <div><h3>United Kingdom and Europe</h3><a href="/tutors/london">London</a><a href="/tutors/manchester">Manchester</a><a href="/tutors/birmingham">Birmingham</a><a href="/tutors/paris">Paris</a><a href="/tutors/madrid">Madrid</a><a href="/tutors/geneva">Geneva</a></div>
+      <div><h3>North America</h3><a href="/tutors/new-york">New York</a><a href="/tutors/los-angeles">Los Angeles</a><a href="/tutors/chicago">Chicago</a><a href="/tutors/houston">Houston</a><a href="/tutors/toronto">Toronto</a><a href="/tutors/vancouver">Vancouver</a></div>
+      <div><h3>West and Southern Africa</h3><a href="/tutors/lagos">Lagos</a><a href="/tutors/abuja">Abuja</a><a href="/tutors/accra">Accra</a><a href="/tutors/johannesburg">Johannesburg</a><a href="/tutors/cape-town">Cape Town</a><a href="/tutors/cairo">Cairo</a></div>
+      <div><h3>Asia</h3><a href="/tutors/singapore">Singapore</a><a href="/tutors/hong-kong">Hong Kong</a><a href="/tutors/kuala-lumpur">Kuala Lumpur</a><a href="/tutors/bangkok">Bangkok</a><a href="/tutors/mumbai">Mumbai</a><a href="/tutors/delhi">Delhi</a></div>
+    </div>
   </div></section>
 
   <section class="band"><div class="wrap">
@@ -390,6 +495,42 @@ footer small{letter-spacing:.14em;text-transform:uppercase;font-size:11.5px}
       <div><b>Accountable to us</b><span>You deal with Winchester for scheduling, payment and any concern. Tutors do not exchange contact details with families.</span></div>
     </div>
   </div></section>
+
+  <section class="ratecard"><div class="wrap">
+    <div><div class="eyebrow" style="color:var(--gold-soft)">Fees</div><h2>One rate card in every country</h2><p>One-to-one, 60-minute lessons. You pay Winchester, never the tutor.</p><a class="btn gold" href="/fees" data-go="fees" style="margin-top:18px">See fees and the rate calculator</a></div>
+    <ul>
+      <li><span>Primary and Lower Secondary</span><b>USD 25 an hour</b></li>
+      <li><span>IGCSE and GCSE</span><b>USD 30 an hour</b></li>
+      <li><span>A-Level and IB Diploma</span><b>USD 38 an hour</b></li>
+      <li><span>Languages, children and adults</span><b>USD 25 an hour</b></li>
+      <li><span>Test preparation</span><b>USD 35 an hour</b></li>
+    </ul>
+  </div></section>
+
+  <section class="band alt"><div class="wrap">
+    <div class="head"><div><div class="eyebrow">Guides</div><h2>Advice for parents and students</h2></div><a class="btn ghost" href="/blog" data-go="blog">All guides</a></div>
+    <div class="guides">
+      <a href="/blog/choosing-a-maths-tutor" data-go="blog-choosing-a-maths-tutor"><small>Tuition</small><h3>How to choose a maths tutor for IGCSE</h3><p>Four questions to ask before the first lesson.</p></a>
+      <a href="/blog/how-much-tuition" data-go="blog-how-much-tuition"><small>Tuition</small><h3>How much tuition does a child need?</h3><p>More hours is not always better.</p></a>
+      <a href="/blog/preparing-for-ielts" data-go="blog-preparing-for-ielts"><small>Exams</small><h3>Preparing for IELTS without wasting time</h3><p>Where to spend your effort across the four papers.</p></a>
+    </div>
+  </div></section>
+
+  <section class="band"><div class="wrap" style="max-width:820px">
+    <div class="head"><div><div class="eyebrow">Questions</div><h2>What families ask first</h2></div></div>
+    <details class="faq"><summary>Are lessons online or in person?</summary><p>Lessons are online everywhere, live and one to one in our classroom. In Nairobi a tutor can also come to your home where one is available in your area, with a travel charge of USD 8 a lesson.</p></details>
+    <details class="faq"><summary>How much does a tutor cost?</summary><p>USD 25 an hour for primary, lower secondary and languages, USD 30 for IGCSE and GCSE, USD 38 for A-Level and the IB Diploma, and USD 35 for test preparation. The same rate card applies in every country.</p></details>
+    <details class="faq"><summary>How do you choose the tutor?</summary><p>Every tutor applies, is interviewed and gives a demonstration lesson before joining. We then match your child by subject, level and exam board.</p></details>
+    <details class="faq"><summary>Which curricula do you teach?</summary><p>Cambridge, Pearson Edexcel, the IB, American courses and Kenya's Competency-Based Curriculum.</p></details>
+    <details class="faq"><summary>What happens after each lesson?</summary><p>You receive a written report: what was covered, how it went, and what to practise before the next lesson.</p></details>
+    <details class="faq"><summary>Do you teach adults?</summary><p>Yes. Language lessons and test preparation are open to adults as well as children.</p></details>
+  </div></section>
+
+  <section class="endcta"><div class="wrap">
+    <h2>Tell us the subject. We will find the tutor.</h2>
+    <p>One short form. We reply with a tutor match and a lesson plan.</p>
+    <button class="btn navy" data-request="">Request a tutor</button>
+  </div></section>
 </div>
 
 <!-- TUITION -->
@@ -399,6 +540,7 @@ footer small{letter-spacing:.14em;text-transform:uppercase;font-size:11.5px}
     <div class="chips" id="curr" role="group" aria-label="Curriculum" style="margin-bottom:18px"></div>
     <div class="chips" id="lvl" role="group" aria-label="Level" style="margin-bottom:22px"></div>
     <div class="grid" id="subjects"></div>
+    <div class="related"><h3>Tuition by exam</h3><div class="lk"><a href="/tuition/igcse-maths-tutor">IGCSE Maths tutor</a><a href="/tuition/igcse-physics-tutor">IGCSE Physics tutor</a><a href="/tuition/igcse-chemistry-tutor">IGCSE Chemistry tutor</a><a href="/tuition/igcse-biology-tutor">IGCSE Biology tutor</a><a href="/tuition/igcse-english-tutor">IGCSE English tutor</a><a href="/tuition/a-level-maths-tutor">A-Level Maths tutor</a><a href="/tuition/a-level-physics-tutor">A-Level Physics tutor</a><a href="/tuition/a-level-chemistry-tutor">A-Level Chemistry tutor</a><a href="/tuition/a-level-biology-tutor">A-Level Biology tutor</a><a href="/tuition/ib-maths-tutor">IB Maths tutor</a><a href="/tuition/ib-physics-tutor">IB Physics tutor</a><a href="/tuition/ib-chemistry-tutor">IB Chemistry tutor</a><a href="/tuition/gcse-maths-tutor">GCSE Maths tutor</a><a href="/tuition/gcse-english-tutor">GCSE English tutor</a><a href="/tuition/gcse-science-tutor">GCSE Science tutor</a><a href="/tuition/math-tutor">Math tutor</a><a href="/tuition/science-tutor">Science tutor</a><a href="/tuition/physics-tutor">Physics tutor</a><a href="/tuition/chemistry-tutor">Chemistry tutor</a><a href="/tuition/biology-tutor">Biology tutor</a><a href="/tuition/english-tutor">English tutor</a><a href="/tuition/cbc-tutor">CBC tuition</a><a href="/test-prep">IELTS, SAT and ACT preparation</a><a href="/tutors">Find a tutor in your city</a></div></div>
   </div></section>
 </div>
 
@@ -408,6 +550,7 @@ footer small{letter-spacing:.14em;text-transform:uppercase;font-size:11.5px}
     <div class="head"><div><div class="eyebrow">Languages</div><h2>Learn a language with a trained teacher</h2><p>For children and adults, from first words to certificate preparation.</p></div></div>
     <div class="chips" id="lgoal" role="group" aria-label="Goal" style="margin-bottom:22px"></div>
     <div class="grid" id="langs"></div>
+    <div class="related"><h3>Read more about each language</h3><div class="lk"><a href="/languages/french-lessons">French lessons</a><a href="/languages/spanish-lessons">Spanish lessons</a><a href="/languages/german-lessons">German lessons</a><a href="/languages/arabic-lessons">Arabic lessons</a><a href="/languages/mandarin-lessons">Mandarin lessons</a><a href="/languages/english-lessons">English lessons</a><a href="/languages/kiswahili-lessons">Kiswahili lessons</a><a href="/test-prep/ielts-preparation">IELTS preparation</a><a href="/tutors">Language lessons in your city</a></div></div>
   </div></section>
 </div>
 
@@ -516,6 +659,7 @@ footer small{letter-spacing:.14em;text-transform:uppercase;font-size:11.5px}
     <h3 style="margin:34px 0 10px;font-size:1.2rem">Opening later</h3>
     <p style="color:var(--muted);margin-bottom:12px">Families in these countries can already book online lessons. A full country page follows once we have tutors based there.</p>
     <div class="chips" id="clater"></div>
+    <div class="related"><h3>Tutors by city</h3><div class="lk"><a href="/tutors/nairobi">Nairobi</a><a href="/tutors/mombasa">Mombasa</a><a href="/tutors/dubai">Dubai</a><a href="/tutors/abu-dhabi">Abu Dhabi</a><a href="/tutors/sharjah">Sharjah</a><a href="/tutors/london">London</a><a href="/tutors/birmingham">Birmingham</a><a href="/tutors/manchester">Manchester</a><a href="/tutors/lagos">Lagos</a><a href="/tutors/kampala">Kampala</a><a href="/tutors/doha">Doha</a><a href="/tutors/new-york">New York</a><a href="/tutors/singapore">Singapore</a><a href="/tutors">All 55 cities</a></div></div>
   </div></section>
 </div>
 <div data-view="country"><div id="cpage"></div></div>
@@ -539,7 +683,7 @@ footer small{letter-spacing:.14em;text-transform:uppercase;font-size:11.5px}
   <div style="font-size:14px;line-height:1.9">
     <a href="/tuition" data-go="tuition" style="color:inherit">Tuition</a> · <a href="/languages" data-go="languages" style="color:inherit">Languages</a> · <a href="/fees" data-go="fees" style="color:inherit">Fees</a> · <a href="/countries" data-go="countries" style="color:inherit">Countries</a> · <a href="/tutors" style="color:inherit">Tutors by city</a> · <a href="/test-prep" style="color:inherit">Test prep</a> · <a href="/blog" data-go="blog" style="color:inherit">Blog</a> · <a href="/teach" data-go="teach" style="color:inherit">Teach with us</a><br>
     WhatsApp <a href="https://wa.me/254745021212" style="color:inherit">+254 745 021 212</a> · <a href="mailto:hello@smartioushomeschool.com" style="color:inherit">hello@smartioushomeschool.com</a><br>
-    <small>Winchester Tuition &amp; Languages is a service of Smartious Edtech, Nairobi. It is not connected with Winchester College or the University of Winchester.</small>
+    <small style="letter-spacing:0;text-transform:none;font-size:13px">Winchester Tuition &amp; Languages is part of Smartious Edtech.</small>
   </div>
 </div></footer>
 
@@ -676,6 +820,7 @@ const COUNTRIES = [
     pop: ['Mathematics', 'English Language', 'Physics', 'Chemistry', 'Biology', 'Spanish'],
     faqs: [['Do you cover GCSE as well as IGCSE?', 'Yes. Tell us the exam board and we match a tutor for that specification.'], ['Are lessons in person?', 'Lessons in the UK are online.'], ['Can lessons fit around school clubs?', 'Yes. You choose the days and times when you send your request.']] },
 ]
+const CITY_PAGES = { Nairobi: 'nairobi', Mombasa: 'mombasa', Kisumu: 'kisumu', Nakuru: 'nakuru', Eldoret: 'eldoret', Dubai: 'dubai', 'Abu Dhabi': 'abu-dhabi', Sharjah: 'sharjah', London: 'london', Birmingham: 'birmingham', Manchester: 'manchester', Leeds: 'leeds' }
 const LATER = ['Nigeria', 'Saudi Arabia', 'Qatar', 'Uganda', 'Tanzania', 'South Africa']
 // Rate card (USD, one-to-one, 60 minutes, online)
 const RATES = [['Primary and Lower Secondary', 25], ['IGCSE and GCSE', 30], ['A-Level and IB Diploma', 38], ['Languages, children and adults', 25], ['Test preparation (IELTS, SAT and similar)', 35]]
@@ -788,10 +933,10 @@ function renderCountry(c) {
   </div></section>
   <section class="band"><div class="wrap">
     <div class="facts"><div><small>Lesson types</small><b>${esc(c.modes)}</b></div><div><small>Time zone</small><b>${esc(c.tz)}</b></div><div><small>Curricula</small><b>${c.curr.join(', ')}</b></div><div><small>Where</small><b>${esc(c.where)}</b></div></div>
-    <div class="cols">
+    <div class="lcols">
       <div><h3>School and curriculum in ${esc(c.short)}</h3><p>${esc(c.school)}</p>
         <h3 style="margin-top:22px">Most requested here</h3><div class="chips">${c.pop.map(s => `<button class="chip" data-request="${esc(s)}" data-country="${esc(c.name)}">${esc(s)}</button>`).join('')}</div>
-        <h3 style="margin-top:26px">Cities and towns</h3><div class="tags">${c.cities.map(x => `<span class="tag" style="font-size:14px;padding:4px 10px">${esc(x)}</span>`).join('')}</div></div>
+        <h3 style="margin-top:26px">Cities and towns</h3><div class="tags">${c.cities.map(x => CITY_PAGES[x] ? `<a class="tag" href="/tutors/${CITY_PAGES[x]}" style="font-size:14px;padding:4px 10px;text-decoration:underline">Tutors in ${esc(x)}</a>` : `<span class="tag" style="font-size:14px;padding:4px 10px">${esc(x)}</span>`).join('')}</div></div>
       <div><h3>Exams</h3><ul>${c.exams.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
         <h3 style="margin-top:26px">Questions from parents</h3>${c.faqs.map(([q, a]) => `<details class="faq"><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</div>
     </div>
@@ -803,9 +948,18 @@ function renderPosts() {
   const rows = POSTS.filter(p => !state.bcat || p.cat === state.bcat)
   $('#posts').innerHTML = rows.map(p => `<button class="card sub link" data-go="blog-${p.slug}">${cover(p.art)}<div class="body"><div class="kicker">${p.cat} · ${p.min} min read</div><h3>${esc(p.t)}</h3><div class="meta">${esc(p.sum)}</div><div class="more">Read the guide</div></div></button>`).join('') || '<div class="empty">No guides in this topic yet.</div>'
 }
+const POST_LINKS = {
+  'choosing-a-maths-tutor': [['IGCSE Maths tutor', '/tuition/igcse-maths-tutor'], ['A-Level Maths tutor', '/tuition/a-level-maths-tutor'], ['GCSE Maths tutor', '/tuition/gcse-maths-tutor'], ['Find a tutor in your city', '/tutors']],
+  'how-much-tuition': [['Fees and rate card', '/fees'], ['IGCSE Maths tutor', '/tuition/igcse-maths-tutor'], ['Find a tutor in your city', '/tutors']],
+  'one-to-one-or-group': [['How it works', '/how-it-works'], ['Fees and rate card', '/fees'], ['Find a tutor in your city', '/tutors']],
+  'reading-a-lesson-report': [['How it works', '/how-it-works'], ['IGCSE English tutor', '/tuition/igcse-english-tutor'], ['Find a tutor in your city', '/tutors']],
+  'starting-french-as-a-family': [['French lessons', '/languages/french-lessons'], ['Spanish lessons', '/languages/spanish-lessons'], ['German lessons', '/languages/german-lessons'], ['French lessons in Nairobi', '/tutors/nairobi/french-lessons']],
+  'preparing-for-ielts': [['IELTS preparation', '/test-prep/ielts-preparation'], ['English lessons', '/languages/english-lessons'], ['SAT prep', '/test-prep/sat-prep'], ['IELTS preparation in Nairobi', '/tutors/nairobi/ielts-preparation']],
+}
 function renderPost(p) {
   $('#post').innerHTML = `<button class="back" data-go="blog">← All guides</button>${cover(p.art)}<div class="eyebrow">${p.cat} · ${p.min} min read</div><h1>${esc(p.t)}</h1><div class="by">By the Winchester teaching team</div>` +
     p.body.map(([h, x]) => (h ? `<h2>${esc(h)}</h2>` : '') + `<p>${esc(x)}</p>`).join('') +
+    (POST_LINKS[p.slug] ? `<div class="related"><h3>Related pages</h3><div class="lk">${POST_LINKS[p.slug].map(([t, h]) => `<a href="${h}">${esc(t)}</a>`).join('')}</div></div>` : '') +
     `<div class="cta"><div><b>Want help with this?</b><br><span style="color:var(--muted)">Tell us the subject and level and we will propose a tutor.</span></div><button class="btn navy" data-request="${esc(ALL_SUBJECTS.includes(p.art) ? p.art : '')}">Request a tutor</button></div>`
 }
 

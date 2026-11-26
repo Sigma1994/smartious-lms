@@ -55,7 +55,7 @@ const footer = `<footer><div class="wrap">
   <div class="flinks">
     <a href="/tuition">Tuition</a> · <a href="/languages">Languages</a> · <a href="/test-prep">Test prep</a> · <a href="/tutors">Tutors by city</a> · <a href="/fees">Fees</a> · <a href="/countries">Countries</a> · <a href="/blog">Blog</a> · <a href="/teach">Teach with us</a><br>
     WhatsApp <a href="https://wa.me/254745021212">+254 745 021 212</a> · <a href="mailto:hello@smartioushomeschool.com">hello@smartioushomeschool.com</a><br>
-    <small>Winchester Tuition &amp; Languages is a service of Smartious Edtech, Nairobi. It is not connected with Winchester College or the University of Winchester.</small>
+    <small>Winchester Tuition &amp; Languages is part of Smartious Edtech.</small>
   </div>
 </div></footer>`
 
@@ -227,6 +227,24 @@ function commonFaqs(s, city, w) {
   return out
 }
 
+// Guides and main pages worth reading next, chosen by what the page is about.
+const COUNTRY_PAGE = { ke: ['Tuition in Kenya', '/countries/kenya'], ae: ['Tuition in the UAE', '/countries/uae'], gb: ['Tuition in the UK', '/countries/uk'] }
+const G = {
+  maths: ['How to choose a maths tutor for IGCSE', '/blog/choosing-a-maths-tutor'], hours: ['How much tuition does a child need?', '/blog/how-much-tuition'],
+  group: ['One-to-one or small group?', '/blog/one-to-one-or-group'], report: ['What a good lesson report tells you', '/blog/reading-a-lesson-report'],
+  french: ['Starting French as a family', '/blog/starting-french-as-a-family'], ielts: ['Preparing for IELTS without wasting time', '/blog/preparing-for-ielts'],
+}
+function readNext(s, city) {
+  const guides = !s ? [G.hours, G.group, G.report]
+    : s.kind === 'language' ? [G.french, G.report, G.hours]
+    : s.kind === 'test' ? [G.ielts, G.hours, G.report]
+    : [...(s.subject === 'maths' ? [G.maths] : []), G.hours, G.group, G.report]
+  const site = [['How it works', '/how-it-works'], ['Fees and rate card', '/fees'], ['All tuition subjects', '/tuition'], ['All languages', '/languages'], ['Test preparation', '/test-prep'], ['Tutors by city', '/tutors']]
+  if (city && COUNTRY_PAGE[city.country]) site.unshift(COUNTRY_PAGE[city.country])
+  return `<section class="sec"><div class="wrap"><div class="eyebrow">Read next</div><h2>Guides and useful pages</h2>
+    <h3 class="sub">Guides</h3>${linkGrid(guides)}<h3 class="sub">About Winchester</h3>${linkGrid(site)}</div></section>`
+}
+
 // ── One service page: in a city, or worldwide when city is null ───────
 function servicePage(s, city) {
   const w = words(s, city), m = city ? marketOf(city) : MARKETS.british
@@ -312,7 +330,8 @@ function servicePage(s, city) {
 <section class="fee"><div class="wrap"><div><div class="eyebrow">Fees</div><h2>USD ${rate} an hour, ${esc(m.one)}</h2><p>One rate card in every country. You pay Winchester, never the tutor.</p></div><a class="btn gold" href="/fees">See the rate card</a></div></section>
 ${form({ heading: city ? `Request ${withArticle(w.label)} in ${city.name}` : `Request ${withArticle(w.label)}`, service: s.kind === 'language' ? s.name + ' lessons' : s.kind === 'test' ? s.name + ' preparation' : s.long, city: city?.name, country: co?.name, levels: LEVEL_OPTS[s.kind === 'tuition' ? s.level : s.kind], kind: s.kind })}
 ${faqHtml(faqs)}
-${related}`
+${related}
+${readNext(s, city)}`
 
   add({ path, title: w.title, desc: w.desc, body, image: `/assets/${img}.webp`,
     ld: [crumbLd(crumb), serviceLd(w.h1[0].toUpperCase() + w.h1.slice(1), w.desc, rate, city ? { '@type': 'City', name: city.name } : 'Worldwide'), faqLd(faqs)] })
@@ -344,7 +363,8 @@ function cityPage(city) {
 <section class="fee"><div class="wrap"><div><div class="eyebrow">Fees</div><h2>From USD ${RATE.lower} an hour, ${esc(m.one)}</h2><p>One rate card in every country. You pay Winchester, never the tutor.</p></div><a class="btn gold" href="/fees">See the rate card</a></div></section>
 ${form({ heading: `Request a tutor in ${city.name}`, service: 'Tutor request', city: city.name, country: co.name, levels: ['Primary', 'Lower Secondary', 'IGCSE or GCSE', 'A-Level or IB Diploma', 'Language lessons', 'Test preparation'], kind: 'city' })}
 ${faqHtml(faqs)}
-<section class="sec alt"><div class="wrap"><div class="eyebrow">Nearby</div><h2>Other cities in ${esc(city.region)}</h2>${linkGrid(nearby)}<p class="more"><a href="/tutors">Every city we teach in</a></p></div></section>`
+<section class="sec alt"><div class="wrap"><div class="eyebrow">Nearby</div><h2>Other cities in ${esc(city.region)}</h2>${linkGrid(nearby)}<p class="more"><a href="/tutors">Every city we teach in</a></p></div></section>
+${readNext(null, city)}`
   add({ path, title, desc, body, image: `/assets/${city.img || 'tutor-student'}.webp`, ld: [crumbLd(crumb), serviceLd(`Private tutors in ${city.name}`, desc, RATE.lower, { '@type': 'City', name: city.name }), faqLd(faqs)] })
 }
 
@@ -356,7 +376,13 @@ function citiesIndex() {
   const body = `${hero({ kind: 'city', crumb, eyebrow: 'Tutors by city', h1: 'Find a tutor in your city', sub: 'One-to-one tuition, language lessons and test preparation in your time zone. Online everywhere, and in person in Nairobi.', pills: [`${CITIES.length} cities`, 'Online, one to one', `From USD ${RATE.lower} an hour`], img: 'tutor-student', imgAlt: 'A tutor guiding a student through written work at a desk', tags: ['Nairobi', 'Dubai', 'London'] })}
 <section class="sec"><div class="wrap">${regions.map(r => `<h2 class="region">${esc(r)}</h2>${linkGrid(CITIES.filter(x => x.region === r).map(x => [x.name, cityPath(x), COUNTRIES[x.country].name + (x.inPerson ? ' · online and in person' : ' · online')]))}`).join('')}
 <p class="more">Not on the list? Lessons are online, so we teach wherever you are. <a href="#request">Send a request</a>.</p></div></section>
-${form({ heading: 'Request a tutor', service: 'Tutor request', levels: ['Primary', 'Lower Secondary', 'IGCSE or GCSE', 'A-Level or IB Diploma', 'Language lessons', 'Test preparation'], kind: 'city' })}`
+${form({ heading: 'Request a tutor', service: 'Tutor request', levels: ['Primary', 'Lower Secondary', 'IGCSE or GCSE', 'A-Level or IB Diploma', 'Language lessons', 'Test preparation'], kind: 'city' })}
+<section class="sec alt"><div class="wrap"><div class="eyebrow">By subject</div><h2>What we teach, wherever you are</h2>
+  <h3 class="sub">Subject tuition</h3>${linkGrid(Object.values(SERVICES).map(x => [cap(words(x, null).label), globalPath(x)]))}
+  <h3 class="sub">Languages</h3>${linkGrid(Object.values(LANGS).map(x => [cap(words(x, null).label), globalPath(x)]))}
+  <h3 class="sub">Test preparation</h3>${linkGrid(Object.values(TESTS).map(x => [cap(words(x, null).label), globalPath(x)]))}
+</div></section>
+${readNext(null, null)}`
   add({ path: '/tutors', title: `Find a Private Tutor in Your City | Online 1-to-1 Tuition | ${BRAND}`, desc, body, ld: [crumbLd(crumb)] })
 }
 function testIndex() {
@@ -370,7 +396,8 @@ ${steps('one-to-one', 'live online, in your time zone')}</div></section>
 <section class="fee"><div class="wrap"><div><div class="eyebrow">Fees</div><h2>USD ${RATE.test} an hour, one to one</h2><p>One rate card in every country. You pay Winchester, never the tutor.</p></div><a class="btn gold" href="/fees">See the rate card</a></div></section>
 ${form({ heading: 'Request a test preparation tutor', service: 'Test preparation', levels: ['IELTS', 'SAT', 'ACT'], kind: 'test' })}
 ${faqHtml(faqs)}
-<section class="sec alt"><div class="wrap"><div class="eyebrow">By city</div><h2>Test preparation in popular cities</h2>${linkGrid(['nairobi', 'dubai', 'london', 'new-york', 'lagos', 'singapore', 'doha', 'toronto'].flatMap(k => { const ct = cityOf[k]; return marketOf(ct).tests.map(t => [words(TESTS[t], ct).h1.replace(/^./, ch => ch.toUpperCase()), svcPath(ct, TESTS[t])]) }))}</div></section>`
+<section class="sec alt"><div class="wrap"><div class="eyebrow">By city</div><h2>Test preparation in popular cities</h2>${linkGrid(['nairobi', 'dubai', 'london', 'new-york', 'lagos', 'singapore', 'doha', 'toronto'].flatMap(k => { const ct = cityOf[k]; return marketOf(ct).tests.map(t => [words(TESTS[t], ct).h1.replace(/^./, ch => ch.toUpperCase()), svcPath(ct, TESTS[t])]) }))}</div></section>
+${readNext(TESTS.ielts, null)}`
   add({ path: '/test-prep', title: `IELTS, SAT & ACT Preparation | 1-to-1 Tutors | ${BRAND}`, desc, body, image: '/assets/online-lesson.webp', ld: [crumbLd(crumb), faqLd(faqs)] })
 }
 
