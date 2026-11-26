@@ -24291,6 +24291,7 @@ function Footer({ P }) {
             <div className="ft-ch">Services</div>
             <ul className="ft-lk">
               {[['/services/homeschool-at-home','Homeschool at Home'],['/services/learning-centre','Learning Centre Nairobi'],['/services/virtual-classroom','Our Virtual Classroom'],['/virtual-lab','Virtual Lab'],['/services/virtual-school','Virtual School'],['/tuition-nairobi','Tuition Nairobi'],['/services/mshauri-ai','Mshauri AI Tutor'],['/iufp','IUFP Programme'],['/study-abroad','Study Abroad'],['/pricing','Fees'],['/careers','Careers'],['/partnerships','Partnerships']].map(([path, l]) => <li key={l}><a {...go(path, () => footerNav(path))}>{l}</a></li>)}
+              <li><a href="https://winchestertuitionacademy.com" target="_blank" rel="noopener">One-to-One Tuition: Winchester</a></li>
             </ul>
           </div>
           <div>
