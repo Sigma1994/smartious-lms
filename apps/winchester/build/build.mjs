@@ -51,10 +51,10 @@ const header = `<header class="top"><div class="wrap">
   <a class="btn gold sm" href="#request">Request a tutor</a>
 </div></header>`
 const footer = `<footer><div class="wrap">
-  <div class="fbrand"><img src="/assets/crest.png" alt="" width="40" height="64"><div><b>Winchester Tuition &amp; Languages</b><small>Part of Smartious Education</small></div></div>
+  <div class="fbrand"><img src="/assets/crest.png" alt="" width="40" height="64"><div><b>Winchester Tuition &amp; Languages</b></div></div>
   <div class="flinks">
     <a href="/tuition">Tuition</a> · <a href="/languages">Languages</a> · <a href="/test-prep">Test prep</a> · <a href="/tutors">Tutors by city</a> · <a href="/fees">Fees</a> · <a href="/countries">Countries</a> · <a href="/blog">Blog</a> · <a href="/teach">Teach with us</a><br>
-    WhatsApp <a href="https://wa.me/254745021212">+254 745 021 212</a> · <a href="mailto:hello@smartioushomeschool.com">hello@smartioushomeschool.com</a><br>
+    WhatsApp <a href="https://wa.me/254745021212">+254 745 021 212</a> · <a href="mailto:hello@winchestertuitionacademy.com">hello@winchestertuitionacademy.com</a><br>
     <small>Winchester Tuition &amp; Languages is part of Smartious Edtech.</small>
   </div>
 </div></footer>`
