@@ -1,7 +1,7 @@
 /**
  * routes/fx.js — mounted at /api/fx
  *
- * GET /api/fx → { success, base: 'USD', rates: { NGN, EGP, ... }, asOf }
+ * GET /api/fx → { success, base: 'USD', rates: { NGN, EGP, ... every currency the source gives }, asOf }
  *
  * The day's exchange rates, for the fee calculator's "about ... in your
  * currency" line. Fetched from a public rates service and kept in memory
@@ -13,17 +13,17 @@
 const router = require('express').Router()
 
 const SOURCE = process.env.FX_RATES_URL || 'https://open.er-api.com/v6/latest/USD'
-const WANTED = ['NGN', 'EGP', 'GHS', 'RWF', 'ZAR', 'AED', 'SAR', 'QAR', 'KWD', 'GBP', 'CAD', 'EUR', 'KES', 'UGX', 'TZS']
 const TTL_MS = 12 * 60 * 60 * 1000
 
 let cache = { at: 0, rates: null, asOf: null }
 
-/** Keep only sane, wanted rates from the service's answer. */
+/** Keep only sane rates, keyed by a three-letter currency code, from the service's answer. */
 function pickRates(body) {
   const src = body && body.rates
   if (!src || typeof src !== 'object') return null
   const out = {}
-  for (const code of WANTED) {
+  for (const code of Object.keys(src)) {
+    if (!/^[A-Z]{3}$/.test(code)) continue
     const v = Number(src[code])
     if (Number.isFinite(v) && v > 0) out[code] = v
   }

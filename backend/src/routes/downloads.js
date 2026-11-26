@@ -39,8 +39,6 @@ const Download = () => require('../models/DocumentDownload')
 const DIR = path.join(__dirname, '..', 'assets', 'downloads')
 const DOCS = {
   'student-handbook': { title: 'Student Handbook 2027',      file: 'student-handbook-2027.pdf',  saveAs: 'Smartious-Student-Handbook-2027.pdf' },
-  'fee-structure':    { title: 'Fee Structure 2027',         file: 'fee-structure-2027.pdf',     saveAs: 'Smartious-Fee-Structure-2027.pdf' },
-  'fee-guide':        { title: 'Fee Guide 2026 to 2027',     file: 'fee-guide-2026-27.pdf',      saveAs: 'Smartious-Fee-Guide-2026-27.pdf' },
   'portfolio':        { title: 'Company Portfolio 2026',     file: 'company-portfolio-2026.pdf', saveAs: 'Smartious-Company-Portfolio-2026.pdf' },
 }
 
