@@ -16,12 +16,18 @@
   <script>
   (function(w,d){
     var errs=[];
+    // Signed-in areas (portals, classroom, lab, sign-in pages): no advertising
+    // or analytics tags load there. Read by the Google tag snippets below.
+    w.__smPortal=/^\/(portal|paused|login|admin-login|reset-password|classroom|admin|ops|dos|qa|accounts|sales|teacher|student|parent|lab)(\/|$)/.test(location.pathname);
+    // Advertising and analytics hosts are blocked by many browsers and ad
+    // blockers; a failed load there is not a fault of ours, so it is not reported.
+    var third=/^https?:\/\/([^\/]*\.)?(googletagmanager\.com|doubleclick\.net|google-analytics\.com|googleadservices\.com|googlesyndication\.com|google\.com\/(pagead|ads))/;
     function api(){var b='%VITE_API_URL%';return (b.charAt(0)==='%'?'':b.replace(/\/+$/,''))+'/api/client-errors'}
     function who(){try{var u=JSON.parse(localStorage.getItem('sm_user')||'null');return u?(u.email||'')+' ('+(u.role||'')+')':''}catch(e){return ''}}
     function send(kind,msg,stack){try{var body=JSON.stringify({kind:kind,message:String(msg||'').slice(0,500),stack:String(stack||'').slice(0,800),path:location.pathname,ua:navigator.userAgent,user:who()});
       if(navigator.sendBeacon){navigator.sendBeacon(api(),new Blob([body],{type:'text/plain'}))}else{var x=new XMLHttpRequest();x.open('POST',api(),true);x.setRequestHeader('Content-Type','text/plain');x.send(body)}}catch(e){}}
     w.__smReportError=send;
-    w.addEventListener('error',function(e){var m=e&&(e.message||(e.target&&e.target.src&&('could not load '+e.target.src)));if(m){errs.push(m);if(errs.length<4)send('load-error',m,e.error&&e.error.stack)}},true);
+    w.addEventListener('error',function(e){var m=e&&(e.message||(e.target&&e.target.src&&('could not load '+e.target.src)));if(m&&e.target&&e.target.src&&third.test(e.target.src))return;if(m){errs.push(m);if(errs.length<4)send('load-error',m,e.error&&e.error.stack)}},true);
     w.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;var m=r&&(r.message||String(r));if(m&&errs.length<4){errs.push(m);send('promise',m,r&&r.stack)}});
     w.addEventListener('load',function(){setTimeout(function(){
       var root=d.getElementById('root');
@@ -43,7 +49,7 @@
   <meta http-equiv="X-UA-Compatible" content="IE=edge"/>
 
   <!-- Google Tag Manager (GTM-55SRQS2G) -->
-  <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+  <script>if(!window.__smPortal)(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
   new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
   j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
@@ -78,12 +84,20 @@
        on /us-families (Consult Booked, Enrol Started, WhatsApp Click, Phone
        Click). Do NOT also configure these same conversion actions inside GTM
        or events double-count. GTM is reserved for future tags (GA4, Pixel). -->
-  <script async src="https://www.googletagmanager.com/gtag/js?id=AW-17733479094"></script>
+  <!-- Not loaded in the signed-in areas (see __smPortal above): students,
+       parents and staff using the portal are not advertising traffic. gtag()
+       stays defined so calls to it never throw. -->
   <script>
     window.dataLayer = window.dataLayer || [];
     function gtag(){dataLayer.push(arguments);}
-    gtag('js', new Date());
-    gtag('config', 'AW-17733479094');
+    if (!window.__smPortal) {
+      var gt = document.createElement('script');
+      gt.async = true;
+      gt.src = 'https://www.googletagmanager.com/gtag/js?id=AW-17733479094';
+      document.head.appendChild(gt);
+      gtag('js', new Date());
+      gtag('config', 'AW-17733479094');
+    }
   </script>
 
   <!-- Permissions Policy: allow camera, microphone, screen-share for Live Classes -->
