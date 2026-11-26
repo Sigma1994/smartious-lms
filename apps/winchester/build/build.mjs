@@ -113,7 +113,26 @@ const steps = (one, where) => `<ol class="steps">
   <li><b>Report</b><span>You receive a written report after every lesson.</span></li>
 </ol>`
 
-function hero({ kind, crumb, eyebrow, h1, sub, pills, img, imgAlt, tags = [] }) {
+// People cut out of our own photos. They stand openly on a colour shape, and
+// each page picks one from its list by its address, so neighbouring pages differ.
+const CUTS = {
+  'cut-tutor': { alt: 'A tutor guiding a student through written work' },
+  'cut-learner': { alt: 'A learner on a beanbag, working on a laptop', wide: true },
+  'cut-learner-2': { alt: 'A student on a beanbag, working on a laptop', wide: true },
+  'cut-online': { alt: 'A student wearing a headset, working at a computer', wide: true },
+  'cut-graduate': { alt: 'A graduate in a gown holding a certificate' },
+  hero: { alt: 'A student with headphones and a laptop, smiling' },
+}
+const PICK = { tuition: ['cut-tutor', 'cut-learner-2', 'hero', 'cut-tutor', 'cut-graduate'], language: ['cut-learner', 'hero', 'cut-learner-2'], test: ['cut-online', 'cut-graduate', 'cut-learner-2'], city: ['cut-tutor', 'cut-learner', 'hero', 'cut-learner-2', 'cut-online'] }
+const SHAPES = ['', 'o-blue', 'o-rose', 'o-navy']
+const hashOf = t => [...t].reduce((n, ch) => (n * 31 + ch.charCodeAt(0)) >>> 0, 7)
+const pickCut = (kind, path) => PICK[kind][hashOf(path) % PICK[kind].length]
+const pickShape = path => SHAPES[hashOf(path + 'shape') % SHAPES.length]
+// City photos that already show a person take no second figure in front.
+const PEOPLED = ['berlin', 'accra', 'cairo']
+const SCENES = { nairobi: 'The Nairobi skyline at night', dubai: 'The Dubai coastline', berlin: 'The Brandenburg Gate in Berlin', accra: 'Black Star Gate in Accra', cairo: 'A museum hall in Cairo' }
+
+function hero({ kind, crumb, eyebrow, h1, sub, pills, img, scene, shape = '', tags = [] }) {
   return `<section class="phero ${kind}"><div class="wrap">
   ${HERO_ART[kind] || HERO_ART.tuition}
   <div class="txt">
@@ -124,7 +143,7 @@ function hero({ kind, crumb, eyebrow, h1, sub, pills, img, imgAlt, tags = [] }) 
     <ul class="pills">${pills.map(p => `<li>${esc(p)}</li>`).join('')}</ul>
     <div class="cta"><a class="btn navy" href="#request">Request a tutor</a><a class="btn ghost" href="/fees">See fees</a></div>
   </div>
-  <div class="pic"><div class="arch"><img src="/assets/${img}.webp" alt="${esc(imgAlt)}" loading="eager"></div>${tags.map((t, i) => `<span class="tag t${i + 1}${i % 2 ? ' g' : ''}">${esc(t)}</span>`).join('')}</div>
+  <div class="pic"><div class="open ${shape}"><span class="blob"></span><span class="ring"></span>${scene ? `<img class="scene" src="/assets/${scene[0]}.webp" alt="${esc(scene[1])}" loading="eager">` : ''}${img ? `<img class="cut${scene ? ' front' : CUTS[img].wide ? ' wide' : ''}" src="/assets/${img}.webp" alt="${esc(CUTS[img].alt)}" loading="eager">` : ''}${tags.map((t, i) => `<span class="tag t${i + 1}${i % 2 ? ' g' : ''}">${esc(t)}</span>`).join('')}</div></div>
 </div></section>`
 }
 
@@ -201,7 +220,8 @@ function words(s, city) {
     sub: `A ${one} ${nm} tutor matched to your child’s ${s.level === 'us' ? 'course' : 'syllabus'}, ${city ? where(city) : 'live online'}, with a written report after every lesson.` }
 }
 
-const imgFor = (s, city) => s.kind === 'language' ? ['learner-laptop', 'A learner working on a laptop during an online lesson'] : s.kind === 'test' ? ['online-lesson', 'A student at a desk with a headset, working through an online lesson'] : ['tutor-student', 'A tutor guiding a student through written work at a desk']
+// The picture shared on social media stays a full photo.
+const shareImg = s => s.kind === 'language' ? 'learner-laptop' : s.kind === 'test' ? 'online-lesson' : 'tutor-student'
 
 function commonFaqs(s, city, w) {
   const m = city ? marketOf(city) : MARKETS.british, rate = rateOf(s)
@@ -251,7 +271,7 @@ function servicePage(s, city) {
   const co = city ? COUNTRIES[city.country] : null
   const path = city ? svcPath(city, s) : globalPath(s)
   const rate = rateOf(s)
-  const [img, imgAlt] = imgFor(s, city)
+  const img = pickCut(s.kind, path), shape = pickShape(path)
   const hubName = s.kind === 'language' ? 'Languages' : s.kind === 'test' ? 'Test prep' : 'Tuition'
   const hubPath = s.kind === 'language' ? '/languages' : s.kind === 'test' ? '/test-prep' : '/tuition'
   const crumb = city ? [['Home', '/'], ['Cities', '/tutors'], [city.name, cityPath(city)], [w.label[0].toUpperCase() + w.label.slice(1), path]]
@@ -301,7 +321,7 @@ function servicePage(s, city) {
       : s.kind === 'test' ? `A good ${s.name} score comes from knowing the test as well as the content. Our tutors build a plan back from your test date, set timed practice between lessons and report after every one.`
         : `Our ${s.long} tutors are recruited and trained by us. Each student is matched to a tutor who teaches their syllabus, and every lesson ends with a written report to the family.`
 
-  const body = `${hero({ kind: s.kind, crumb, eyebrow: w.eyebrow, h1: esc(w.h1), sub: w.sub, pills, img, imgAlt, tags })}
+  const body = `${hero({ kind: s.kind, crumb, eyebrow: w.eyebrow, h1: esc(w.h1), sub: w.sub, pills, img, shape, tags })}
 <section class="sec"><div class="wrap two">
   <div>
     <div class="eyebrow">${city ? esc(city.name) : 'Worldwide'}</div>
@@ -333,7 +353,7 @@ ${faqHtml(faqs)}
 ${related}
 ${readNext(s, city)}`
 
-  add({ path, title: w.title, desc: w.desc, body, image: `/assets/${img}.webp`,
+  add({ path, title: w.title, desc: w.desc, body, image: `/assets/${shareImg(s)}.webp`,
     ld: [crumbLd(crumb), serviceLd(w.h1[0].toUpperCase() + w.h1.slice(1), w.desc, rate, city ? { '@type': 'City', name: city.name } : 'Worldwide'), faqLd(faqs)] })
 }
 
@@ -352,7 +372,7 @@ function cityPage(city) {
   ]
   const group = (kind, head) => { const l = all.filter(x => x.kind === kind); return l.length ? `<h3 class="sub">${head}</h3>${linkGrid(l.map(x => [words(x, city).h1.replace(/^./, ch => ch.toUpperCase()), svcPath(city, x), `USD ${rateOf(x)} an hour`]))}` : '' }
   const nearby = CITIES.filter(x => x !== city && x.region === city.region).map(x => [`Tutors in ${x.name}`, cityPath(x), COUNTRIES[x.country].name])
-  const body = `${hero({ kind: 'city', crumb, eyebrow: `${co.name} · ${mode(city).toLowerCase()}`, h1: `Private tutors in ${esc(city.name)}`, sub: `${m.one[0].toUpperCase() + m.one.slice(1)} ${m.noun}, language lessons and test preparation, ${where(city)}.`, pills: [mode(city), city.tz, `From USD ${RATE.lower} an hour`], img: city.img || 'tutor-student', imgAlt: city.img ? `${city.name} skyline` : 'A tutor guiding a student through written work at a desk', tags: [city.name, m.services.length + co.langs.length + m.tests.length + ' subjects', 'Report every lesson'] })}
+  const body = `${hero({ kind: 'city', crumb, eyebrow: `${co.name} · ${mode(city).toLowerCase()}`, h1: `Private tutors in ${esc(city.name)}`, sub: `${m.one[0].toUpperCase() + m.one.slice(1)} ${m.noun}, language lessons and test preparation, ${where(city)}.`, pills: [mode(city), city.tz, `From USD ${RATE.lower} an hour`], img: city.img ? (PEOPLED.includes(city.img) ? null : 'hero') : pickCut('city', path), scene: city.img ? [city.img, SCENES[city.img]] : null, shape: pickShape(path), tags: [city.name, m.services.length + co.langs.length + m.tests.length + ' subjects', 'Report every lesson'] })}
 <section class="sec"><div class="wrap two">
   <div><div class="eyebrow">Learning in ${esc(city.name)}</div><h2>Tuition that fits how ${esc(city.name)} schools work</h2><p class="big">${esc(city.note)}</p>${steps(m.one, where(city))}</div>
   <aside class="card local"><h3>${esc(city.name)} at a glance</h3><dl><dt>Lessons</dt><dd>${esc(mode(city))}</dd><dt>Time zone</dt><dd>${esc(city.tz)}</dd><dt>Country</dt><dd>${esc(co.name)}</dd><dt>Rates</dt><dd>USD ${RATE.lower} to ${RATE.alevel} an hour</dd></dl><p class="muted">${esc(co.exams)}</p></aside>
@@ -373,7 +393,7 @@ function citiesIndex() {
   const regions = [...new Set(CITIES.map(x => x.region))]
   const crumb = [['Home', '/'], ['Cities', '/tutors']]
   const desc = `Find a Winchester tutor in ${CITIES.length} cities: one-to-one tuition, language lessons and test preparation, online everywhere and in person in Nairobi.`
-  const body = `${hero({ kind: 'city', crumb, eyebrow: 'Tutors by city', h1: 'Find a tutor in your city', sub: 'One-to-one tuition, language lessons and test preparation in your time zone. Online everywhere, and in person in Nairobi.', pills: [`${CITIES.length} cities`, 'Online, one to one', `From USD ${RATE.lower} an hour`], img: 'tutor-student', imgAlt: 'A tutor guiding a student through written work at a desk', tags: ['Nairobi', 'Dubai', 'London'] })}
+  const body = `${hero({ kind: 'city', crumb, eyebrow: 'Tutors by city', h1: 'Find a tutor in your city', sub: 'One-to-one tuition, language lessons and test preparation in your time zone. Online everywhere, and in person in Nairobi.', pills: [`${CITIES.length} cities`, 'Online, one to one', `From USD ${RATE.lower} an hour`], img: 'cut-tutor', tags: ['Nairobi', 'Dubai', 'London'] })}
 <section class="sec"><div class="wrap">${regions.map(r => `<h2 class="region">${esc(r)}</h2>${linkGrid(CITIES.filter(x => x.region === r).map(x => [x.name, cityPath(x), COUNTRIES[x.country].name + (x.inPerson ? ' · online and in person' : ' · online')]))}`).join('')}
 <p class="more">Not on the list? Lessons are online, so we teach wherever you are. <a href="#request">Send a request</a>.</p></div></section>
 ${form({ heading: 'Request a tutor', service: 'Tutor request', levels: ['Primary', 'Lower Secondary', 'IGCSE or GCSE', 'A-Level or IB Diploma', 'Language lessons', 'Test preparation'], kind: 'city' })}
@@ -389,7 +409,7 @@ function testIndex() {
   const crumb = [['Home', '/'], ['Test prep', '/test-prep']]
   const desc = `One-to-one IELTS, SAT and ACT preparation online: a plan built back from your test date, timed practice and a report after every lesson. USD ${RATE.test} an hour.`
   const faqs = [['Which tests do you prepare students for?', 'IELTS Academic and General Training, the SAT and the ACT.'], ['How much does test preparation cost?', `USD ${RATE.test} for a one-hour one-to-one lesson, in every country.`], ['Do you book the test for me?', 'No. You book your own test date with the test provider, and we plan lessons back from it.']]
-  const body = `${hero({ kind: 'test', crumb, eyebrow: 'Test preparation', h1: 'IELTS, SAT and ACT preparation', sub: 'A one-to-one tutor, a plan built back from your test date, and timed practice between lessons.', pills: ['Online, one to one', 'Your time zone', `USD ${RATE.test} an hour`], img: 'online-lesson', imgAlt: 'A student at a desk with a headset, working through an online lesson', tags: ['IELTS', 'SAT', 'ACT'] })}
+  const body = `${hero({ kind: 'test', crumb, eyebrow: 'Test preparation', h1: 'IELTS, SAT and ACT preparation', sub: 'A one-to-one tutor, a plan built back from your test date, and timed practice between lessons.', pills: ['Online, one to one', 'Your time zone', `USD ${RATE.test} an hour`], img: 'cut-online', shape: 'o-rose', tags: ['IELTS', 'SAT', 'ACT'] })}
 <section class="sec"><div class="wrap"><div class="eyebrow">Choose your test</div><h2>Three tests, one way of working</h2>
 <div class="cards3">${Object.values(TESTS).map(t => `<a class="card link" href="${globalPath(t)}"><h3>${esc(words(t, null).label.replace(/^./, ch => ch.toUpperCase()))}</h3><p>${esc(t.about.split('. ')[0])}.</p><span>Read more</span></a>`).join('')}</div>
 ${steps('one-to-one', 'live online, in your time zone')}</div></section>
