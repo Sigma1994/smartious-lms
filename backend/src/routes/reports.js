@@ -643,7 +643,7 @@ body{font-family:'Helvetica Neue',Arial,sans-serif;font-size:11px;color:#1A1A1A;
   <div style="display:flex;gap:20px;font-size:10px;padding:3px 8px">
     <span>${Number(r.term) === 3 ? 'Next Academic Year &nbsp; Term 1' : 'Next term'} begins: <strong>${esc(r.nextTermStart||'____________________')}</strong></span>
     <span>Reporting time: <strong>${esc(r.reportingTime||'____________')}</strong></span>
-    <span>Fees per published Fee Structure — statement attached</span>
+    <span>Fees as confirmed for your child: statement attached</span>
   </div>
 </div>
 
