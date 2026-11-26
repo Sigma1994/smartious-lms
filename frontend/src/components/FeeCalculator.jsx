@@ -1,16 +1,20 @@
 /**
  * components/FeeCalculator.jsx
- * The fee calculator on the pricing page. A parent chooses each child's
- * programme and level and how they will pay, and sees the fee per term,
- * per month and per year, with sibling discounts and the one-time fees.
+ * The fee calculator on the pricing page. A parent says where the child
+ * lives, chooses each child's programme and level and how they will pay,
+ * and sees the fee per term, per month and per year in that country's
+ * currency, with sibling discounts and the one-time fees.
  *
- * Every figure comes from data/fees2027.js, the published Fee Structure 2027.
+ * Price lists and countries are in data/fees.js. Kenya, Uganda and
+ * Tanzania have their own lists in shillings. Every other country is on
+ * the US dollar list, shown with an approximate amount in the local
+ * currency from the day's exchange rate (GET /api/fx).
  */
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
+import { api } from '../context/ctx.jsx'
 import {
-  PROGRAMMES, findLevel, calculateFees, money,
-  ASSESSMENT_FEE_USD, BOARD_FEE_USD, TERMS_PER_YEAR,
-} from '../data/fees2027.js'
+  COUNTRIES, findCountry, guessCountry, programmesFor, findLevel, calculateFees, money, approx, TERMS_PER_YEAR,
+} from '../data/fees.js'
 
 const SERIF = "'Source Serif 4',Georgia,serif"
 const SANS = "'DM Sans',system-ui,sans-serif"
@@ -18,25 +22,45 @@ const INK = '#080C14', CRIMSON = '#7D1025', GOLD = '#C9A030', LINE = '#E5DFD3', 
 const MAX_CHILDREN = 5
 
 const newChild = () => ({ programme: 'british', level: 'primary' })
+const browserZone = () => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone } catch { return '' } }
 
 export default function FeeCalculator({ onBook, bookHref = '/assessment' }) {
+  const [countryId, setCountryId] = useState('xx')
   const [children, setChildren] = useState([newChild()])
   const [plan, setPlan] = useState('termly')
+  const [rates, setRates] = useState(null)
+
+  // First guess from the browser's time zone, after the page has drawn, so
+  // the prerendered page and the first paint agree.
+  useEffect(() => { setCountryId(guessCountry(browserZone())) }, [])
+  useEffect(() => {
+    let alive = true
+    api.get('/fx').then(r => { if (alive && r.data?.rates) setRates(r.data.rates) }).catch(() => {})
+    return () => { alive = false }
+  }, [])
+
+  const country = findCountry(countryId)
+  const listId = country.list
+  const offered = programmesFor(listId)
 
   const setChild = (i, patch) => setChildren(list => list.map((c, k) => {
     if (k !== i) return c
     const next = { ...c, ...patch }
     // A new programme starts at its first level.
-    if (patch.programme) next.level = findLevel(patch.programme).level.id
+    if (patch.programme) next.level = findLevel(patch.programme, null, listId).level.id
     return next
   }))
   const addChild = () => setChildren(list => (list.length < MAX_CHILDREN ? [...list, newChild()] : list))
   const removeChild = i => setChildren(list => list.filter((_, k) => k !== i))
 
-  const result = calculateFees(children, plan)
-  const currencies = Object.keys(result.totals)
+  const result = calculateFees(children, plan, countryId)
+  const cur = result.currency
+  const t = result.total
   const anyDiscount = result.lines.some(l => l.discount > 0)
-  const cbcOnMonthly = plan === 'monthly' && result.lines.some(l => !l.monthlyPlan)
+  const termlyOnMonthly = plan === 'monthly' && result.lines.some(l => !l.monthlyPlan)
+  // On the dollar list: an approximate amount in the country's own currency.
+  const local = cur === 'USD' && country.show !== 'USD' && rates && rates[country.show] ? country.show : null
+  const about = usd => (local ? approx(usd, local, rates) : null)
 
   const label = { display: 'block', fontFamily: SANS, fontSize: 12, fontWeight: 700, color: '#374151', marginBottom: 4 }
   const select = { width: '100%', minWidth: 0, boxSizing: 'border-box', fontFamily: SANS, fontSize: 14.5, color: INK, border: '1px solid #D8D0BF', borderRadius: 8, padding: '10px 12px', background: '#fff' }
@@ -49,15 +73,22 @@ export default function FeeCalculator({ onBook, bookHref = '/assessment' }) {
         <div style={{ fontSize: 11.5, letterSpacing: 2.5, fontWeight: 700, color: GOLD }}>FEE CALCULATOR</div>
         <h2 style={{ fontFamily: SERIF, fontSize: 'clamp(1.6rem,3.4vw,2.2rem)', fontWeight: 400, color: INK, margin: '8px 0 8px', lineHeight: 1.2 }}>Work out your fees</h2>
         <p style={{ fontSize: 15, color: MUTE, lineHeight: 1.65, maxWidth: 640, margin: '0 auto' }}>
-          Choose each child's programme and level. The calculator uses our published 2027 fees.
+          Tell us where your child lives, then choose each child's programme and level.
         </p>
       </div>
 
       <div className="sm-fee-grid" style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1.15fr) minmax(0,1fr)', gap: 22, alignItems: 'start' }}>
         {/* Choices */}
         <div style={{ background: '#fff', border: '1px solid ' + LINE, borderRadius: 14, padding: '22px 22px 20px' }}>
+          <div style={{ paddingBottom: 16, marginBottom: 16, borderBottom: '1px solid ' + LINE }}>
+            <label style={label} htmlFor="sm-fee-country">Where does your child live?</label>
+            <select id="sm-fee-country" style={select} value={countryId} onChange={e => setCountryId(e.target.value)}>
+              {COUNTRIES.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+            </select>
+            <div style={{ fontSize: 12.5, color: MUTE, marginTop: 6 }}>Fees follow the country your child lives in, and are confirmed when you enrol.</div>
+          </div>
           {children.map((c, i) => {
-            const { programme } = findLevel(c.programme, c.level)
+            const { programme, level } = findLevel(c.programme, c.level, listId)
             return (
               <div key={i} style={{ paddingBottom: 16, marginBottom: 16, borderBottom: '1px solid ' + LINE }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
@@ -70,13 +101,13 @@ export default function FeeCalculator({ onBook, bookHref = '/assessment' }) {
                 <div className="sm-fee-pair" style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) minmax(0,1fr)', gap: 12 }}>
                   <div>
                     <label style={label} htmlFor={'sm-fee-prog-' + i}>Programme</label>
-                    <select id={'sm-fee-prog-' + i} style={select} value={c.programme} onChange={e => setChild(i, { programme: e.target.value })}>
-                      {PROGRAMMES.map(p => <option key={p.id} value={p.id}>{p.label}</option>)}
+                    <select id={'sm-fee-prog-' + i} style={select} value={programme.id} onChange={e => setChild(i, { programme: e.target.value })}>
+                      {offered.map(p => <option key={p.id} value={p.id}>{p.label}</option>)}
                     </select>
                   </div>
                   <div>
                     <label style={label} htmlFor={'sm-fee-level-' + i}>Level</label>
-                    <select id={'sm-fee-level-' + i} style={select} value={c.level} onChange={e => setChild(i, { level: e.target.value })}>
+                    <select id={'sm-fee-level-' + i} style={select} value={level.id} onChange={e => setChild(i, { level: e.target.value })}>
                       {programme.levels.map(l => <option key={l.id} value={l.id}>{l.label} ({l.years})</option>)}
                     </select>
                   </div>
@@ -117,32 +148,25 @@ export default function FeeCalculator({ onBook, bookHref = '/assessment' }) {
                 </div>
               </div>
               <div style={{ textAlign: 'right', whiteSpace: 'nowrap' }}>
-                <div style={{ fontSize: 14.5, fontWeight: 700, color: INK }}>{l.monthlyPlan ? money(l.perMonth, l.currency) : money(l.perTerm, l.currency)}</div>
+                <div style={{ fontSize: 14.5, fontWeight: 700, color: INK }}>{money(l.monthlyPlan ? l.perMonth : l.perTerm, cur)}</div>
                 <div style={{ fontSize: 12.5, color: MUTE }}>{l.monthlyPlan ? 'a month' : 'a term'}</div>
               </div>
             </div>
           ))}
 
-          {currencies.map(cur => {
-            const t = result.totals[cur]
-            return (
-              <div key={cur} style={{ marginTop: 16 }}>
-                {currencies.length > 1 && <div style={{ fontSize: 11.5, letterSpacing: 1.5, fontWeight: 700, color: MUTE, marginBottom: 6 }}>{cur === 'KES' ? 'IN KENYA SHILLINGS' : 'IN US DOLLARS'}</div>}
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(128px,1fr))', gap: 10 }}>
-                  {t.monthly && <Figure label="Each month" value={money(t.perMonth, cur)} strong />}
-                  <Figure label="Each term" value={money(t.perTerm, cur)} strong={!t.monthly} />
-                  <Figure label={'A year (' + TERMS_PER_YEAR + ' terms)'} value={money(t.perYear, cur)} />
-                </div>
-              </div>
-            )
-          })}
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(128px,1fr))', gap: 10, marginTop: 16 }}>
+            {t.monthly && <Figure label="Each month" value={money(t.perMonth, cur)} about={about(t.perMonth)} strong />}
+            <Figure label="Each term" value={money(t.perTerm, cur)} about={about(t.perTerm)} strong={!t.monthly} />
+            <Figure label={'A year (' + TERMS_PER_YEAR + ' terms)'} value={money(t.perYear, cur)} about={about(t.perYear)} />
+          </div>
 
-          {cbcOnMonthly && <div style={{ fontSize: 12.5, color: MUTE, marginTop: 10 }}>CBC Senior School is paid each term.</div>}
+          {local && <div style={{ fontSize: 12.5, color: MUTE, marginTop: 10 }}>Fees for {country.name} are invoiced in US dollars. The {local} amounts are approximate, at today's exchange rate.</div>}
+          {termlyOnMonthly && <div style={{ fontSize: 12.5, color: MUTE, marginTop: 10 }}>CBC Senior School is paid each term and is not in the monthly figure.</div>}
 
           <div style={{ marginTop: 16, paddingTop: 14, borderTop: '1px solid ' + LINE, fontSize: 13.5, color: '#374151', lineHeight: 1.7 }}>
             <div style={{ fontWeight: 700, color: INK, marginBottom: 2 }}>Paid once, when you join</div>
-            <div style={{ display: 'flex', justifyContent: 'space-between' }}><span>Assessment fee{children.length > 1 ? ', ' + children.length + ' children' : ''}</span><span style={{ whiteSpace: 'nowrap', marginLeft: 12 }}>{money(result.assessmentUsd, 'USD')}</span></div>
-            {result.boardUsd > 0 && <div style={{ display: 'flex', justifyContent: 'space-between' }}><span>Annual board fee, Cambridge and Edexcel</span><span style={{ whiteSpace: 'nowrap', marginLeft: 12 }}>{money(result.boardUsd, 'USD')}</span></div>}
+            <div style={{ display: 'flex', justifyContent: 'space-between' }}><span>Assessment fee{children.length > 1 ? ', ' + children.length + ' children' : ''}</span><span style={{ whiteSpace: 'nowrap', marginLeft: 12 }}>{money(result.assessment, cur)}</span></div>
+            {result.board > 0 && <div style={{ display: 'flex', justifyContent: 'space-between' }}><span>Annual board fee, Cambridge and Edexcel</span><span style={{ whiteSpace: 'nowrap', marginLeft: 12 }}>{money(result.board, cur)}</span></div>}
           </div>
 
           <a href={bookHref} onClick={onBook}
@@ -150,8 +174,8 @@ export default function FeeCalculator({ onBook, bookHref = '/assessment' }) {
             Book an assessment
           </a>
           <div style={{ fontSize: 12, color: MUTE, lineHeight: 1.6, marginTop: 10 }}>
-            An estimate from the Fee Structure 2027. External examination fees are extra, at the board's rate.
-            {anyDiscount ? ' Sibling discounts apply to tuition.' : ''} Your child's level and fee are confirmed in writing after the placement assessment (USD {ASSESSMENT_FEE_USD}){result.boardUsd > 0 ? ', and the board fee is USD ' + BOARD_FEE_USD + ' a year for each Cambridge or Edexcel student' : ''}.
+            An estimate. External examination fees are extra, at the board's rate.
+            {anyDiscount ? ' Sibling discounts apply to tuition.' : ''} Your child's level and fee are confirmed in writing after the placement assessment.
           </div>
         </div>
       </div>
@@ -161,11 +185,12 @@ export default function FeeCalculator({ onBook, bookHref = '/assessment' }) {
   )
 }
 
-function Figure({ label, value, strong }) {
+function Figure({ label, value, about, strong }) {
   return (
     <div style={{ background: '#fff', border: '1px solid ' + (strong ? GOLD : LINE), borderRadius: 10, padding: '10px 12px' }}>
       <div style={{ fontFamily: SANS, fontSize: 11.5, fontWeight: 700, color: MUTE, letterSpacing: .3 }}>{label}</div>
       <div style={{ fontFamily: SERIF, fontSize: strong ? 21 : 18, fontWeight: 600, color: INK, marginTop: 2, whiteSpace: 'nowrap' }}>{value}</div>
+      {about && <div style={{ fontFamily: SANS, fontSize: 12, color: MUTE, marginTop: 2, whiteSpace: 'nowrap' }}>about {about}</div>}
     </div>
   )
 }
