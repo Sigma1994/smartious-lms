@@ -2,12 +2,12 @@
 // KENYA — city pages (/homeschool-<slug>) and the Kenya hub data.
 //
 // Facts used on every page (keep them in step with the rest of the site):
-// - Fees: from USD 423/month for Primary, payable termly; fees vary by
+// - Fees: Kenya list, from KSh 132,000 a term for Primary, payable termly; fees vary by
 //   curriculum and level. One-to-one tuition USD 15/hour. Fees are
 //   non-refundable once the assessment is done, the timetable created
 //   and lessons started.
 // - Local-currency figures are approximate, at about KSh 129/USD
-//   (Oct 2026 rate): USD 423 ≈ KSh 54,600, USD 15 ≈ KSh 1,940.
+//   Tuition: USD 15 ≈ KSh 1,940 (Oct 2026 rate).
 // - Smartious was founded in Nairobi in 2018. Head office and learning
 //   centre: Diamond Plaza I Parklands Annex. Second centre: Karen West, Mokoyeti Road.
 // - Contacts: admissions +254 745 021 212, academic +254 182 071 920,
@@ -28,7 +28,7 @@ const HERO_LIBRARY    = 'https://images.unsplash.com/photo-1568667256549-0943458
 
 // Short shared phrases. Kept deliberately brief so each page's text is
 // mostly its own.
-const FEES_KE = 'Online school is from USD 423/month for Primary (≈ KSh 54,600/month at the Oct 2026 rate of about KSh 129/USD), payable termly; secondary, IGCSE, A Level and IB fees vary by curriculum and level. One-to-one tuition is USD 15/hour (≈ KSh 1,940). Fees are non-refundable once the assessment is done, the timetable created and lessons started.'
+const FEES_KE = 'Online school is from KSh 132,000 a term for Primary, payable termly; secondary, IGCSE, A Level and IB fees vary by curriculum and level. One-to-one tuition is USD 15/hour (≈ KSh 1,940). Fees are non-refundable once the assessment is done, the timetable created and lessons started.'
 const INTAKE_KE = 'The January 2027 intake is open: Term 2 starts on 5 January 2027, and students can also join during the year after an assessment.'
 const CONTACT_KE = 'Admissions: +254 745 021 212 (call or WhatsApp). Academic office: +254 182 071 920. Email: hello@smartioushomeschool.com.'
 const PAY_KE = 'Families in Kenya usually pay by M-Pesa or bank transfer; card payments go through Paystack. Admissions sends the payment details with your invoice.'
@@ -42,7 +42,7 @@ export const KENYA_CITIES = [
   {
     slug: 'nairobi', name: 'Nairobi', county: 'Nairobi County', region: 'Capital city · Smartious head office', heroImg: HERO_CLASSROOM,
     seoTitle: 'Online School & Homeschool Nairobi | Live IGCSE, CBC',
-    seoDesc: 'Online school and homeschool in Nairobi with live IGCSE, A-Level and CBC classes. Parklands and Karen West centres. From USD 423/month. January 2027 intake.',
+    seoDesc: 'Online school and homeschool in Nairobi with live IGCSE, A-Level and CBC classes. Parklands and Karen West centres. From KSh 132,000 a term. January 2027 intake.',
     primaryKeyword: 'Online school and homeschooling in Nairobi',
     heroTagline: 'Live online classes and in-person homeschooling for families in Karen, Westlands, Kilimani, Lavington, Runda, Kileleshwa and across the city, from our Parklands head office.',
     intro: 'Smartious was founded in Nairobi in 2018 and Nairobi is still home: our head office and learning centre are at Diamond Plaza I Parklands Annex, and we have a second centre in Karen West (Mokoyeti Road). Nairobi families use us in three ways. Some enrol full time in the online school, with live lessons on a weekly timetable and recordings of every class. Some choose in-person homeschooling at one of our centres, which keeps a school-day routine without the long cross-city school run. Others keep their child at their current school and book one-to-one tuition for one or two subjects. We teach Cambridge Primary, Lower Secondary, IGCSE and A Level, Pearson Edexcel, the IB, the American curriculum with AP, and Kenya\'s CBE (CBC), all in East Africa Time.',
@@ -107,7 +107,7 @@ export const KENYA_CITIES = [
   {
     slug: 'mombasa', name: 'Mombasa', county: 'Mombasa County', region: 'Coastal Kenya', heroImg: HERO_LIBRARY,
     seoTitle: 'Online School & Homeschool Mombasa | Live IGCSE, CBC',
-    seoDesc: 'Homeschooling in Mombasa: live online IGCSE, A-Level and CBC classes for Nyali, Bamburi and Kizingo families. From USD 423/month. January 2027 intake.',
+    seoDesc: 'Homeschooling in Mombasa: live online IGCSE, A-Level and CBC classes for Nyali, Bamburi and Kizingo families. From KSh 132,000 a term. January 2027 intake.',
     primaryKeyword: 'Online school and homeschooling in Mombasa',
     heroTagline: 'Live online classes for families in Nyali, Bamburi, Shanzu, Kizingo, Tudor, Mtwapa and Likoni. No Nyali Bridge or ferry queue on school mornings.',
     intro: 'For many Mombasa families, the school run comes down to two bottlenecks: Nyali Bridge and the Likoni Ferry. Add the Makupa Causeway and the Malindi road at Mtwapa, and an island school can be a long way from a mainland home. Smartious teaches Mombasa students live online from Nairobi, in the same time zone, on a timetable that can work around the coastal heat. We teach Cambridge IGCSE and A Level, Pearson Edexcel, IB subject support, the American curriculum with AP, and CBE (CBC). Families use us as a full-time online school or for one-to-one tuition alongside their current school.',
@@ -123,7 +123,7 @@ export const KENYA_CITIES = [
       { h: 'Morning-weighted timetable', p: 'Live lessons run in East Africa Time. Most families put taught lessons in the morning and keep the hot afternoon for homework, the beach or sport.' },
       { h: 'Specialists the coast is short of', p: 'A Level Further Mathematics, Physics, Chemistry and Computer Science, and IB Higher Level support, are taught live by subject teachers.' },
       { h: 'A plan for exam entries', p: 'We plan Cambridge and Pearson Edexcel private-candidate entries with you through British Council Kenya, and KCSE or KJSEA registration through a KNEC-registered centre in Mombasa County.' },
-      { h: 'Clear fees', p: 'From USD 423/month for Primary (≈ KSh 54,600 at the Oct 2026 rate), payable termly. One-to-one tuition is USD 15/hour (≈ KSh 1,940).' },
+      { h: 'Clear fees', p: 'From KSh 132,000 a term for Primary, payable termly. One-to-one tuition is USD 15/hour (≈ KSh 1,940).' },
     ],
     homeschoolDetail: 'Full-time Mombasa students get a personal timetable, live small-group lessons, recordings, marked work and termly reports through the Smartious LMS. Many coastal families also use local swimming, sailing, football and music clubs, so their children keep a strong social life outside lessons.',
     homeTuitionDetail: 'In Mombasa, tuition is delivered online: live one-to-one lessons with a shared whiteboard, at USD 15/hour (≈ KSh 1,940 at the Oct 2026 rate). We do not run a physical centre in Mombasa, so online is the way we teach coastal families. It also means no tutor travelling across the bridge in traffic.',
@@ -170,7 +170,7 @@ export const KENYA_CITIES = [
   {
     slug: 'kisumu', name: 'Kisumu', county: 'Kisumu County', region: 'Lake Victoria · Western Kenya', heroImg: HERO_STUDY,
     seoTitle: 'Homeschooling in Kisumu | Live IGCSE & CBC Online',
-    seoDesc: 'Online school and homeschool in Kisumu: live IGCSE, A-Level and CBC classes for Milimani and Riat Hills families. From USD 423/month. January 2027 intake.',
+    seoDesc: 'Online school and homeschool in Kisumu: live IGCSE, A-Level and CBC classes for Milimani and Riat Hills families. From KSh 132,000 a term. January 2027 intake.',
     primaryKeyword: 'Online school and homeschooling in Kisumu',
     heroTagline: 'Live online classes for families in Milimani, Tom Mboya, Riat Hills, Mamboleo, Kanyakwar and Lolwe, with the same teachers as our Nairobi students.',
     intro: 'Kisumu has strong national schools, but families looking for Cambridge IGCSE, A Level or the American curriculum find far fewer options than in Nairobi. Some end up considering boarding school hundreds of kilometres away. Smartious gives Kisumu children a live international curriculum at home, in East Africa Time, with subject teachers in Nairobi. Families in Milimani, Riat Hills, Mamboleo and along the Kakamega and Busia roads use us as a full online school, as a bridge from CBE to IGCSE, or for one-to-one tuition in a single subject.',
@@ -186,7 +186,7 @@ export const KENYA_CITIES = [
       { h: 'Same time zone, same teachers', p: 'Lessons run in East Africa Time with the same subject teachers who teach our Nairobi students. There is no time difference to plan around.' },
       { h: 'Exam logistics planned early', p: 'We plan British Council Kenya private-candidate entries with you well before the deadlines, including travel to Nairobi if your series needs it. KCSE and KJSEA are registered through a KNEC-registered centre in Kisumu County.' },
       { h: 'Works when you move', p: 'NGO, research and government postings change. Online enrolment continues if your family moves to Nairobi, Kampala or further afield.' },
-      { h: 'Clear fees', p: 'From USD 423/month for Primary (≈ KSh 54,600 at the Oct 2026 rate), payable termly. One-to-one tuition is USD 15/hour (≈ KSh 1,940).' },
+      { h: 'Clear fees', p: 'From KSh 132,000 a term for Primary, payable termly. One-to-one tuition is USD 15/hour (≈ KSh 1,940).' },
     ],
     homeschoolDetail: 'Full-time Kisumu students get a personal timetable, live small-group lessons, recordings, marked work and termly reports on the Smartious LMS. Many families pair online school with local activities, such as sailing and rowing on the lake, football, athletics and church or mosque youth groups.',
     homeTuitionDetail: 'In Kisumu, tuition is delivered online: live one-to-one lessons at USD 15/hour (≈ KSh 1,940 at the Oct 2026 rate). We have no physical centre in Kisumu, so online lessons give lake-region families access to specialist teachers without travel.',
@@ -232,7 +232,7 @@ export const KENYA_CITIES = [
   {
     slug: 'nakuru', name: 'Nakuru', county: 'Nakuru County', region: 'Rift Valley', heroImg: HERO_TUTOR,
     seoTitle: 'Homeschooling in Nakuru | Live IGCSE & CBC Classes',
-    seoDesc: 'Online school and homeschool in Nakuru: live IGCSE, A-Level and CBC classes for Milimani, Section 58 and Lanet families. From USD 423/month. Jan 2027 intake.',
+    seoDesc: 'Online school and homeschool in Nakuru: live IGCSE, A-Level and CBC classes for Milimani, Section 58 and Lanet families. From KSh 132,000 a term. Jan 2027 intake.',
     primaryKeyword: 'Online school and homeschooling in Nakuru',
     heroTagline: 'Live online classes for families in Milimani, Section 58, Lanet, Kiamunyi, Naka and Free Area, without boarding and without the highway.',
     intro: 'Nakuru became a city in 2021 and has grown quickly, but families still find that many Cambridge and international options in the Rift Valley are boarding schools outside town. Smartious lets Nakuru children follow IGCSE, A Level, the American curriculum or CBE (CBC) at home, with live lessons in East Africa Time. Families in Milimani, Section 58, Lanet and Kiamunyi use us as a full online school, as a day-school alternative to boarding, or for one-to-one tuition.',
@@ -248,7 +248,7 @@ export const KENYA_CITIES = [
       { h: 'Rift Valley timetable, EAT', p: 'Lessons run in East Africa Time. Early-starting farming families often choose morning lessons and use recordings for review.' },
       { h: 'Exams planned with you', p: 'We plan British Council Kenya private-candidate entries well before the deadlines, including travel to Nairobi. KCSE and KJSEA go through a KNEC-registered centre in Nakuru County.' },
       { h: 'Specialist subjects', p: 'A Level Further Mathematics, Physics, Chemistry, Economics and Computer Science are taught live by subject teachers.' },
-      { h: 'Clear fees', p: 'From USD 423/month for Primary (≈ KSh 54,600 at the Oct 2026 rate), payable termly. One-to-one tuition is USD 15/hour (≈ KSh 1,940).' },
+      { h: 'Clear fees', p: 'From KSh 132,000 a term for Primary, payable termly. One-to-one tuition is USD 15/hour (≈ KSh 1,940).' },
     ],
     homeschoolDetail: 'Full-time Nakuru students get a personal timetable, live small-group lessons, recordings, marked assignments and termly reports on the Smartious LMS. Families often add local sport, such as athletics, rugby, swimming and riding, and outdoor learning around Lake Nakuru and Menengai.',
     homeTuitionDetail: 'In Nakuru, tuition is delivered online: live one-to-one lessons at USD 15/hour (≈ KSh 1,940 at the Oct 2026 rate). We have no centre in Nakuru. Families visiting Nairobi are welcome at our Parklands or Karen West centre.',
@@ -293,7 +293,7 @@ export const KENYA_CITIES = [
   {
     slug: 'eldoret', name: 'Eldoret', county: 'Uasin Gishu County', region: 'North Rift', heroImg: HERO_NOTEBOOK,
     seoTitle: 'Homeschooling in Eldoret | Live IGCSE & CBC Online',
-    seoDesc: 'Online school and homeschool in Eldoret: live IGCSE, A-Level and CBC classes for Elgon View and Kapsoya families. From USD 423/month. January 2027 intake.',
+    seoDesc: 'Online school and homeschool in Eldoret: live IGCSE, A-Level and CBC classes for Elgon View and Kapsoya families. From KSh 132,000 a term. January 2027 intake.',
     primaryKeyword: 'Online school and homeschooling in Eldoret',
     heroTagline: 'Live online classes for families in Elgon View, Kapsoya, Pioneer, Annex, Kimumu and Langas, and for athletes\' families who travel to compete.',
     intro: 'Eldoret, now a city, is the hub of the North Rift. It is a university town, a farming centre and, through Iten and Kaptagat nearby, a home of world athletics. Families here often find that Cambridge and international options mean boarding elsewhere. Smartious offers a live international curriculum at home in East Africa Time, plus CBE (CBC) and one-to-one tuition. We also offer recorded lessons for families whose training and race calendar takes them abroad.',
@@ -309,7 +309,7 @@ export const KENYA_CITIES = [
       { h: 'International curriculum at home', p: 'IGCSE and A Level in Eldoret, without boarding.' },
       { h: 'Exams planned with you', p: 'British Council Kenya entries are planned early, with travel to Nairobi if needed. KCSE and KJSEA go through a KNEC-registered centre in Uasin Gishu County.' },
       { h: 'Strong sciences and Mathematics', p: 'A Level Mathematics, Further Mathematics, Physics, Chemistry and Biology are taught live by subject teachers.' },
-      { h: 'Clear fees', p: 'From USD 423/month for Primary (≈ KSh 54,600 at the Oct 2026 rate), payable termly. One-to-one tuition is USD 15/hour (≈ KSh 1,940).' },
+      { h: 'Clear fees', p: 'From KSh 132,000 a term for Primary, payable termly. One-to-one tuition is USD 15/hour (≈ KSh 1,940).' },
     ],
     homeschoolDetail: 'Full-time Eldoret students get a personal timetable, live small-group lessons, recordings, marked work and termly reports through the Smartious LMS. Many families combine online school with local athletics clubs, football and church youth programmes.',
     homeTuitionDetail: 'In Eldoret, tuition is delivered online: live one-to-one lessons at USD 15/hour (≈ KSh 1,940 at the Oct 2026 rate). We have no physical centre in Eldoret.',
@@ -354,7 +354,7 @@ export const KENYA_CITIES = [
   {
     slug: 'thika', name: 'Thika', county: 'Kiambu County', region: 'Thika Superhighway corridor', heroImg: HERO_CLASSROOM,
     seoTitle: 'Homeschooling in Thika | Live IGCSE & CBC Online',
-    seoDesc: 'Online school and homeschool in Thika: live IGCSE, A-Level and CBC classes for Section 9, Makongeni and Ngoingwa families. From USD 423/month. Jan 2027 intake.',
+    seoDesc: 'Online school and homeschool in Thika: live IGCSE, A-Level and CBC classes for Section 9, Makongeni and Ngoingwa families. From KSh 132,000 a term. Jan 2027 intake.',
     primaryKeyword: 'Online school and homeschooling in Thika',
     heroTagline: 'Live online classes for families in Section 9, Makongeni, Ngoingwa, Landless, Kiganjo and along the Thika Superhighway.',
     intro: 'Many Thika parents commute to Nairobi on the Thika Superhighway, and some send their children the same way to school in Ruiru, Kasarani or the city. That makes for long days for everyone. Smartious offers a live international curriculum and CBE (CBC) at home in Thika, in East Africa Time. Families can also bring their child to our Parklands centre in Nairobi when it suits their commute.',
@@ -370,7 +370,7 @@ export const KENYA_CITIES = [
       { h: 'Nairobi centre on your commute', p: 'Families who commute into Nairobi can use our Parklands centre for in-person homeschooling or tuition on some days.' },
       { h: 'CBE and IGCSE side by side', p: 'We teach CBE and Cambridge, so families can follow either route or plan a switch at Year 10 with a clear bridge.' },
       { h: 'Exams planned with you', p: 'KJSEA and KCSE go through a KNEC-registered centre in Kiambu County. Cambridge and Pearson entries go through British Council Kenya in Nairobi, about an hour away outside peak traffic.' },
-      { h: 'Clear fees', p: 'From USD 423/month for Primary (≈ KSh 54,600 at the Oct 2026 rate), payable termly. One-to-one tuition is USD 15/hour (≈ KSh 1,940).' },
+      { h: 'Clear fees', p: 'From KSh 132,000 a term for Primary, payable termly. One-to-one tuition is USD 15/hour (≈ KSh 1,940).' },
     ],
     homeschoolDetail: 'Full-time Thika students get a personal timetable, live small-group lessons, recordings, marked work and termly reports through the Smartious LMS.',
     homeTuitionDetail: 'Tuition is USD 15/hour (≈ KSh 1,940 at the Oct 2026 rate), online or at our Parklands centre in Nairobi. Most Thika families choose online one-to-one lessons in the evening after the commute.',
@@ -414,7 +414,7 @@ export const KENYA_CITIES = [
   {
     slug: 'kiambu', name: 'Kiambu', county: 'Kiambu County', region: 'Nairobi\'s northern edge', heroImg: HERO_TUTOR,
     seoTitle: 'Homeschooling in Kiambu | Live IGCSE & CBC Online',
-    seoDesc: 'Online school and homeschool in Kiambu, Ruaka and Ndenderu: live IGCSE, A-Level and CBC classes. Parklands centre nearby. From USD 423/month. Jan 2027 intake.',
+    seoDesc: 'Online school and homeschool in Kiambu, Ruaka and Ndenderu: live IGCSE, A-Level and CBC classes. Parklands centre nearby. From KSh 132,000 a term. Jan 2027 intake.',
     primaryKeyword: 'Online school and homeschooling in Kiambu',
     heroTagline: 'Live online classes and in-person homeschooling in nearby Parklands for families in Kiambu town, Ruaka, Ndenderu, Kirigiti, Banana and Tinganga.',
     intro: 'Kiambu sits on Nairobi\'s northern edge, close to the city\'s international schools in Runda, Gigiri and Muthaiga but separated from them by Kiambu Road, Limuru Road and the Northern Bypass at rush hour. Smartious offers Kiambu families a live international curriculum or CBE (CBC) at home, plus in-person homeschooling and tuition at our Parklands centre, which is a short drive down Limuru Road outside peak hours.',
@@ -430,7 +430,7 @@ export const KENYA_CITIES = [
       { h: 'Or learn at home', p: 'Live online lessons mean no Limuru Road queue on school mornings.' },
       { h: 'CBE and international routes', p: 'We teach CBE, Cambridge, Pearson Edexcel, IB subjects and the American curriculum, so families can choose a route or plan a switch.' },
       { h: 'Exams close by', p: 'British Council Kenya, for Cambridge and Pearson private-candidate entries, is in Nairobi. KJSEA and KCSE are registered through a KNEC-registered centre in Kiambu County.' },
-      { h: 'Clear fees', p: 'From USD 423/month for Primary (≈ KSh 54,600 at the Oct 2026 rate), payable termly. One-to-one tuition is USD 15/hour (≈ KSh 1,940).' },
+      { h: 'Clear fees', p: 'From KSh 132,000 a term for Primary, payable termly. One-to-one tuition is USD 15/hour (≈ KSh 1,940).' },
     ],
     homeschoolDetail: 'Full-time Kiambu students get a personal timetable, live small-group lessons, recordings, marked work and termly reports on the Smartious LMS, with the option of centre days at Parklands.',
     homeTuitionDetail: 'Tuition is USD 15/hour (≈ KSh 1,940 at the Oct 2026 rate), online or at our Parklands centre. We also offer home visits in parts of Ruaka and nearby areas, sometimes with a small transport contribution; see /tuition-nairobi for the areas we cover.',
@@ -480,7 +480,7 @@ export const KENYA_COUNTRY = {
   seoTitle: 'Homeschooling in Kenya | Online School, CBC & IGCSE',
   h1: 'Homeschooling & Online School in Kenya',
   heroLead: 'Homeschooling & Online School in',
-  seoDesc: 'Homeschooling in Kenya with live online CBC, IGCSE, A-Level and IB classes taught from Nairobi. From USD 423/month (≈ KSh 54,600). January 2027 intake open.',
+  seoDesc: 'Homeschooling in Kenya with live online CBC, IGCSE, A-Level and IB classes taught from Nairobi. From KSh 132,000 a term. January 2027 intake open.',
   currency: 'KES',
   currencyName: 'Kenyan Shilling',
   currencyPeg: { rate: 129, since: null, note: 'KES floats; figures use about KSh 129/USD (Oct 2026 rate) and are approximate' },
@@ -492,7 +492,7 @@ export const KENYA_COUNTRY = {
   heroImage: 'https://images.unsplash.com/photo-1535397459466-3a01a3ba6b21?w=1600&q=80&auto=format&fit=crop',
   heroEyebrow: 'Homeschooling in Kenya · Live classes',
   heroH1Suffix: 'Kenya',
-  heroSubhead: 'Live online Cambridge IGCSE, A-Level, Pearson Edexcel, IB Diploma and American AP plus CBE (CBC), for Kenyan families in Nairobi, Mombasa, Kisumu, Nakuru, Eldoret, Thika and Kiambu, and for Kenyan families abroad. From USD 423/month for Primary (≈ KSh 54,600, Oct 2026 rate), payable termly. January 2027 intake: Term 2 starts 5 January 2027.',
+  heroSubhead: 'Live online Cambridge IGCSE, A-Level, Pearson Edexcel, IB Diploma and American AP plus CBE (CBC), for Kenyan families in Nairobi, Mombasa, Kisumu, Nakuru, Eldoret, Thika and Kiambu, and for Kenyan families abroad. From KSh 132,000 a term for Primary, payable termly. January 2027 intake: Term 2 starts 5 January 2027.',
   heroValueProp: 'Built for Kenyan families across all 47 counties, and for Kenyan families abroad who want curriculum continuity for the return home. Founded in Nairobi in 2018, with our head office at Diamond Plaza I Parklands Annex, and a second centre in Karen West (Mokoyeti Road).',
   whatsappTrigger: 'Hi Smartious, I would like online homeschooling for my child in Kenya.',
   citiesSectionTitle: 'Homeschooling in Nairobi and across Kenya',
@@ -576,7 +576,7 @@ export const KENYA_COUNTRY = {
       name: 'Smartious (live online)',
       city: 'All 47 Kenyan counties',
       curriculum: 'Cambridge IGCSE & A-Level · Edexcel · IB · American AP · CBC',
-      feesAed: 'From ≈ KSh 54,600/month for Primary (Oct 2026 rate)',
+      feesAed: 'From KSh 132,000 a term for Primary (Oct 2026 rate)',
       feesUsd: 'From 423/month (Primary), payable termly',
       rating: 'Live online · subject teachers · Nairobi head office',
       capacityNote: 'Immediate enrolment — accessible from any county',
@@ -615,7 +615,7 @@ export const KENYA_COUNTRY = {
     },
     {
       h: 'Brookhouse / Braeburn / Aga Khan Academy alternative pricing',
-      p: 'Brookhouse KES 1.6M-2.4M/year, Braeburn KES 1.4M-2.2M/year, Aga Khan Academy KES 1.8M-2.6M/year, GEMS Cambridge KES 1.4M-2.0M/year, Hillcrest KES 1.5M-2.2M/year. Smartious online school is from USD 423/month for Primary (≈ KSh 54,600 at the Oct 2026 rate), payable termly; fees vary by curriculum and level.',
+      p: 'Brookhouse KES 1.6M-2.4M/year, Braeburn KES 1.4M-2.2M/year, Aga Khan Academy KES 1.8M-2.6M/year, GEMS Cambridge KES 1.4M-2.0M/year, Hillcrest KES 1.5M-2.2M/year. Smartious online school is from KSh 132,000 a term for Primary, payable termly; fees vary by curriculum and level.',
     },
     {
       h: 'Accessible from any of Kenya\'s 47 counties',
@@ -642,7 +642,7 @@ export const KENYA_COUNTRY = {
   faqs: [
     {
       q: 'How much does homeschooling cost in Kenya?',
-      a: 'With Smartious, online school is from USD 423/month for Primary (≈ KSh 54,600/month at the Oct 2026 rate of about KSh 129/USD), payable termly. Secondary, IGCSE, A Level and IB fees vary by curriculum and level, and we confirm them after the assessment. One-to-one tuition is USD 15/hour (≈ KSh 1,940). Exam board entry fees (British Council Kenya or KNEC) are paid separately. Fees are non-refundable once the assessment is done, the timetable created and lessons started.',
+      a: 'With Smartious, online school is from KSh 132,000 a term for Primary, payable termly. Secondary, IGCSE, A Level and IB fees vary by curriculum and level, and we confirm them after the assessment. One-to-one tuition is USD 15/hour (≈ KSh 1,940). Exam board entry fees (British Council Kenya or KNEC) are paid separately. Fees are non-refundable once the assessment is done, the timetable created and lessons started.',
     },
     {
       q: 'Which is the best online school in Kenya?',
@@ -662,7 +662,7 @@ export const KENYA_COUNTRY = {
     },
     {
       q: 'How does Smartious compare to Brookhouse, Braeburn, Aga Khan Academy, GEMS Cambridge, Hillcrest, Strathmore?',
-      a: 'Top Cambridge schools in Kenya — Brookhouse (KES 1.6M-2.4M/year), Braeburn (KES 1.4M-2.2M/year), Aga Khan Academy (KES 1.8M-2.6M/year — IB), GEMS Cambridge International School (KES 1.4M-2.0M/year), Hillcrest International (KES 1.5M-2.2M/year), Strathmore School (KES 800K-1.4M/year) — provide physical campus education with established sports, arts, and pastoral programmes. Smartious provides live online Cambridge, IB, American or CBE (CBC) teaching from USD 423/month for Primary (≈ KSh 54,600 at the Oct 2026 rate), payable termly; fees vary by curriculum and level. The trade-off: no full campus, but the same exam boards and qualifications, small live classes, and access from any county, with centres in Parklands and Karen West for Nairobi families.',
+      a: 'Top Cambridge schools in Kenya — Brookhouse (KES 1.6M-2.4M/year), Braeburn (KES 1.4M-2.2M/year), Aga Khan Academy (KES 1.8M-2.6M/year — IB), GEMS Cambridge International School (KES 1.4M-2.0M/year), Hillcrest International (KES 1.5M-2.2M/year), Strathmore School (KES 800K-1.4M/year) — provide physical campus education with established sports, arts, and pastoral programmes. Smartious provides live online Cambridge, IB, American or CBE (CBC) teaching from KSh 132,000 a term for Primary, payable termly; fees vary by curriculum and level. The trade-off: no full campus, but the same exam boards and qualifications, small live classes, and access from any county, with centres in Parklands and Karen West for Nairobi families.',
     },
     {
       q: 'My family lives outside Nairobi (Mombasa / Kisumu / Eldoret / Kakamega / Meru / Nyeri / rural Kenya). How does Smartious work?',
@@ -690,7 +690,7 @@ export const KENYA_COUNTRY = {
     },
     {
       q: 'How does payment work — KES or USD?',
-      a: 'Fees are set in USD: online school is from USD 423/month for Primary (≈ KSh 54,600/month at the Oct 2026 rate of about KSh 129/USD), payable termly; fees vary by curriculum and level. One-to-one tuition is USD 15/hour (≈ KSh 1,940). Families in Kenya usually pay by M-Pesa or bank transfer, and card payments go through Paystack. Fees are non-refundable once the assessment is done, the timetable created and lessons started.',
+      a: 'Families living in Kenya pay in Kenya shillings: online school is from KSh 132,000 a term for Primary, payable termly; fees vary by curriculum and level. One-to-one tuition is USD 15/hour (≈ KSh 1,940). Families in Kenya usually pay by M-Pesa or bank transfer, and card payments go through Paystack. Fees are non-refundable once the assessment is done, the timetable created and lessons started.',
     },
     {
       q: 'How reliable is internet connectivity for live online learning in Kenya?',

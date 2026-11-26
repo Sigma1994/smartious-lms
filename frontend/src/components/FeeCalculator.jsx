@@ -29,6 +29,7 @@ export default function FeeCalculator({ onBook, bookHref = '/assessment' }) {
   const [children, setChildren] = useState([newChild()])
   const [plan, setPlan] = useState('termly')
   const [rates, setRates] = useState(null)
+  const [quote, setQuote] = useState({ open: false, name: '', phone: '', email: '', busy: false, sent: false, error: '' })
 
   // First guess from the browser's time zone, after the page has drawn, so
   // the prerendered page and the first paint agree.
@@ -61,6 +62,32 @@ export default function FeeCalculator({ onBook, bookHref = '/assessment' }) {
   // On the dollar list: an approximate amount in the country's own currency.
   const local = cur === 'USD' && country.show !== 'USD' && rates && rates[country.show] ? country.show : null
   const about = usd => (local ? approx(usd, local, rates) : null)
+
+  // "Send me this quote": the family's details and the quote go to the
+  // admissions team as an enquiry (POST /api/inquiries/public).
+  const quoteText = () => [
+    'Fee calculator quote for ' + country.name + ' (' + (plan === 'monthly' ? 'paying monthly' : 'paying termly') + ').',
+    ...result.lines.map((l, k) => 'Child ' + (k + 1) + ': ' + l.programme.label + ', ' + l.level.label + ' = ' + money(l.monthlyPlan ? l.perMonth : l.perTerm, cur) + (l.monthlyPlan ? ' a month' : ' a term') + (l.discount ? ' (' + Math.round(l.discount * 100) + '% sibling discount)' : '')),
+    'Total: ' + (t.monthly ? money(t.perMonth, cur) + ' a month, ' : '') + money(t.perTerm, cur) + ' a term, ' + money(t.perYear, cur) + ' a year.',
+    'One-time: assessment ' + money(result.assessment, cur) + (result.board ? ', board fee ' + money(result.board, cur) : '') + '.',
+  ].join(' ')
+  const sendQuote = async () => {
+    if (!quote.name.trim()) { setQuote(q => ({ ...q, error: 'Please enter your name.' })); return }
+    if (!quote.phone.trim() && !quote.email.trim()) { setQuote(q => ({ ...q, error: 'Please enter a WhatsApp number or an email address.' })); return }
+    setQuote(q => ({ ...q, busy: true, error: '' }))
+    try {
+      await api.post('/inquiries/public', {
+        parentName: quote.name, parentPhone: quote.phone, parentEmail: quote.email,
+        country: country.name, curriculum: result.lines.map(l => l.programme.label).join('; '),
+        studentGrade: result.lines.map(l => l.level.label).join('; '),
+        source: 'website', campaignTag: 'fee-calculator-quote', sourcePage: '/pricing', message: quoteText(),
+      })
+      try { window.gtag && window.gtag('event', 'fee_quote_request', { country: country.id }) } catch { /* tracking is optional */ }
+      setQuote(q => ({ ...q, busy: false, sent: true }))
+    } catch (e) {
+      setQuote(q => ({ ...q, busy: false, error: e?.response?.data?.message || 'We could not send that. Please try again, or message us on WhatsApp.' }))
+    }
+  }
 
   const label = { display: 'block', fontFamily: SANS, fontSize: 12, fontWeight: 700, color: '#374151', marginBottom: 4 }
   const select = { width: '100%', minWidth: 0, boxSizing: 'border-box', fontFamily: SANS, fontSize: 14.5, color: INK, border: '1px solid #D8D0BF', borderRadius: 8, padding: '10px 12px', background: '#fff' }
@@ -169,8 +196,35 @@ export default function FeeCalculator({ onBook, bookHref = '/assessment' }) {
             {result.board > 0 && <div style={{ display: 'flex', justifyContent: 'space-between' }}><span>Annual board fee, Cambridge and Edexcel</span><span style={{ whiteSpace: 'nowrap', marginLeft: 12 }}>{money(result.board, cur)}</span></div>}
           </div>
 
+          {!quote.open && !quote.sent && (
+            <button type="button" onClick={() => setQuote(q => ({ ...q, open: true }))}
+              style={{ display: 'block', width: '100%', marginTop: 18, background: CRIMSON, color: '#fff', border: 'none', fontFamily: SANS, fontWeight: 700, fontSize: 14.5, padding: '13px 18px', borderRadius: 8, cursor: 'pointer' }}>
+              Send me this quote
+            </button>
+          )}
+          {quote.open && !quote.sent && (
+            <div style={{ marginTop: 18, background: '#fff', border: '1px solid ' + LINE, borderRadius: 10, padding: 14 }}>
+              <div style={{ fontFamily: SERIF, fontSize: 16, fontWeight: 600, color: INK, marginBottom: 8 }}>Where shall we send it?</div>
+              <label style={label} htmlFor="sm-fee-q-name">Your name</label>
+              <input id="sm-fee-q-name" style={{ ...select, marginBottom: 8 }} value={quote.name} autoComplete="name" onChange={e => setQuote(q => ({ ...q, name: e.target.value }))} />
+              <label style={label} htmlFor="sm-fee-q-phone">WhatsApp number, with country code</label>
+              <input id="sm-fee-q-phone" style={{ ...select, marginBottom: 8 }} value={quote.phone} inputMode="tel" autoComplete="tel" placeholder="+" onChange={e => setQuote(q => ({ ...q, phone: e.target.value }))} />
+              <label style={label} htmlFor="sm-fee-q-email">Email (optional)</label>
+              <input id="sm-fee-q-email" style={select} type="email" value={quote.email} autoComplete="email" onChange={e => setQuote(q => ({ ...q, email: e.target.value }))} />
+              {quote.error && <div role="alert" style={{ fontSize: 13, color: '#991B1B', marginTop: 8 }}>{quote.error}</div>}
+              <button type="button" disabled={quote.busy} onClick={sendQuote}
+                style={{ display: 'block', width: '100%', marginTop: 12, background: CRIMSON, color: '#fff', border: 'none', fontFamily: SANS, fontWeight: 700, fontSize: 14.5, padding: '12px 18px', borderRadius: 8, cursor: quote.busy ? 'default' : 'pointer', opacity: quote.busy ? .7 : 1 }}>
+                {quote.busy ? 'Sending...' : 'Send my quote'}
+              </button>
+            </div>
+          )}
+          {quote.sent && (
+            <div role="status" style={{ marginTop: 18, background: '#ECFDF5', border: '1px solid #A7F3D0', borderRadius: 10, padding: 14, fontSize: 14, color: '#065F46', lineHeight: 1.6 }}>
+              Thank you, {quote.name.trim().split(/\s+/)[0]}. Our admissions team has your quote and will send it to you and answer any questions.
+            </div>
+          )}
           <a href={bookHref} onClick={onBook}
-            style={{ display: 'block', textAlign: 'center', marginTop: 18, background: CRIMSON, color: '#fff', textDecoration: 'none', fontWeight: 700, fontSize: 14.5, padding: '13px 18px', borderRadius: 8 }}>
+            style={{ display: 'block', textAlign: 'center', marginTop: 10, color: CRIMSON, textDecoration: 'none', fontWeight: 700, fontSize: 14, padding: '11px 18px', borderRadius: 8, border: '1.5px solid ' + CRIMSON, background: '#fff' }}>
             Book an assessment
           </a>
           <div style={{ fontSize: 12, color: MUTE, lineHeight: 1.6, marginTop: 10 }}>

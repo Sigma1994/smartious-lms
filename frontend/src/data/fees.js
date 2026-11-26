@@ -2,16 +2,12 @@
  * data/fees.js — fees by country, for the fee calculator
  * (components/FeeCalculator.jsx).
  *
- * PROPOSED PRICE LISTS, from the November 2026 pricing review. They differ
- * from the published Fee Structure 2027 and must be approved, and the fee
- * sheet and the rest of the website brought into line, before this goes
- * live.
- *
- * A family's list follows where the child lives:
+ * A family's price list follows where the child lives (approved November
+ * 2026, after the pricing review):
  *   kenya          Kenya shillings      about 20% below the 2027 dollar fee
  *   uganda         Uganda shillings     set against Kampala day-school fees
  *   tanzania       Tanzania shillings   at the Kenya level
- *   international  US dollars           about 10% above the 2027 fee
+ *   international  US dollars           the published Fee Structure 2027
  *
  * Tuition is per student, per three-month term; a school year is three
  * terms. Paying monthly costs 5% more than paying termly. For a country on
@@ -27,8 +23,11 @@ export const SIBLING_FAMILY = 0.15          // three or more: off every child's 
 // Termly tuition by level id. `step` is what a monthly amount is rounded to.
 export const PRICE_LISTS = {
   international: {
+    // The published Fee Structure 2027. The approved 10% rise (1,395 / 1,775 /
+    // 2,160 / 2,495; IB 1,535 / 1,955 / 2,375 / 2,745) goes in here together
+    // with the site-wide wording and the fee sheet, not before.
     currency: 'USD', step: 1, assessment: 45, board: 100,
-    term: { primary: 1395, lower: 1775, middle: 2160, upper: 2495, pyp: 1535, myp1: 1955, myp4: 2375, dp: 2745 },
+    term: { primary: 1269, lower: 1614, middle: 1962, upper: 2307, pyp: 1395, myp1: 1776, myp4: 2157, dp: 2538 },
   },
   kenya: {
     currency: 'KES', step: 50, assessment: 5800, board: 13000,

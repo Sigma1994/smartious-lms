@@ -4279,7 +4279,7 @@ export default function LandingPage() {
 
   if (page === 'virtual-school-kenya') {
     metaTitle = 'Online & Virtual School in Kenya | Live CBC, IGCSE, A-Level'
-    metaDesc  = 'Online and virtual school in Kenya: live small-group CBC, IGCSE, A-Level, Edexcel and IB classes on Kenya time, taught from Nairobi. From USD 423/month.'
+    metaDesc  = 'Online and virtual school in Kenya: live small-group CBC, IGCSE, A-Level, Edexcel and IB classes on Kenya time, taught from Nairobi. From KSh 132,000 a term.'
   }
 
   if (page === 'virtual-school-ukraine') {
@@ -4956,7 +4956,7 @@ export default function LandingPage() {
     }
   } else if (page === 'homeschooling-kenya') {
     metaTitle = KENYA_COUNTRY?.seoTitle || 'Online School in Kenya | IGCSE, A-Level, IB & CBC Homeschool | Smartious'
-    metaDesc  = KENYA_COUNTRY?.seoDesc || 'Live online school and homeschool for Kenyan families: Cambridge IGCSE and A-Level, Pearson Edexcel, IB, American and CBC, taught by qualified teachers in small classes, with a learning centre in Parklands, Nairobi. From USD 423/month for Primary.'
+    metaDesc  = KENYA_COUNTRY?.seoDesc || 'Live online school and homeschool for Kenyan families: Cambridge IGCSE and A-Level, Pearson Edexcel, IB, American and CBC, taught by qualified teachers in small classes, with a learning centre in Parklands, Nairobi. From KSh 132,000 a term for Primary.'
   } else if (page === 'kenya-city' && currentKenyaCity && KENYA_CITIES.find(x => x.slug === currentKenyaCity)) {
     const c = KENYA_CITIES.find(x => x.slug === currentKenyaCity)
     metaTitle = c.seoTitle || ('Homeschooling in ' + c.name + ' | IGCSE, A-Level, IB & CBC | Smartious')
@@ -8681,7 +8681,7 @@ export default function LandingPage() {
                           <div key={j} style={{paddingBottom:14,marginBottom:14,borderBottom:j===m.plans.length-1?'none':'1px solid '+V.line}}>
                             <div style={{fontFamily:"'Source Serif 4',Georgia,serif",fontSize:'1.05rem',fontWeight:700,color:V.ink,marginBottom:3}}>{p.name}</div>
                             <div style={{fontSize:12,color:V.sl3,marginBottom:6}}>{p.who}</div>
-                            <div style={{fontSize:18,fontWeight:800,color:V.cr,letterSpacing:'-.01em'}}>USD {p.usd}</div>
+                            <div style={{fontSize:18,fontWeight:800,color:V.cr,letterSpacing:'-.01em'}}>{p.price || 'USD ' + p.usd}</div>
                             {p.kes && <div style={{fontSize:12,color:V.sl3,marginTop:2}}>{p.kes}</div>}
                           </div>
                         ))}
@@ -8856,7 +8856,7 @@ export default function LandingPage() {
                           <div key={j} style={{paddingBottom:14,marginBottom:14,borderBottom:j===m.plans.length-1?'none':'1px solid '+V.line}}>
                             <div style={{fontFamily:"'Source Serif 4',Georgia,serif",fontSize:'1.05rem',fontWeight:700,color:V.ink,marginBottom:3}}>{p.name}</div>
                             <div style={{fontSize:12,color:V.sl3,marginBottom:6}}>{p.who}</div>
-                            <div style={{fontSize:18,fontWeight:800,color:V.cr,letterSpacing:'-.01em'}}>USD {p.usd}</div>
+                            <div style={{fontSize:18,fontWeight:800,color:V.cr,letterSpacing:'-.01em'}}>{p.price || 'USD ' + p.usd}</div>
                             {p.aed && <div style={{fontSize:12,color:V.sl3,marginTop:2}}>{p.aed}</div>}
                           </div>
                         ))}
@@ -9199,7 +9199,7 @@ export default function LandingPage() {
                           <div key={j} style={{paddingBottom:14,marginBottom:14,borderBottom:j===m.plans.length-1?'none':'1px solid '+V.line}}>
                             <div style={{fontFamily:"'Source Serif 4',Georgia,serif",fontSize:'1.05rem',fontWeight:700,color:V.ink,marginBottom:3}}>{p.name}</div>
                             <div style={{fontSize:12,color:V.sl3,marginBottom:6}}>{p.who}</div>
-                            <div style={{fontSize:18,fontWeight:800,color:V.cr,letterSpacing:'-.01em'}}>USD {p.usd}</div>
+                            <div style={{fontSize:18,fontWeight:800,color:V.cr,letterSpacing:'-.01em'}}>{p.price || 'USD ' + p.usd}</div>
                             {p.gbp && <div style={{fontSize:12,color:V.sl3,marginTop:2}}>{p.gbp}</div>}
                           </div>
                         ))}
@@ -9330,7 +9330,7 @@ export default function LandingPage() {
                           <div key={j} style={{paddingBottom:14,marginBottom:14,borderBottom:j===m.plans.length-1?'none':'1px solid '+V.line}}>
                             <div style={{fontFamily:"'Source Serif 4',Georgia,serif",fontSize:'1.05rem',fontWeight:700,color:V.ink,marginBottom:3}}>{p.name}</div>
                             <div style={{fontSize:12,color:V.sl3,marginBottom:6}}>{p.who}</div>
-                            <div style={{fontSize:18,fontWeight:800,color:V.cr,letterSpacing:'-.01em'}}>USD {p.usd}</div>
+                            <div style={{fontSize:18,fontWeight:800,color:V.cr,letterSpacing:'-.01em'}}>{p.price || 'USD ' + p.usd}</div>
                           </div>
                         ))}
                       </div>
@@ -9449,7 +9449,7 @@ export default function LandingPage() {
                           <div key={j} style={{paddingBottom:14,marginBottom:14,borderBottom:j===m.plans.length-1?'none':'1px solid '+V.line}}>
                             <div style={{fontFamily:"'Source Serif 4',Georgia,serif",fontSize:'1.05rem',fontWeight:700,color:V.ink,marginBottom:3}}>{p.name}</div>
                             <div style={{fontSize:12,color:V.sl3,marginBottom:6}}>{p.who}</div>
-                            <div style={{fontSize:18,fontWeight:800,color:V.cr,letterSpacing:'-.01em'}}>USD {p.usd}</div>
+                            <div style={{fontSize:18,fontWeight:800,color:V.cr,letterSpacing:'-.01em'}}>{p.price || 'USD ' + p.usd}</div>
                           </div>
                         ))}
                       </div>
@@ -9624,7 +9624,7 @@ export default function LandingPage() {
                           <div key={j} style={{paddingBottom:14,marginBottom:14,borderBottom:j===m.plans.length-1?'none':'1px solid '+V.line}}>
                             <div style={{fontFamily:"'Source Serif 4',Georgia,serif",fontSize:'1.05rem',fontWeight:700,color:V.ink,marginBottom:3}}>{p.name}</div>
                             <div style={{fontSize:12,color:V.sl3,marginBottom:6}}>{p.who}</div>
-                            <div style={{fontSize:18,fontWeight:800,color:V.cr,letterSpacing:'-.01em'}}>USD {p.usd}</div>
+                            <div style={{fontSize:18,fontWeight:800,color:V.cr,letterSpacing:'-.01em'}}>{p.price || 'USD ' + p.usd}</div>
                             {p.cad && <div style={{fontSize:12,color:V.sl3,marginTop:2}}>{p.cad}</div>}
                           </div>
                         ))}
@@ -9802,7 +9802,7 @@ export default function LandingPage() {
                           <div key={j} style={{paddingBottom:14,marginBottom:14,borderBottom:j===m.plans.length-1?'none':'1px solid '+V.line}}>
                             <div style={{fontFamily:"'Source Serif 4',Georgia,serif",fontSize:'1.05rem',fontWeight:700,color:V.ink,marginBottom:3}}>{p.name}</div>
                             <div style={{fontSize:12,color:V.sl3,marginBottom:6}}>{p.who}</div>
-                            <div style={{fontSize:18,fontWeight:800,color:V.cr,letterSpacing:'-.01em'}}>USD {p.usd}</div>
+                            <div style={{fontSize:18,fontWeight:800,color:V.cr,letterSpacing:'-.01em'}}>{p.price || 'USD ' + p.usd}</div>
                             {p.aud && <div style={{fontSize:12,color:V.sl3,marginTop:2}}>{p.aud}</div>}
                           </div>
                         ))}
@@ -9932,7 +9932,7 @@ export default function LandingPage() {
                           <div key={j} style={{paddingBottom:14,marginBottom:14,borderBottom:j===m.plans.length-1?'none':'1px solid '+V.line}}>
                             <div style={{fontFamily:"'Source Serif 4',Georgia,serif",fontSize:'1.05rem',fontWeight:700,color:V.ink,marginBottom:3}}>{p.name}</div>
                             <div style={{fontSize:12,color:V.sl3,marginBottom:6}}>{p.who}</div>
-                            <div style={{fontSize:18,fontWeight:800,color:V.cr,letterSpacing:'-.01em'}}>USD {p.usd}</div>
+                            <div style={{fontSize:18,fontWeight:800,color:V.cr,letterSpacing:'-.01em'}}>{p.price || 'USD ' + p.usd}</div>
                             {p.bhd && <div style={{fontSize:12,color:V.sl3,marginTop:2}}>{p.bhd}</div>}
                           </div>
                         ))}
@@ -10202,7 +10202,7 @@ export default function LandingPage() {
                           <div key={j} style={{paddingBottom:14,marginBottom:14,borderBottom:j===m.plans.length-1?'none':'1px solid '+V.line}}>
                             <div style={{fontFamily:"'Source Serif 4',Georgia,serif",fontSize:'1.05rem',fontWeight:700,color:V.ink,marginBottom:3}}>{p.name}</div>
                             <div style={{fontSize:12,color:V.sl3,marginBottom:6}}>{p.who}</div>
-                            <div style={{fontSize:18,fontWeight:800,color:V.cr,letterSpacing:'-.01em'}}>USD {p.usd}</div>
+                            <div style={{fontSize:18,fontWeight:800,color:V.cr,letterSpacing:'-.01em'}}>{p.price || 'USD ' + p.usd}</div>
                             {p.pkr && <div style={{fontSize:12,color:V.sl3,marginTop:2}}>{p.pkr}</div>}
                           </div>
                         ))}
@@ -10359,7 +10359,7 @@ export default function LandingPage() {
                           <div key={j} style={{paddingBottom:14,marginBottom:14,borderBottom:j===m.plans.length-1?'none':'1px solid '+V.line}}>
                             <div style={{fontFamily:"'Source Serif 4',Georgia,serif",fontSize:'1.05rem',fontWeight:700,color:V.ink,marginBottom:3}}>{p.name}</div>
                             <div style={{fontSize:12,color:V.sl3,marginBottom:6}}>{p.who}</div>
-                            <div style={{fontSize:18,fontWeight:800,color:V.cr,letterSpacing:'-.01em'}}>USD {p.usd}</div>
+                            <div style={{fontSize:18,fontWeight:800,color:V.cr,letterSpacing:'-.01em'}}>{p.price || 'USD ' + p.usd}</div>
                             {p.zar && <div style={{fontSize:12,color:V.sl3,marginTop:2}}>{p.zar}</div>}
                           </div>
                         ))}
@@ -10527,7 +10527,7 @@ export default function LandingPage() {
                           <div key={j} style={{paddingBottom:14,marginBottom:14,borderBottom:j===m.plans.length-1?'none':'1px solid '+V.line}}>
                             <div style={{fontFamily:"'Source Serif 4',Georgia,serif",fontSize:'1.05rem',fontWeight:700,color:V.ink,marginBottom:3}}>{p.name}</div>
                             <div style={{fontSize:12,color:V.sl3,marginBottom:6}}>{p.who}</div>
-                            <div style={{fontSize:18,fontWeight:800,color:V.cr,letterSpacing:'-.01em'}}>USD {p.usd}</div>
+                            <div style={{fontSize:18,fontWeight:800,color:V.cr,letterSpacing:'-.01em'}}>{p.price || 'USD ' + p.usd}</div>
                             {p.ugx && <div style={{fontSize:12,color:V.sl3,marginTop:2}}>{p.ugx}</div>}
                           </div>
                         ))}
@@ -10657,7 +10657,7 @@ export default function LandingPage() {
                           <div key={j} style={{paddingBottom:14,marginBottom:14,borderBottom:j===m.plans.length-1?'none':'1px solid '+V.line}}>
                             <div style={{fontFamily:"'Source Serif 4',Georgia,serif",fontSize:'1.05rem',fontWeight:700,color:V.ink,marginBottom:3}}>{p.name}</div>
                             <div style={{fontSize:12,color:V.sl3,marginBottom:6}}>{p.who}</div>
-                            <div style={{fontSize:18,fontWeight:800,color:V.cr,letterSpacing:'-.01em'}}>USD {p.usd}</div>
+                            <div style={{fontSize:18,fontWeight:800,color:V.cr,letterSpacing:'-.01em'}}>{p.price || 'USD ' + p.usd}</div>
                           </div>
                         ))}
                       </div>
@@ -10824,7 +10824,7 @@ export default function LandingPage() {
                           <div key={j} style={{paddingBottom:14,marginBottom:14,borderBottom:j===m.plans.length-1?'none':'1px solid '+V.line}}>
                             <div style={{fontFamily:"'Source Serif 4',Georgia,serif",fontSize:'1.05rem',fontWeight:700,color:V.ink,marginBottom:3}}>{p.name}</div>
                             <div style={{fontSize:12,color:V.sl3,marginBottom:6}}>{p.who}</div>
-                            <div style={{fontSize:18,fontWeight:800,color:V.cr,letterSpacing:'-.01em'}}>USD {p.usd}</div>
+                            <div style={{fontSize:18,fontWeight:800,color:V.cr,letterSpacing:'-.01em'}}>{p.price || 'USD ' + p.usd}</div>
                             {p.tzs && <div style={{fontSize:12,color:V.sl3,marginTop:2}}>{p.tzs}</div>}
                           </div>
                         ))}
@@ -11134,7 +11134,7 @@ export default function LandingPage() {
           {/* FEE STRUCTURE 2027 — the full published schedule, folded under the calculator */}
           <section className="sec" style={{background:V.white,paddingTop:28,paddingBottom:36}}><div className="wrap">
             <details className="sm-fee-table" style={{maxWidth:980,margin:'0 auto'}}>
-              <summary style={{cursor:'pointer',textAlign:'center',fontWeight:700,fontSize:14.5,color:V.cr,padding:'12px 0'}}>See the full fee table</summary>
+              <summary style={{cursor:'pointer',textAlign:'center',fontWeight:700,fontSize:14.5,color:V.cr,padding:'12px 0'}}>See the international fee table, in US dollars</summary>
               <div style={{paddingTop:28}}>
             <div style={{maxWidth:980,margin:'0 auto'}}>
               <div style={{textAlign:'center',marginBottom:34}}>
@@ -11194,8 +11194,8 @@ export default function LandingPage() {
               <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(280px,1fr))',gap:20,marginBottom:34}}>
                 <div style={{background:V.bone,border:`1px solid ${V.bone3}`,borderRadius:12,padding:'24px 22px'}}>
                   <div style={{fontSize:11,fontWeight:700,letterSpacing:'.14em',textTransform:'uppercase',color:V.cr,marginBottom:10}}>Kenya CBC Senior School</div>
-                  <div style={{fontFamily:"'Source Serif 4',Georgia,serif",fontSize:'1.9rem',color:V.ink,lineHeight:1.1}}>KSh 80,000</div>
-                  <div style={{fontSize:13,color:V.sl2,marginTop:6,lineHeight:1.55}}>Per term, per student, for Grades 10 to 12. The same fee applies online or at our Parklands and Karen West centres.</div>
+                  <div style={{fontFamily:"'Source Serif 4',Georgia,serif",fontSize:'1.9rem',color:V.ink,lineHeight:1.1}}>From KSh 64,000</div>
+                  <div style={{fontSize:13,color:V.sl2,marginTop:6,lineHeight:1.55}}>Per term, per student, for Grades 10 to 12: KSh 64,000 online, or KSh 80,000 at our Parklands and Karen West centres.</div>
                 </div>
                 <div style={{background:V.bone,border:`1px solid ${V.bone3}`,borderRadius:12,padding:'24px 22px'}}>
                   <div style={{fontSize:11,fontWeight:700,letterSpacing:'.14em',textTransform:'uppercase',color:V.cr,marginBottom:10}}>Sibling discounts</div>
@@ -13903,7 +13903,7 @@ export default function LandingPage() {
               </div>
               <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(300px,1fr))',gap:22}}>
                 {[
-                  {n:'01',h:'Fees set for Kenya',p:'From USD 423/month for Primary, about KSh 54,600, payable termly. Overseas online schools set their fees in pounds, rand or dollars for another market. Ask every school for the full yearly cost.'},
+                  {n:'01',h:'Fees set for Kenya',p:'From KSh 132,000 a term for Primary, payable termly, in shillings. Overseas online schools set their fees in pounds, rand or dollars for another market. Ask every school for the full yearly cost.'},
                   {n:'02',h:'Live small groups of 4-6',p:'Every lesson is live with a qualified subject teacher, in classes of 4-6 students. Smaller classes mean more teacher attention, faster feedback and stronger relationships.'},
                   {n:'03',h:'The Kenyan school day',p:'Lessons run on East Africa Time: 9 AM-12 PM and 2 PM-5 PM in Nairobi. No lunchtime or late-evening classes set by another country\'s clock.'},
                   {n:'04',h:'Kenya CBC available',p:'Smartious offers full Kenya CBC (Grade 1-12, KICD-aligned, KCSE-eligible) alongside international curricula. Overseas virtual schools do not teach CBC.'},
@@ -14076,7 +14076,7 @@ export default function LandingPage() {
                   {q:'Do you offer Kenya CBC alongside Cambridge or IB?', a:'Yes. Smartious offers full Kenya CBC (Grade 1-12, KICD-aligned, KCSE-eligible) alongside international curricula. Multi-curriculum families are common — child studying CBC as main pathway with Cambridge Mathematics and Physics as options is a typical setup for families who might target Kenyan universities but want international breadth.'},
                   {q:'Where do Kenyan students sit Cambridge examinations?', a:'Multiple authorised centres in Kenya — British Council Nairobi, Braeburn Group centres (multiple locations), Peponi School, Brookhouse Schools, International School of Kenya (ISK), plus centres in Mombasa, Kisumu, and Nakuru. Pearson Edexcel offers three examination series per year. Smartious handles all registration logistics — parents do not navigate this themselves.'},
                   {q:'What if we already have a physical Nairobi school but want to switch?', a:'Common situation. Families switching mid-year work with our admissions team to align curriculum transition points (usually end of term for smoothest handover). We can accept students at any point in the academic year subject to assessment. Existing school records are reviewed and prior learning is credited.'},
-                  {q:'What are the fees for Kenyan families?', a:'Personalized pricing based on curriculum choice, class size preference, grade level, and enrolment period. Starting from USD 423/month (approximately KES 54,600/month at 2026 exchange rates). A 10% sibling discount applies from the second child. Request a quote via the pricing page and our admissions team will respond within 24 hours.'},
+                  {q:'What are the fees for Kenyan families?', a:'Personalized pricing based on curriculum choice, class size preference, grade level, and enrolment period. Starting from KSh 132,000 a term for Primary, for families living in Kenya. A 10% sibling discount applies from the second child. Request a quote via the pricing page and our admissions team will respond within 24 hours.'},
                   {q:'Can I combine online delivery with in-person supplementation?', a:'Yes. Smartious operates two Nairobi centres — Diamond Plaza, Parklands (head office, established 2022) and Karen West (established 2023). Families based in Nairobi can access in-person supplementary tuition, examination invigilation, and holiday intensives. Overseas virtual schools have no centre in Kenya.'},
                   {q:'How do university applications work from Smartious?', a:'Personalised university guidance sessions with the Head of Academics. Covers UCAS (UK Russell Group including Oxbridge admissions test prep — MAT, PAT, ENGAA, TSA, HAT), Common Application (US Ivy League + UC system with SAT/ACT + AP portfolio), OUAC (Canadian U15 via Ontario Secondary School Diploma pathway through our Ontario partner school), and Kenya universities via KUCCPS. UCAS personal statement coaching and Common App essay coaching included.'},
                 ].map((f, i) => (

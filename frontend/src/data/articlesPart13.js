@@ -983,7 +983,7 @@ export const ARTICLES_PART_13 = {
       },
       {
         "h": "Subjects that are hard to staff outside the capital",
-        "p": "The gap outside Nairobi is mostly specialist teaching. A Level Further Mathematics, Physics, Chemistry, Computer Science and Economics need teachers who are scarce in any town, and a school with three interested students cannot justify one. A live group drawn from Mombasa, Kisumu, Eldoret and abroad can. Because Kenya and our teachers are on the same clock, lessons sit in the normal school day or straight after it, and every one is recorded. Families who visit Nairobi can also use our Parklands centre. Fees start from USD 423/month for Primary (about KSh 54,600 at the October 2026 rate) and vary by curriculum and level. The class is small enough for every student to speak, and the teacher marks every piece of work."
+        "p": "The gap outside Nairobi is mostly specialist teaching. A Level Further Mathematics, Physics, Chemistry, Computer Science and Economics need teachers who are scarce in any town, and a school with three interested students cannot justify one. A live group drawn from Mombasa, Kisumu, Eldoret and abroad can. Because Kenya and our teachers are on the same clock, lessons sit in the normal school day or straight after it, and every one is recorded. Families who visit Nairobi can also use our Parklands centre. Fees start from KSh 132,000 a term for Primary and vary by curriculum and level. The class is small enough for every student to speak, and the teacher marks every piece of work."
       },
       {
         "h": "And where the local school is the right answer",
@@ -1060,7 +1060,7 @@ export const ARTICLES_PART_13 = {
       },
       {
         "q": "How much does it cost?",
-        "a": "From USD 423/month for Primary (about UGX 1,565,000), payable termly. Fees vary by curriculum and level and are confirmed after the assessment."
+        "a": "From USh 2,900,000 a term for Primary, payable termly. Fees vary by curriculum and level and are confirmed after the assessment."
       }
     ],
     "conclusion": "Uganda’s upcountry towns and its oil region are a long way from Kampala’s international schools, and boarding has been the usual answer. A live class on the same clock, beside a registered Ugandan school, lets a child keep both the national record and an international one, from home. Book an assessment and tell us your town and your child’s class, and we will suggest how to plan the years around Senior Four."
@@ -1097,7 +1097,7 @@ export const ARTICLES_PART_13 = {
       },
       {
         "h": "Examinations, the clock and the cost",
-        "p": "Cambridge and Pearson Edexcel examinations are sat at authorised exam centres, which families book, mostly in Dar es Salaam. Centres are confirmed per family, per session, so a Mwanza or Zanzibar student plans a flight or ferry for each series. Tanzania shares East Africa Time with our Nairobi teaching base, with no daylight saving, so lessons fit the school day or the afternoon, and every lesson is recorded. Fees start from USD 423/month for Primary (about TZS 1,100,000) and vary by curriculum and level. For island families, recordings also cover days when ferries or power get in the way. The exam timetable is planned at enrolment, so the travel is booked long before the series begins."
+        "p": "Cambridge and Pearson Edexcel examinations are sat at authorised exam centres, which families book, mostly in Dar es Salaam. Centres are confirmed per family, per session, so a Mwanza or Zanzibar student plans a flight or ferry for each series. Tanzania shares East Africa Time with our Nairobi teaching base, with no daylight saving, so lessons fit the school day or the afternoon, and every lesson is recorded. Fees start from TSh 2,700,000 a term for Primary and vary by curriculum and level. For island families, recordings also cover days when ferries or power get in the way. The exam timetable is planned at enrolment, so the travel is booked long before the series begins."
       }
     ],
     "faqs": [
