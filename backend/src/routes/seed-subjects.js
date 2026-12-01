@@ -237,6 +237,8 @@ const ALL_SUBJECTS = [
   { curriculum:'IBDP', subjectName:'Spanish B (SL)',                    category:'Language Acquisition' },
   { curriculum:'IBDP', subjectName:'Arabic B (HL)',                     category:'Language Acquisition' },
   { curriculum:'IBDP', subjectName:'Arabic B (SL)',                     category:'Language Acquisition' },
+  { curriculum:'IBDP', subjectName:'Kiswahili B (HL)',                  category:'Language Acquisition' },
+  { curriculum:'IBDP', subjectName:'Kiswahili B (SL)',                  category:'Language Acquisition' },
   { curriculum:'IBDP', subjectName:'Theory of Knowledge',              category:'IB Core' },
   { curriculum:'IBDP', subjectName:'Extended Essay',                    category:'IB Core' },
   { curriculum:'IBDP', subjectName:'Creativity, Activity, Service (CAS)', category:'IB Core' },
@@ -326,6 +328,9 @@ const ALL_SUBJECTS = [
   { curriculum:'KenyaCBE', subjectName:'Business Studies',                category:'Business' },
   { curriculum:'KenyaCBE', subjectName:'Computer Science',                category:'Technology' },
   { curriculum:'KenyaCBE', subjectName:'Art and Design',                  category:'Arts' },
+  // Senior School (Grades 10-12) subject, with its own spine. Not a
+  // duplicate of Art and Design, which covers Grades 7-12 in outline.
+  { curriculum:'KenyaCBE', subjectName:'Fine Arts',                       category:'Arts' },
   { curriculum:'KenyaCBE', subjectName:'Pre-Technical Studies',           category:'Technology' },
   { curriculum:'KenyaCBE', subjectName:'Music',                           category:'Arts' },
   { curriculum:'KenyaCBE', subjectName:'Physical Education and Sports',   category:'Physical Education' },
