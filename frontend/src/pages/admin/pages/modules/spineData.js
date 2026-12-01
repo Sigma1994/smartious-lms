@@ -1,4 +1,5 @@
-import { KISWAHILI_PRIMARY, KISWAHILI_LOWER_SECONDARY, KISWAHILI_A_LEVEL, KISWAHILI_SOURCES, KISWAHILI_MATCH } from './spineKiswahili.js'
+import { KISWAHILI_PRIMARY, KISWAHILI_LOWER_SECONDARY, KISWAHILI_A_LEVEL, KISWAHILI_IBDP_SL, KISWAHILI_IBDP_HL, KISWAHILI_SOURCES, KISWAHILI_MATCH } from './spineKiswahili.js'
+import { CBE_FINE_ARTS_SENIOR, CBE_FINE_ARTS_SENIOR_LESSONS } from './spineFineArts.js'
 import { SPANISH_PRIMARY, SPANISH_SOURCES, SPANISH_MATCH } from './spineSpanish.js'
 export const IGCSE_MATHS_0580 = [
   { topic: 'Unit 1 · Number & Arithmetic', code: 'U1', subtopics: [
@@ -7805,6 +7806,12 @@ const IBDP2_MATHEMATICS_APPLICATIONS_AND_INTERPRETATION = [
 // 108-lesson production spine with 2,489 questions filed against it.
 // ═══════════════════════════════════════════════════════════
 export const IBDP_LIBRARY = [
+  // Kiswahili B (Language B). Standard Level is named first, so a plain
+  // "Kiswahili" or the Higher Level subject gets the full HL scheme.
+  { match: /\b(swahili|kiswahili)\b.*\(SL\)/i, const_: KISWAHILI_IBDP_SL,
+    source: 'IB DP Kiswahili B (SL) \u2014 ' + KISWAHILI_SOURCES.ibSL },
+  { match: KISWAHILI_MATCH, const_: KISWAHILI_IBDP_HL,
+    source: 'IB DP Kiswahili B (HL) \u2014 ' + KISWAHILI_SOURCES.ibHL },
   // The bare "Computer Science" record carries a 108-lesson production
   // spine with 2,489 questions filed against it. Listed FIRST so it wins
   // over any generated entry.
@@ -8055,7 +8062,11 @@ const CBE_ART_DESIGN = [
 // falling through to a Cambridge matcher and replacing a live bank.
 // ═══════════════════════════════════════════════════════════
 export const CBE_LIBRARY = [
-  { match: /\bart\b|fine\s+arts?/i, const_: CBE_ART_DESIGN,
+  // Senior School Fine Arts (Grades 10-12) is its own subject and scheme.
+  // It is matched before Art and Design, which keeps its Grades 7-12 scheme.
+  { match: /fine\s+arts?/i, const_: CBE_FINE_ARTS_SENIOR,
+    source: 'Kenya CBE Fine Arts \u2014 ' + CBE_FINE_ARTS_SENIOR_LESSONS + '-lesson scheme (Senior School, Grades 10-12)' },
+  { match: /\bart\b/i, const_: CBE_ART_DESIGN,
     source: 'Kenya CBE Art and Design \u2014 68-lesson scheme (Grades 7-12)' },
   // Kenya CBE Physics carries the 203-lesson Forms 1-4 scheme that came
   // over in the CBC-to-CBE rename, with the question bank filed against

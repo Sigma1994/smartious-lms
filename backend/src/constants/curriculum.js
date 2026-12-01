@@ -149,6 +149,7 @@ const SUBJECTS = [
   { id: 'cbe_computer_sci',      name: 'Computer Science',                category: 'Technology',                  availableIn: ['KenyaCBE'] },
   { id: 'cbe_pretech',           name: 'Pre-Technical Studies',           category: 'Technology',                  availableIn: ['KenyaCBE'] },
   { id: 'cbe_art_design',        name: 'Art and Design',                  category: 'Creative Arts',               availableIn: ['KenyaCBE'] },
+  { id: 'cbe_fine_arts',         name: 'Fine Arts',                       category: 'Creative Arts',               availableIn: ['KenyaCBE'] },
   { id: 'cbe_music',             name: 'Music',                           category: 'Creative Arts',               availableIn: ['KenyaCBE'] },
   { id: 'cbe_pe_sports',         name: 'Physical Education and Sports',   category: 'Physical Education',          availableIn: ['KenyaCBE'] },
   { id: 'cbe_health',            name: 'Health Education',                category: 'Life Skills',                 availableIn: ['KenyaCBE'] },

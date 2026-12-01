@@ -10,6 +10,7 @@
  *   Lower Secondary (Stages 7-9)       — shared by Cambridge and Edexcel Lower Secondary
  *   IGCSE                              — Cambridge 0262 (spineData.js), both boards
  *   A Level (AS and A2)                — shared by Cambridge A Level and Edexcel IAL
+ *   IB Diploma (Language B, SL and HL) — follows the IB Language B guide
  *
  * Each strand follows the same skills every stage: Kusikiliza na Kuzungumza
  * (listening and speaking), Kusoma (reading), Kuandika (writing), Sarufi
@@ -387,10 +388,104 @@ export const KISWAHILI_A_LEVEL = build([
   ]],
 ], 3)
 
+// ── IB DIPLOMA: Kiswahili B (Language B), Standard and Higher Level ──
+// Follows the IB Language B guide: five prescribed themes, the three
+// groups of text types, and the three assessment components (Paper 1
+// writing, Paper 2 listening and reading, and the individual oral).
+// Higher Level adds two literary works and an oral based on an extract.
+const IBDP_CORE = [
+  ['Mada 1 · Utambulisho (Identities)', 'UT', [
+    'Mimi ni nani? Kujitambulisha na kueleza haiba (Who am I? Describing personality)',
+    'Mitindo ya maisha (Lifestyles)',
+    'Afya na ustawi (Health and wellbeing)',
+    'Imani na maadili (Beliefs and values)',
+    'Lugha na utambulisho: Kiswahili, lugha za jamii na Sheng (Language and identity)',
+    'Tamaduni ndogo na vijana (Subcultures and youth)',
+  ]],
+  ['Mada 2 · Tajriba (Experiences)', 'TJ', [
+    'Shughuli za burudani (Leisure activities)',
+    'Likizo na safari (Holidays and travel)',
+    'Hadithi za maisha (Life stories)',
+    'Sherehe na hatua za maisha: kuzaliwa, jando, ndoa (Rites of passage)',
+    'Mila na desturi (Customs and traditions)',
+    'Uhamiaji na maisha ya ughaibuni (Migration and life abroad)',
+  ]],
+  ['Mada 3 · Ubunifu wa Binadamu (Human Ingenuity)', 'UB', [
+    'Burudani: muziki, filamu na michezo (Entertainment)',
+    'Sanaa na fasihi simulizi (Artistic expression and oral literature)',
+    'Mawasiliano na vyombo vya habari (Communication and media)',
+    'Teknolojia na mitandao ya kijamii (Technology and social media)',
+    'Uvumbuzi wa kisayansi Afrika Mashariki (Scientific innovation in East Africa)',
+  ]],
+  ['Mada 4 · Mpangilio wa Jamii (Social Organization)', 'MJ', [
+    'Mahusiano ya kijamii: familia na marafiki (Social relationships)',
+    'Jamii na ushirikiano: harambee na ujamaa (Community and co-operation)',
+    'Elimu na mifumo ya shule (Education)',
+    'Ulimwengu wa kazi na ajira kwa vijana (The working world)',
+    'Sheria, haki na utawala (Law and order)',
+    'Kujitolea na huduma kwa jamii (Social engagement)',
+  ]],
+  ['Mada 5 · Kushiriki Sayari (Sharing the Planet)', 'KS', [
+    'Mazingira na mabadiliko ya tabianchi (The environment and climate change)',
+    'Uhifadhi wa wanyamapori na utalii (Wildlife conservation and tourism)',
+    'Haki za binadamu (Human rights)',
+    'Amani na migogoro (Peace and conflict)',
+    'Usawa wa kijinsia na kijamii (Equality)',
+    'Utandawazi (Globalization)',
+    'Maisha ya mjini na vijijini (Urban and rural life)',
+  ]],
+  ['Aina za Matini (Text Types)', 'MT', [
+    'Matini za kibinafsi: shajara, blogu na barua ya kirafiki (Personal texts)',
+    'Matini za kikazi: barua rasmi, ripoti na pendekezo (Professional texts)',
+    'Matini za vyombo vya habari: makala, hotuba na tahakiki (Mass media texts)',
+    'Hadhira, lengo na muktadha (Audience, purpose and context)',
+    'Rejista na mtindo: lugha rasmi na isiyo rasmi (Register and style)',
+  ]],
+  ['Sarufi na Msamiati (Language)', 'SR', [
+    'Ngeli za nomino na upatanisho wa kisarufi (Noun classes and agreement)',
+    'Nyakati na hali za vitenzi (Tenses and aspects)',
+    'Minyambuliko ya vitenzi (Verb extensions)',
+    'Sentensi changamano na viunganishi (Complex sentences and connectives)',
+    'Usemi halisi na usemi wa taarifa (Direct and reported speech)',
+    'Methali, nahau na tamathali za usemi (Proverbs, idioms and figures of speech)',
+  ]],
+  ['Tathmini: Karatasi na Mazungumzo (Assessment)', 'TH', [
+    'Karatasi ya 1: kuchagua aina ya matini na kupanga jibu (Paper 1: choosing a text type and planning)',
+    'Karatasi ya 1: kuandika kwa hadhira na lengo (Paper 1: writing for audience and purpose)',
+    'Karatasi ya 2: ufahamu wa kusikiliza (Paper 2: listening comprehension)',
+    'Karatasi ya 2: ufahamu wa kusoma (Paper 2: reading comprehension)',
+    'Mazungumzo ya mtu binafsi: kueleza picha (Individual oral: presenting a visual stimulus)',
+    'Mazungumzo ya mtu binafsi: majadiliano na mwalimu (Individual oral: discussion)',
+    'Mtihani wa majaribio na marudio (Mock examination and review)',
+  ]],
+]
+const IBDP_HL_ONLY = [
+  ['Kiwango cha Juu · Fasihi (Higher Level: Literature)', 'FS', [
+    'Utangulizi wa fasihi ya Kiswahili: tanzu na historia (Introduction to Swahili literature)',
+    'Kazi ya kwanza ya fasihi: msuko na mandhari (First literary work: plot and setting)',
+    'Kazi ya kwanza ya fasihi: wahusika na dhamira (First literary work: characters and themes)',
+    'Kazi ya pili ya fasihi: msuko na mandhari (Second literary work: plot and setting)',
+    'Kazi ya pili ya fasihi: wahusika na dhamira (Second literary work: characters and themes)',
+    'Mbinu za lugha na sanaa katika fasihi (Language and literary techniques)',
+    'Ushairi wa Kiswahili: arudhi na ushairi huru (Swahili poetry)',
+  ]],
+  ['Kiwango cha Juu · Stadi za Ziada (Higher Level: Extended Skills)', 'JU', [
+    'Mazungumzo ya mtu binafsi: kuchambua dondoo la fasihi (Individual oral: presenting a literary extract)',
+    'Karatasi ya 1: insha ndefu na hoja changamano (Paper 1: longer writing and complex argument)',
+    'Karatasi ya 2: matini ngumu za kusikiliza na kusoma (Paper 2: demanding listening and reading texts)',
+    'Kulinganisha mitazamo na tamaduni (Comparing viewpoints and cultures)',
+    'Uandishi wa kihakiki (Critical writing)',
+  ]],
+]
+export const KISWAHILI_IBDP_SL = build(IBDP_CORE, 3)
+export const KISWAHILI_IBDP_HL = build([...IBDP_CORE, ...IBDP_HL_ONLY], 4)
+
 const count = (s) => s.reduce((n, t) => n + t.subtopics.reduce((m, x) => m + x.suggestedLessons, 0), 0)
 export const KISWAHILI_SOURCES = {
   primary: `Smartious Kiswahili — ${count(KISWAHILI_PRIMARY)}-lesson scheme (Stages / Years 1-6; school-designed, no board framework)`,
   lowerSec: `Smartious Kiswahili — ${count(KISWAHILI_LOWER_SECONDARY)}-lesson scheme (Stages / Years 7-9; school-designed, no board framework)`,
   aLevel: `Smartious Kiswahili — ${count(KISWAHILI_A_LEVEL)}-lesson scheme (AS and A2; school-designed, no board syllabus)`,
+  ibSL: `${count(KISWAHILI_IBDP_SL)}-lesson scheme (Language B, Standard Level)`,
+  ibHL: `${count(KISWAHILI_IBDP_HL)}-lesson scheme (Language B, Higher Level)`,
 }
 export const KISWAHILI_MATCH = /\b(swahili|kiswahili)\b/i
