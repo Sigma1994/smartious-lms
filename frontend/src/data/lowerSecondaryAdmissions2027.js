@@ -115,7 +115,8 @@ export const LOWER_SEC_SUBJECTS = {
     ],
     "Humanities": [
       "History",
-      "Geography"
+      "Geography",
+      "Global Citizenship"
     ],
     "Computing and the arts": [
       "Computer Science",
