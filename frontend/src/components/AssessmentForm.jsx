@@ -25,6 +25,7 @@
    ═══════════════════════════════════════════════════════════════════ */
 
 import React, { useEffect, useMemo, useState } from 'react'
+import { apiFetch } from '../lib/apiBase.js'
 
 /* Brand tokens — match the rest of the Smartious site */
 const V = {
@@ -233,7 +234,7 @@ export default function AssessmentForm({ nav }) {
 
     setSubmitting(true)
     try {
-      const res = await fetch(`${API_BASE}/api/assessment/request`, {
+      const res = await apiFetch(`${API_BASE}/api/assessment/request`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(form),

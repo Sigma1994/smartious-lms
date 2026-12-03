@@ -1,8 +1,11 @@
 import { wordsForError } from '../lib/errorWords.js'
 import React, { createContext, useContext, useState, useEffect, useCallback, useMemo } from 'react'
 import axios from 'axios'
+import { viaSite, markViaSite, hasSecondRoad } from '../lib/apiBase.js'
 // ── API ───────────────────────────────────────────────────
-const BASE = import.meta.env.VITE_API_URL 
+// Some networks cannot reach the server's own address; once that has been
+// seen, requests go through this website instead (lib/apiBase.js).
+const BASE = import.meta.env.VITE_API_URL && !viaSite()
   ? `${import.meta.env.VITE_API_URL}/api` 
   : window.location.hostname === 'localhost' 
     ? 'http://localhost:5000/api' 
@@ -54,6 +57,16 @@ api.interceptors.response.use(r => {
   } catch (e) { /* best effort */ }
   return r
 }, err => {
+  // No reply at all from the server's own address: try once through this
+  // website, and keep using that road if it works.
+  const first = err.config
+  if (!err.response && first && !first._viaSite && err.code !== 'ERR_CANCELED' && hasSecondRoad() && api.defaults.baseURL !== '/api') {
+    // Any reply, even "wrong password", proves this road reaches the server.
+    const keep = () => { markViaSite(); api.defaults.baseURL = '/api' }
+    return api.request({ ...first, baseURL: '/api', _viaSite: true }).then(
+      r => { keep(); return r },
+      e => { if (e.response) keep(); throw e })
+  }
   const status = err.response?.status
   const url = err.config?.url || ''
   // Plain words, never "Request failed with status code 401": whatever a

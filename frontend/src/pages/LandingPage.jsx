@@ -1,4 +1,5 @@
 import SmartiousCrest from '../components/SmartiousCrest.jsx'
+import { apiFetch } from '../lib/apiBase.js'
 import { useStore } from '../context/ctx.jsx'
 import DownloadGate from '../components/DownloadGate.jsx'
 import { useState, useEffect, useRef, Suspense } from 'react'
@@ -2723,7 +2724,7 @@ export default function LandingPage() {
     setPricingRequestSending(true)
     try {
       const API_URL = (typeof import.meta !== 'undefined' && import.meta.env && import.meta.env.VITE_API_URL) || ''
-      const res = await fetch(`${API_URL}/api/inquiries/public`, {
+      const res = await apiFetch(`${API_URL}/api/inquiries/public`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -5134,7 +5135,7 @@ export default function LandingPage() {
     if ((page !== 'teachers' && page !== 'home') || teachersLoaded) return
     setTeachersLoading(true)
     const base = (import.meta.env?.VITE_API_URL || 'https://smartious-backend.onrender.com').replace(/\/$/, '')
-    fetch(base + '/api/users/public-teachers')
+    apiFetch(base + '/api/users/public-teachers')
       .then(r => r.json())
       .then(d => { if (d?.success) setPublicTeachers(d.data?.teachers || []) })
       .catch(e => console.error('[teachers] load failed:', e?.message))
@@ -22721,7 +22722,7 @@ export default function LandingPage() {
                       // in that email once to activate. Every submission after that
                       // arrives directly in your inbox.
                       try {
-                        const resp = await fetch(((import.meta.env?.VITE_API_URL || 'https://smartious-backend.onrender.com').replace(/\/$/, '')) + '/api/inquiries/public', {
+                        const resp = await apiFetch(((import.meta.env?.VITE_API_URL || 'https://smartious-backend.onrender.com').replace(/\/$/, '')) + '/api/inquiries/public', {
                           method: 'POST',
                           headers: { 'Content-Type': 'application/json' },
                           body: JSON.stringify({
@@ -24176,7 +24177,7 @@ function ContactForm() {
     setSending(true); setErr('')
     let fdOk = false, emailOk = false
     try {
-      const fd = await fetch(FRONTDESK_API, {
+      const fd = await apiFetch(FRONTDESK_API, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -24193,7 +24194,7 @@ function ContactForm() {
       console.error('[contact] front desk capture failed:', e?.message)
     }
     try {
-      const res = await fetch(((import.meta.env?.VITE_API_URL || 'https://smartious-backend.onrender.com').replace(/\/$/, '')) + '/api/inquiries/public', {
+      const res = await apiFetch(((import.meta.env?.VITE_API_URL || 'https://smartious-backend.onrender.com').replace(/\/$/, '')) + '/api/inquiries/public', {
         method:'POST',
         headers:{'Content-Type':'application/json','Accept':'application/json'},
         body: JSON.stringify({

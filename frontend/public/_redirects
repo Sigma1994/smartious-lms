@@ -1,3 +1,8 @@
+# A second road to the server for networks that cannot reach its own
+# address: the browser asks this website, and Netlify passes it on
+# (src/lib/apiBase.js). Keep this rule first.
+/api/*                   https://smartious-backend.onrender.com/api/:splat   200!
+
 # ═══════════════════════════════════════════════════════════════
 # Smartious Homeschool — Netlify _redirects
 # Place this file in the build output (frontend/public/_redirects)
