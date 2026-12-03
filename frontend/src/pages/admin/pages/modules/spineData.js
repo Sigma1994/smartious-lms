@@ -1,5 +1,6 @@
 import { KISWAHILI_PRIMARY, KISWAHILI_LOWER_SECONDARY, KISWAHILI_A_LEVEL, KISWAHILI_IBDP_SL, KISWAHILI_IBDP_HL, KISWAHILI_SOURCES, KISWAHILI_MATCH } from './spineKiswahili.js'
 import { CBE_FINE_ARTS_SENIOR, CBE_FINE_ARTS_SENIOR_LESSONS } from './spineFineArts.js'
+import { GLOBAL_CITIZENSHIP_Y7, GLOBAL_CITIZENSHIP_MATCH, GLOBAL_CITIZENSHIP_Y7_LESSONS } from './spineGlobalCitizenship.js'
 import { SPANISH_PRIMARY, SPANISH_SOURCES, SPANISH_MATCH } from './spineSpanish.js'
 export const IGCSE_MATHS_0580 = [
   { topic: 'Unit 1 · Number & Arithmetic', code: 'U1', subtopics: [
@@ -10029,6 +10030,8 @@ export const LOWER_SEC_LIBRARY = [
 // differ: Edexcel integrates Science rather than splitting it into
 // biology, chemistry and physics strands.
 export const ILOWER_SEC_LIBRARY = [
+  { match: GLOBAL_CITIZENSHIP_MATCH, const_: GLOBAL_CITIZENSHIP_Y7,
+    source: 'Edexcel International Lower Secondary Global Citizenship \u2014 ' + GLOBAL_CITIZENSHIP_Y7_LESSONS + '-lesson scheme (Year 7)' },
   { match: KISWAHILI_MATCH, const_: KISWAHILI_LOWER_SECONDARY, source: 'Edexcel International Lower Secondary Kiswahili \u2014 ' + KISWAHILI_SOURCES.lowerSec },
   { match: /\bmathematics\b|\bmaths\b/i, const_: ILOWERSEC_MATHS,
     source: 'Edexcel International Lower Secondary Mathematics \u2014 Years 7-9' },

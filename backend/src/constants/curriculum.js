@@ -196,6 +196,7 @@ const SUBJECTS = [
   { id: 'ls_history',           name: 'History',             category: 'Humanities',  availableIn: ['CambridgeLowerSec', 'EdexcelLowerSec'] },
   // Cambridge only — Edexcel iLowerSecondary has no equivalent.
   { id: 'ls_global_persp',      name: 'Global Perspectives', category: 'Humanities',  availableIn: ['CambridgeLowerSec'] },
+  { id: 'ls_global_citizenship', name: 'Global Citizenship', category: 'Humanities',  availableIn: ['EdexcelLowerSec'] },
   { id: 'ls_art_design',        name: 'Art & Design',        category: 'Creative Arts', availableIn: ['CambridgeLowerSec'] },
   { id: 'ls_french',            name: 'French',              category: 'Modern Languages', availableIn: ['CambridgeLowerSec', 'EdexcelLowerSec'] },
   { id: 'ls_arabic',            name: 'Arabic',              category: 'Modern Languages', availableIn: ['CambridgeLowerSec', 'EdexcelLowerSec'] },

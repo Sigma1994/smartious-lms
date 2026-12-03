@@ -171,6 +171,7 @@ const ALL_SUBJECTS = [
   { curriculum:'EdexcelLowerSec', subjectName:'Science',              category:'Sciences' },
   { curriculum:'EdexcelLowerSec', subjectName:'History',              category:'Humanities' },
   { curriculum:'EdexcelLowerSec', subjectName:'Geography',            category:'Humanities' },
+  { curriculum:'EdexcelLowerSec', subjectName:'Global Citizenship',   category:'Humanities' },
   { curriculum:'EdexcelLowerSec', subjectName:'Computer Science',     category:'Technology' },
   { curriculum:'EdexcelLowerSec', subjectName:'Art & Design',         category:'Arts' },
   { curriculum:'EdexcelLowerSec', subjectName:'French',               category:'Languages' },
