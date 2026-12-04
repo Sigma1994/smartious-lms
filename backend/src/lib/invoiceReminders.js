@@ -16,7 +16,7 @@
 const Invoice = require('../models/Invoice')
 const User = require('../models/User')
 const { getTransporter } = require('./issueInvoice')
-const { payButtonHTML } = require('./invoicePayLink')
+const { payButtonHTML, payUrlFor, CHARGE_CURRENCY } = require('./invoicePayLink')
 const { resolveStudentRecipients } = require('./recipients')
 
 // Reminder sent this many days before the service period ends.
@@ -184,6 +184,9 @@ function buildReminderHTML(inv, kind) {
     </table>
 
     ${payButtonHTML(inv)}
+    <p style="font-size:12.5px;line-height:1.6;color:#6B6B6B;margin:0 0 10px;">
+      Your invoice is attached to this email for your records.
+    </p>
     <p style="font-size:12.5px;line-height:1.6;color:#6B6B6B;margin:0 0 18px;">
       If you have already paid, please ignore this message and accept our thanks &mdash; payments can take a day to appear against your account.
     </p>
@@ -224,6 +227,12 @@ function buildReminderText(inv, kind) {
     '  Account: 0910186607556',
     '  SWIFT:   EQBLKENA',
     '',
+    ...(payUrlFor(inv) ? [
+      'PAYING ONLINE (card or mobile money):',
+      '  ' + payUrlFor(inv),
+      ...(String(inv.currency || '').toUpperCase() === CHARGE_CURRENCY ? [] : ['  Charged in Kenya shillings at the day\u2019s exchange rate, shown before you pay.']),
+      '',
+    ] : []),
     'If you have already paid, please ignore this message.',
     '',
     'Warm regards,',
@@ -273,6 +282,16 @@ async function sendReminder(invoice, { kind = 'manual', sentBy = null, automatic
   const from = process.env.EMAIL_FROM || 'Smartious Billing <hello@smartioushomeschool.com>'
   const subjectPrefix = kind === 'overdue' ? 'Overdue: ' : kind === 'upcoming' ? 'Reminder: ' : ''
 
+  // The invoice itself goes with every reminder, so the family has the
+  // full details and all three ways to pay without searching for the
+  // first email. A reminder still goes out if the PDF cannot be built.
+  let attachments = []
+  try {
+    const { buildInvoicePdfBuffer } = require('./invoicePdf')
+    const pdf = await buildInvoicePdfBuffer(invoice.toObject ? invoice.toObject() : invoice)
+    if (pdf && pdf.length) attachments = [{ filename: `${invoice.invoiceNo}.pdf`, content: pdf, contentType: 'application/pdf' }]
+  } catch (e) { console.error('[reminders] could not attach the invoice PDF for', invoice.invoiceNo + ':', e.message) }
+
   // One message addressed to everyone, so parent and student see the
   // same thread and either can reply to the school.
   await t.sendMail({ smartiousBypassGate: true, // billing reaches paused or deactivated families (mailPolicy)
@@ -282,6 +301,7 @@ async function sendReminder(invoice, { kind = 'manual', sentBy = null, automatic
     subject: `${subjectPrefix}Invoice ${invoice.invoiceNo} — Smartious Homeschool Global`,
     html: buildReminderHTML(invoice, kind),
     text: buildReminderText(invoice, kind),
+    attachments,
   })
 
   console.log(`[reminders] ${invoice.invoiceNo} (${kind}) -> ` +

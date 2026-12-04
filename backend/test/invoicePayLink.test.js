@@ -147,3 +147,13 @@ test('shillings received for a dollar invoice settle it in dollars', async () =>
   // Without a recorded conversion a currency difference is still flagged, never guessed.
   assert.strictEqual(await settleLinkedInvoice({ invoiceId: ID, reference: 'SMT-X-2', amount: 54673, currency: 'KES' }, { amount: 5467300, currency: 'KES' }), 'currency_mismatch')
 })
+
+test('a reminder carries all three ways to pay, in the email and its plain text', () => {
+  const R = require('../src/lib/invoiceReminders')
+  const inv = { ...usd, dueDate: new Date('2026-12-01'), status: 'overdue' }
+  const html = R.buildReminderHTML(inv, 'overdue'), text = R.buildReminderText(inv, 'overdue')
+  for (const part of [/M-PESA/i, /BANK TRANSFER/i, /CARD OR MOBILE MONEY/, /api\/paystack\/pay\/64b0/, /attached/]) assert.match(html, part)
+  for (const part of [/M-Pesa/, /Bank transfer/, /PAYING ONLINE/, /api\/paystack\/pay\/64b0/, /Kenya shillings/]) assert.match(text, part)
+  // A paid invoice is never reminded with a pay link.
+  assert.doesNotMatch(R.buildReminderText({ ...inv, status: 'paid', paidAmount: 423 }, 'due'), /PAYING ONLINE/)
+})
