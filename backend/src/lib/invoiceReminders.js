@@ -388,9 +388,15 @@ async function runDueReminders({ dryRun = false } = {}) {
     try {
       const stopped = await Invoice.updateMany({
         status: { $in: ['sent', 'overdue'] },
-        createdAt: { $lte: new Date(now.getTime() - ASSESSMENT_FOLLOW_UP_DAYS * 24 * 3600 * 1000) },
         autoRemind: { $ne: false },
-        $or: [{ purpose: 'assessment' }, { programmeLabel: ASSESSMENT_LABEL }],
+        // Counted from the day staff restarted the follow-ups, where they did.
+        $and: [
+          { $or: [{ purpose: 'assessment' }, { programmeLabel: ASSESSMENT_LABEL }] },
+          { $or: [
+            { followUpRestartedAt: null, createdAt: { $lte: new Date(now.getTime() - ASSESSMENT_FOLLOW_UP_DAYS * 24 * 3600 * 1000) } },
+            { followUpRestartedAt: { $lte: new Date(now.getTime() - ASSESSMENT_FOLLOW_UP_DAYS * 24 * 3600 * 1000) } },
+          ] },
+        ],
       }, {
         $set: { autoRemind: false, remindersStoppedAt: now, remindersStoppedReason: `No reply ${ASSESSMENT_FOLLOW_UP_DAYS} days after the assessment was offered: follow-ups stopped` },
       })

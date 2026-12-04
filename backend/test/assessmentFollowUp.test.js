@@ -52,11 +52,15 @@ test('the follow-up invites; it never says the family owes money or is late', ()
 })
 
 // ── "We are no longer going ahead" ───────────────────────────────────
-let invoice = inv, request = null, deleted = [], updates = [], mail = []
+let invoice = inv, request = null, deleted = [], updates = [], mail = [], booked = [], byId = null, reminded = []
 const realLoad = Module._load
 Module._load = function (req, ...rest) {
-  if (/(^|\/)AssessmentRequest$/.test(req)) return { findOne: async () => request, updateOne: async (q, u) => { updates.push(u.$set) } }
-  if (/(^|\/)Invoice$/.test(req)) return { findById: async () => invoice, deleteOne: async (q) => { deleted.push(String(q._id)); invoice = null } }
+  if (/(^|\/)AssessmentRequest$/.test(req)) return {
+    findOne: async () => request, updateOne: async (q, u) => { updates.push(u.$set) },
+    find: () => ({ select: () => ({ lean: async () => booked }) }),
+  }
+  if (/(^|\/)Invoice$/.test(req)) return { findById: async (id) => (byId ? byId[String(id)] || null : invoice), deleteOne: async (q) => { deleted.push(String(q._id)); invoice = null } }
+  if (/(^|\/)invoiceReminders$/.test(req)) return { sendReminder: async (i, o) => { if (i.billedToEmail === 'bad@example.com') throw new Error('mailbox refused'); reminded.push({ no: i.invoiceNo, kind: o.kind, purpose: i.purpose, autoRemind: i.autoRemind, status: i.status, restarted: i.followUpRestartedAt instanceof Date }) } }
   if (/(^|\/)issueInvoice$/.test(req)) return { issueInvoice: async () => ({}) }
   if (/(^|\/)middleware\/auth$/.test(req)) return { auth: (q, r, n) => n(), requireRole: () => (q, r, n) => n() }
   if (req === 'nodemailer') return { createTransport: () => ({ sendMail: async (m) => { mail.push(m) } }) }
@@ -108,4 +112,44 @@ test('an invoice with money on it, or a tuition invoice, is never removed by the
     assert.strictEqual((await get(base + F.withdrawTokenFor(inv) + '?go=1')).status, 404)
     assert.strictEqual(deleted.length, 0)
   })
+})
+
+const post = (url, body) => new Promise((ok, no) => {
+  const data = JSON.stringify(body || {}); const u = new URL(url)
+  const r = http.request({ hostname: u.hostname, port: u.port, path: u.pathname, method: 'POST', headers: { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(data) } },
+    res => { let b = ''; res.on('data', c => b += c); res.on('end', () => ok({ status: res.statusCode, json: JSON.parse(b) })) })
+  r.on('error', no); r.end(data)
+})
+
+test('following up every booked assessment: a look first, then the send', async () => {
+  booked = [
+    { requestRef: 'ASR-1', studentFirstName: 'Asha', studentLastName: 'K', parent1FirstName: 'P', parent1LastName: 'One', parent1Email: 'one@example.com', invoiceId: 'i1', invoiceNo: 'INV-1' },
+    { requestRef: 'ASR-2', studentFirstName: 'Ben', studentLastName: 'M', parent1Email: 'two@example.com', invoiceId: 'i2', invoiceNo: 'INV-2' },
+    { requestRef: 'ASR-3', studentFirstName: 'Cy', studentLastName: 'N', parent1Email: 'three@example.com', invoiceId: 'i3', invoiceNo: 'INV-3' },
+    { requestRef: 'ASR-4', studentFirstName: 'Di', studentLastName: 'O', parent1Email: 'bad@example.com', invoiceId: 'i4', invoiceNo: 'INV-4' },
+  ]
+  byId = {
+    // Stopped by the old three-week rule and marked overdue: followed up again, as an invitation.
+    i1: { invoiceNo: 'INV-1', totalDue: 45, paidAmount: 0, status: 'overdue', autoRemind: false, billedToEmail: 'one@example.com', createdAt: day(1) },
+    i2: { invoiceNo: 'INV-2', totalDue: 45, paidAmount: 45, status: 'paid', billedToEmail: 'two@example.com' },
+    // i3 has no invoice left.
+    i4: { invoiceNo: 'INV-4', totalDue: 45, paidAmount: 0, status: 'sent', billedToEmail: 'bad@example.com', createdAt: day(1) },
+  }
+  reminded = []; mail = []
+  const app = require('express')(); app.use(require('express').json()); app.use('/api/assessment', router)
+  const server = http.createServer(app); await new Promise(r => server.listen(0, r))
+  const url = 'http://127.0.0.1:' + server.address().port + '/api/assessment/follow-ups'
+  try {
+    const look = await post(url, {})
+    assert.deepStrictEqual(look.json.data.ready.map(r => r.invoiceNo), ['INV-1', 'INV-4'])
+    assert.deepStrictEqual(look.json.data.skipped.map(r => r.reason), ['already paid', 'invoice not found'])
+    assert.strictEqual(reminded.length, 0)
+
+    const go = await post(url, { send: true })
+    assert.match(go.json.message, /^Sending 2 follow-ups now/)
+    await new Promise(r => setTimeout(r, 1400))
+    assert.deepStrictEqual(reminded, [{ no: 'INV-1', kind: 'assessment', purpose: 'assessment', autoRemind: true, status: 'sent', restarted: true }])
+    assert.match(mail.at(-1).subject, /^Assessment follow-ups sent: 1 of 2$/)
+    assert.match(mail.at(-1).text, /Di O \(INV-4\): mailbox refused/)
+  } finally { await new Promise(r => server.close(r)); byId = null }
 })
