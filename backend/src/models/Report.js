@@ -26,6 +26,10 @@ const subjectResultSchema = new mongoose.Schema({
   endTermSource:      { type: String, default: '' },   // online | keyed | missed
   missedWeekly:       { type: Boolean, default: false },
   missedEndTerm:      { type: Boolean, default: false },
+  // The Dean corrected or added this row by hand: rebuilding the report from marks leaves it alone.
+  edited:             { type: Boolean, default: false },
+  editedByName:       { type: String, default: '' },
+  editedAt:           { type: Date, default: null },
 }, { _id: false })
 
 const reportSchema = new mongoose.Schema({
@@ -57,6 +61,8 @@ const reportSchema = new mongoose.Schema({
 
   // Subject results
   subjects: [subjectResultSchema],
+  // Subjects the Dean took off this report: rebuilding from marks does not bring them back.
+  removedSubjects: { type: [String], default: [] },
 
   // Computed totals
   endTermAverage:  { type: Number, default: null },

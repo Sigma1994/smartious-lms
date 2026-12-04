@@ -32,6 +32,95 @@ function defaultTerm() {
 const STATUS = { draft: ['Draft', '#8A5A00', '#FFF4DC'], published: ['Published', '#1C6B3A', '#E5F5EA'] }
 const btn = (primary) => ({ border: primary ? 'none' : `1px solid ${TOKENS.line}`, background: primary ? TOKENS.crimson : '#fff', color: primary ? '#fff' : TOKENS.ink, borderRadius: 8, padding: '9px 14px', fontWeight: 800, fontSize: 13, cursor: 'pointer' })
 
+/**
+ * The Dean's last word on a draft report: change a subject's marks, take a
+ * subject off, or add one. Final mark and grade are worked out on saving,
+ * and rebuilding the report from marks keeps these corrections.
+ */
+function ReportSubjectsEditor({ report, toast, onSaved, onRebuild }) {
+  const [rows, setRows] = useState(null)
+  const [busy, setBusy] = useState(false)
+  const [dirty, setDirty] = useState(false)
+  const locked = report.status === 'published'
+  const load = useCallback(() => {
+    setRows(null); setDirty(false)
+    api.get('/reports/' + report._id).then(r => {
+      const subs = r.data?.data?.report?.subjects || []
+      setRows(subs.map(x => ({ subject: x.subject, weeklyAverage: x.weeklyAverage ?? '', endTermScore: x.endTermScore ?? '', teacherComment: x.teacherComment || '', edited: !!x.edited, editedByName: x.editedByName || '', isNew: false })))
+    }).catch(() => setRows([]))
+  }, [report._id, report.updatedAt]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { load() }, [load])
+  const change = (i, k, v) => { setRows(p => p.map((r, j) => (j === i ? { ...r, [k]: v } : r))); setDirty(true) }
+  const final = (r) => {
+    const w = r.weeklyAverage === '' ? null : Number(r.weeklyAverage), e = r.endTermScore === '' ? null : Number(r.endTermScore)
+    return w != null && e != null ? Math.round(w * 0.3 + e * 0.7) : e != null ? e : w
+  }
+  const save = async () => {
+    setBusy(true)
+    try {
+      const r = await api.put('/reports/' + report._id + '/subjects', { subjects: rows.map(({ subject, weeklyAverage, endTermScore, teacherComment }) => ({ subject, weeklyAverage, endTermScore, teacherComment })) })
+      toast?.ok?.(r.data?.message || 'Report updated.')
+      onSaved?.()
+    } catch (e) { toast?.error?.(e?.response?.data?.message || 'Could not save the changes.') }
+    finally { setBusy(false) }
+  }
+  const reset = async () => {
+    if (!window.confirm('Remove every correction on this report and go back to the marks on record? Subjects you took off will return, and subjects you added by hand will go.')) return
+    setBusy(true)
+    try { await api.delete('/reports/' + report._id + '/subjects'); await onRebuild?.(); toast?.ok?.('Back to the marks on record.') }
+    catch (e) { toast?.error?.(e?.response?.data?.message || 'Could not reset.') }
+    finally { setBusy(false) }
+  }
+  const cell = { padding: '6px 8px' }, num = { ...inp, width: 72, padding: '6px 8px' }
+  const anyEdited = (rows || []).some(r => r.edited)
+  return (
+    <div style={box}>
+      <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'baseline', justifyContent: 'space-between' }}>
+        <div style={{ fontWeight: 800, color: TOKENS.ink, fontSize: 15 }}>Edit the report before publishing</div>
+        {locked && <span style={{ fontSize: 12, color: TOKENS.inkMute }}>Published: marks can no longer be changed here.</span>}
+      </div>
+      <p style={{ fontSize: 12, color: TOKENS.inkMute, margin: '4px 0 10px' }}>Change a teacher's marks, take a subject off, or add one. Marks are percentages. The final mark is weekly 30% + end of term 70%, and the grade is worked out when you save. Your changes stay when the report is rebuilt from marks.</p>
+      {rows === null ? <DOSSpinner /> : (
+        <div style={{ overflowX: 'auto' }}>
+          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13.5, minWidth: 640 }}>
+            <thead>
+              <tr style={{ textAlign: 'left', color: TOKENS.inkMute, fontSize: 11.5, textTransform: 'uppercase', letterSpacing: '.06em' }}>
+                <th style={cell}>Subject</th><th style={cell}>Weekly avg %</th><th style={cell}>End of term %</th><th style={cell}>Final</th><th style={cell}>Teacher comment</th><th style={cell} />
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((r, i) => (
+                <tr key={i} style={{ borderTop: `1px solid ${TOKENS.line}`, verticalAlign: 'middle' }}>
+                  <td style={cell}>
+                    {r.isNew ? <input value={r.subject} onChange={e => change(i, 'subject', e.target.value)} placeholder="Subject name" maxLength={80} disabled={locked} style={{ ...inp, width: 170, padding: '6px 8px' }} />
+                      : <b>{r.subject}</b>}
+                    {r.edited && <div style={{ fontSize: 11, color: '#8A5A00' }}>Corrected{r.editedByName ? ` by ${r.editedByName}` : ''}</div>}
+                  </td>
+                  <td style={cell}><input type="number" min="0" max="100" value={r.weeklyAverage} onChange={e => change(i, 'weeklyAverage', e.target.value)} disabled={locked} style={num} aria-label={`${r.subject} weekly average`} /></td>
+                  <td style={cell}><input type="number" min="0" max="100" value={r.endTermScore} onChange={e => change(i, 'endTermScore', e.target.value)} disabled={locked} style={num} aria-label={`${r.subject} end of term`} /></td>
+                  <td style={{ ...cell, fontWeight: 800 }}>{final(r) != null && !Number.isNaN(final(r)) ? final(r) + '%' : '—'}</td>
+                  <td style={cell}><input value={r.teacherComment} onChange={e => change(i, 'teacherComment', e.target.value)} disabled={locked} maxLength={1200} style={{ ...inp, width: '100%', minWidth: 160, padding: '6px 8px' }} aria-label={`${r.subject} comment`} /></td>
+                  <td style={cell}>{!locked && <button type="button" onClick={() => { if (r.isNew || window.confirm(`Take ${r.subject} off this report?`)) { setRows(p => p.filter((_, j) => j !== i)); setDirty(true) } }} style={{ ...btn(false), padding: '6px 10px', fontSize: 12 }}>Remove</button>}</td>
+                </tr>
+              ))}
+              {!rows.length && <tr><td colSpan={6} style={{ padding: 10, color: TOKENS.inkMute }}>No subjects on this report.</td></tr>}
+            </tbody>
+          </table>
+        </div>
+      )}
+      {!locked && rows !== null && (
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 12 }}>
+          <button type="button" onClick={() => { setRows(p => [...p, { subject: '', weeklyAverage: '', endTermScore: '', teacherComment: '', isNew: true }]); setDirty(true) }} style={btn(false)}>Add a subject</button>
+          <button type="button" onClick={save} disabled={busy || !dirty} style={{ ...btn(true), opacity: busy || !dirty ? .55 : 1 }}>{busy ? 'Saving…' : 'Save changes'}</button>
+          {dirty && <button type="button" onClick={load} disabled={busy} style={btn(false)}>Discard</button>}
+          <div style={{ flex: 1 }} />
+          {anyEdited && <button type="button" onClick={reset} disabled={busy} style={btn(false)}>Go back to the marks on record</button>}
+        </div>
+      )}
+    </div>
+  )
+}
+
 export default function MarksEntryModule({ toast }) {
   const [centreOnly, setCentreOnly] = useState(true)
   const [q, setQ] = useState('')
@@ -319,6 +408,8 @@ export default function MarksEntryModule({ toast }) {
               )}
               <p style={{ fontSize: 12, color: TOKENS.inkMute, margin: '10px 0 0' }}>Online test results are added automatically when the report is generated; only paper tests need keying in here. Preview builds the report from the latest marks and keeps any comments already on it; add teacher, Dean and Principal comments in Reports.</p>
             </div>
+
+            {report?._id && <ReportSubjectsEditor report={report} toast={toast} onSaved={loadReport} onRebuild={async () => { await buildReport() }} />}
 
             <PredictedGradesCard base={'/predicted/student/' + student._id} toast={toast} />
 

@@ -223,7 +223,9 @@ router.post('/generate', auth, ALLOWED, async (req, res) => {
     // and attendance: attended / scheduled LESSONS in the term (legacy day
     // register before the cutover). The body's scheduledDays is only a
     // fallback when nothing was scheduled.
-    const t = await computeTerm(student, tStart, tEnd, { comments: subjectComments, scheduledFallback: scheduledDays })
+    // The Dean's corrections on an existing report survive regeneration.
+    const before = await Report.findOne({ studentId, academicYear, term }).select('subjects removedSubjects').lean()
+    const t = await computeTerm(student, tStart, tEnd, { comments: subjectComments, scheduledFallback: scheduledDays, previous: before?.subjects || [], removed: before?.removedSubjects || [] })
     const subjectResults = t.subjects
     const { scheduledDays: scheduledCount, attendedDays: totalAttended, absentDays, punctualityPct: attendanceRate } = t.attendance
     const { overallAverage, endTermAverage } = t
@@ -274,6 +276,44 @@ router.post('/generate', auth, ALLOWED, async (req, res) => {
     console.error('[reports/generate]', e.message)
     return res.status(500).json({ success: false, message: e.message })
   }
+})
+
+// ── The Dean edits a draft report's subject rows ────────────
+//   PUT    /api/reports/:id/subjects   { subjects: [{ subject, weeklyAverage, endTermScore, teacherComment }] }
+//          the list as it should be: change a mark, leave a subject out to
+//          remove it, include a new one to add it. Final mark and grade are
+//          worked out here. Rebuilding from marks keeps these corrections.
+//   DELETE /api/reports/:id/subjects   forget every correction (the next rebuild uses the marks alone)
+const DEAN_EDIT = requireRole('admin', 'ops_manager', 'dos')
+const draftFor = async (id, res) => {
+  const r = await Report.findById(id)
+  if (!r) { res.status(404).json({ success: false, message: 'Report not found.' }); return null }
+  if (r.status === 'published') { res.status(409).json({ success: false, message: 'This report is already published. Marks can be changed only before publishing.' }); return null }
+  return r
+}
+router.put('/:id/subjects', auth, DEAN_EDIT, async (req, res) => {
+  try {
+    const r = await draftFor(req.params.id, res); if (!r) return
+    if (!Array.isArray(req.body?.subjects)) return res.status(400).json({ success: false, message: 'Send the subjects.' })
+    const { applyDeanEdit, totals } = require('../lib/termResults')
+    const out = applyDeanEdit(r.subjects || [], req.body.subjects.slice(0, 40), {
+      grade: (p) => gradeFor(r.curriculum, p, r.yearGrade), removedBefore: r.removedSubjects || [],
+      by: [req.user.firstName, req.user.lastName].filter(Boolean).join(' '),
+    })
+    const t = totals(out.subjects)
+    r.set({ subjects: out.subjects, removedSubjects: out.removed, ...t, meanGrade: gradeFor(r.curriculum, t.overallAverage, r.yearGrade) })
+    await r.save()
+    return res.json({ success: true, data: { report: r }, message: 'Report updated.' })
+  } catch (e) { return res.status(400).json({ success: false, message: e.message }) }
+})
+router.delete('/:id/subjects', auth, DEAN_EDIT, async (req, res) => {
+  try {
+    const r = await draftFor(req.params.id, res); if (!r) return
+    r.subjects.forEach(s => { s.edited = false; s.editedByName = ''; s.editedAt = null })
+    r.removedSubjects = []
+    await r.save()
+    return res.json({ success: true, message: 'Corrections cleared. Rebuild the report to use the marks on record.' })
+  } catch (e) { return res.status(500).json({ success: false, message: e.message }) }
 })
 
 // ── PATCH /api/reports/:id ──────────────────────────────────
