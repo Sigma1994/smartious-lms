@@ -529,6 +529,17 @@ function ReportDetail({ toast, report: initialReport, onBack }) {
     finally { setPublishing(false) }
   }
 
+  // The Dean takes a subject off a draft report; rebuilding from marks does not bring it back.
+  const removeSubject = async (name) => {
+    if (!window.confirm(`Take ${name} off this report? It will not come back when the report is rebuilt from marks.`)) return
+    try {
+      const keep = (report.subjects || []).filter(s => s.subject !== name)
+        .map(s => ({ subject: s.subject, weeklyAverage: s.weeklyAverage, endTermScore: s.endTermScore, teacherComment: s.teacherComment }))
+      const { data } = await api.put('/reports/' + report._id + '/subjects', { subjects: keep })
+      if (data.success) { setReport(data.data.report); toast?.ok?.(`${name} removed from the report.`) }
+    } catch (e) { toast?.error?.(e?.response?.data?.message || 'Could not remove the subject.') }
+  }
+
   const gc = scoreColor(report.overallAverage)
 
   return (
@@ -599,7 +610,7 @@ function ReportDetail({ toast, report: initialReport, onBack }) {
         </div>
         <table className="tbl" style={{ width:'100%', borderCollapse:'collapse' }}>
           <thead><tr>
-            {['Subject','Weekly avg (30%)','End-term (70%)','Weighted','Grade','Teacher comment'].map(h=>(
+            {['Subject','Weekly avg (30%)','End-term (70%)','Weighted','Grade','Teacher comment', ...(report.status === 'draft' ? [''] : [])].map(h=>(
               <th key={h} style={{ padding:'8px 12px', textAlign:'left', fontSize:11 }}>{h}</th>
             ))}
           </tr></thead>
@@ -618,6 +629,11 @@ function ReportDetail({ toast, report: initialReport, onBack }) {
                     <span style={{ padding:'2px 8px', borderRadius:99, fontSize:12, fontWeight:800, background:gc2+'15', color:gc2 }}>{s.letterGrade}</span>
                   </td>
                   <td style={{ padding:'10px 12px', fontSize:11.5, color:TOKENS.s700, lineHeight:1.5 }}>{s.teacherComment||'—'}</td>
+                  {report.status === 'draft' && (
+                    <td style={{ padding:'10px 12px', textAlign:'right' }}>
+                      <button type="button" onClick={() => removeSubject(s.subject)} style={{ border:'1px solid '+TOKENS.line, background:'#fff', color:TOKENS.crimson, borderRadius:8, padding:'5px 10px', fontSize:12, fontWeight:700, cursor:'pointer' }}>Delete subject</button>
+                    </td>
+                  )}
                 </tr>
               )
             })}
