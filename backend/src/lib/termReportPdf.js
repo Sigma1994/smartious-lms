@@ -143,7 +143,7 @@ const HABITS = [['effort', 'Effort'], ['participation', 'Participation'], ['home
   ['conduct', 'Conduct'], ['collaboration', 'Collaboration'], ['feedback', 'Response to feedback'], ['digital', 'Digital responsibility']]
 const SCALE = { 1: 'Concern', 2: 'Developing', 3: 'Good', 4: 'Excellent' }
 
-function buildTermReportPdf(r, { photo: photoBuf = null } = {}) {
+function buildTermReportPdf(r, { photo: photoBuf = null, integrity = null } = {}) {
   const photo = imgSrc(photoBuf)
   const logo = read('logo-report.png') || read('logo.jpg')
   const signature = read('signature-principal.png')
@@ -156,7 +156,7 @@ function buildTermReportPdf(r, { photo: photoBuf = null } = {}) {
     doc.on('pageAdded', () => paintPage(doc, logo))
     try {
       paintPage(doc, logo)
-      let y = draw(doc, r, { logo, photo, signature })
+      let y = draw(doc, r, { logo, photo, signature, integrity })
       void y
       // Page numbers on a multi-page report.
       const range = doc.bufferedPageRange()
@@ -169,12 +169,14 @@ function buildTermReportPdf(r, { photo: photoBuf = null } = {}) {
   })
 }
 
-function draw(doc, r, { logo, photo, signature }) {
+function draw(doc, r, { logo, photo, signature, integrity }) {
   const BOTTOM = PH - 48
   const ensure = (y, need) => { if (y + need > BOTTOM) { doc.addPage(); return 50 } return y }
 
   // ── Heading ──
   let y = 40
+  // The student's integrity score, top right: one percentage in a gold ring.
+  if (integrity && integrity.score != null) require('./integritySeal').drawIntegritySeal(doc, PW - M - 62, 44, 60, integrity.score)
   if (logo) doc.image(logo, PW / 2 - 74, y, { width: 148 })
   else doc.font('Times-Bold').fontSize(24).fillColor(CRIMSON).text('Smartious Homeschool', M, y + 14, { width: W, align: 'center' })
   y += 56

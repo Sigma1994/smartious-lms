@@ -625,6 +625,7 @@ router.get('/submissions/my/:subId/report.pdf', auth, async (req, res) => {
     const secs = Number(sub.timeSpentSecs) || 0;
 
     const pdf = await buildResultReportPdf({
+      integrity: await require('../lib/integrityScore').integrityFor(req.user._id).catch(() => null),
       kind: 'exam',
       student: {
         name: [req.user.firstName, req.user.lastName].filter(Boolean).join(' '),

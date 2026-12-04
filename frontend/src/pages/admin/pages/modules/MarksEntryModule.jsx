@@ -14,6 +14,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import { api } from '../../../../context/ctx.jsx'
 import { TOKENS } from '../shared/tokens.js'
 import { DOSSpinner, PSection } from '../shared/ui.jsx'
+import PredictedGradesCard from '../../../../components/PredictedGradesCard.jsx'
 
 const today = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Africa/Nairobi' })
 const daysAgo = (n) => new Date(Date.now() - n * 864e5).toLocaleDateString('en-CA', { timeZone: 'Africa/Nairobi' })
@@ -318,6 +319,8 @@ export default function MarksEntryModule({ toast }) {
               )}
               <p style={{ fontSize: 12, color: TOKENS.inkMute, margin: '10px 0 0' }}>Online test results are added automatically when the report is generated; only paper tests need keying in here. Preview builds the report from the latest marks and keeps any comments already on it; add teacher, Dean and Principal comments in Reports.</p>
             </div>
+
+            <PredictedGradesCard base={'/predicted/student/' + student._id} toast={toast} />
 
             <div style={box}>
               <div style={{ fontWeight: 800, color: TOKENS.ink, fontSize: 15 }}>What the report will show, and where each mark comes from</div>

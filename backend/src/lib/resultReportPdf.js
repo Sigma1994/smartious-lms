@@ -82,6 +82,7 @@ function buildResultReportPdf(data = {}) {
         stats = {},
         topics = [],
         feedback = null,
+        integrity = null,
       } = data
 
       const pct = Math.max(0, Math.min(100, Number(score.percentage) || 0))
@@ -114,12 +115,20 @@ function buildResultReportPdf(data = {}) {
            .text('HOMESCHOOL GLOBAL', M, 54, { characterSpacing: 2 })
       }
 
+      // The integrity score sits on a cream disc at the right of the band;
+      // the heading moves left to make room for it.
+      const hasSeal = integrity && integrity.score != null
+      const headW = hasSeal ? CW / 2 - 78 : CW / 2
+      if (hasSeal) {
+        doc.circle(PAGE_W - M - 34, 52, 37).fill('#FBF7EF')
+        require('./integritySeal').drawIntegritySeal(doc, PAGE_W - M - 66, 20, 64, integrity.score)
+      }
       doc.fillColor('#E8C97A').font('Helvetica-Bold').fontSize(8)
          .text(kind === 'homework' ? 'HOMEWORK RESULT REPORT' : 'EXAMINATION RESULT REPORT',
-               PAGE_W / 2, 34, { width: CW / 2 + 20, align: 'right', characterSpacing: 1.4 })
+               PAGE_W / 2, 34, { width: headW, align: 'right', characterSpacing: 1.4 })
       doc.fillColor('#FBFAF5').font('Helvetica').fontSize(8.5)
          .text(`Issued ${new Date().toLocaleDateString('en-GB', { day:'numeric', month:'long', year:'numeric' })}`,
-               PAGE_W / 2, 50, { width: CW / 2 + 20, align: 'right' })
+               PAGE_W / 2, 50, { width: headW, align: 'right' })
 
       let y = 126
 

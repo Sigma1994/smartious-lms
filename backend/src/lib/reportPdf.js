@@ -71,19 +71,22 @@ function ensure(doc, y, need) {
   return y
 }
 
-function logoHeader(doc, title, subtitle) {
+function logoHeader(doc, title, subtitle, integrity) {
+  // With an integrity score, the ring takes the right edge and the heading moves left.
+  const seal = integrity && integrity.score != null ? 66 : 0
+  if (seal) require('./integritySeal').drawIntegritySeal(doc, PW - M - 58, 22, 58, integrity.score)
   if (fs.existsSync(LOGO_PATH)) {
     doc.image(LOGO_PATH, M, 20, { width: 168 })
   } else {
     doc.fillColor(CRIMSON).font('Times-Bold').fontSize(22).text('Smartious', M, 30, { continued: true })
     doc.fillColor(GOLD).font('Times-BoldItalic').text(' Homeschool Global')
   }
-  doc.fillColor(INK).font('Times-Bold').fontSize(17)
-    .text(title, 250, 28, { width: PW - 250 - M, align: 'right' })
+  doc.fillColor(INK).font('Times-Bold').fontSize(seal ? 14 : 17)
+    .text(title, 250, seal ? 30 : 28, { width: PW - 250 - M - seal, align: 'right', lineBreak: false })
   doc.fillColor(CRIMSON).font('Helvetica-Bold').fontSize(9.5)
-    .text(subtitle, 250, 50, { width: PW - 250 - M, align: 'right' })
+    .text(subtitle, 250, 50, { width: PW - 250 - M - seal, align: 'right' })
   doc.fillColor(GREY).font('Helvetica').fontSize(8)
-    .text('Diamond Plaza, Parklands \u00B7 Karen West, Nairobi \u00B7 smartioushomeschool.com', 250, 64, { width: PW - 250 - M, align: 'right' })
+    .text('Diamond Plaza, Parklands \u00B7 Karen West, Nairobi \u00B7 smartioushomeschool.com', 250, 64, { width: PW - 250 - M - seal, align: 'right' })
   doc.moveTo(M, 92).lineTo(PW - M, 92).lineWidth(1).strokeColor(GOLD).stroke()
   return 102
 }
@@ -247,7 +250,7 @@ async function buildTermReportPdf(r) {
 async function buildWeeklyReportPdf(r) {
   return docToBuffer(doc => {
     let y = logoHeader(doc, 'WEEKLY PROGRESS REPORT',
-      `${r.subject || ''} \u00B7 ${r.week || ''} \u00B7 ${r.period || ''} ${r.academicYear || ''}`.trim())
+      `${r.subject || ''} \u00B7 ${r.week || ''} \u00B7 ${r.period || ''} ${r.academicYear || ''}`.trim(), r.integrity)
 
     y = sectionTitle(doc, y, 'Student information')
     y = infoGrid(doc, y, [
