@@ -55,10 +55,10 @@ function ReportSubjectsEditor({ report, toast, onSaved, onRebuild }) {
     const w = r.weeklyAverage === '' ? null : Number(r.weeklyAverage), e = r.endTermScore === '' ? null : Number(r.endTermScore)
     return w != null && e != null ? Math.round(w * 0.3 + e * 0.7) : e != null ? e : w
   }
-  const save = async () => {
+  const save = async (list = rows) => {
     setBusy(true)
     try {
-      const r = await api.put('/reports/' + report._id + '/subjects', { subjects: rows.map(({ subject, weeklyAverage, endTermScore, teacherComment }) => ({ subject, weeklyAverage, endTermScore, teacherComment })) })
+      const r = await api.put('/reports/' + report._id + '/subjects', { subjects: list.map(({ subject, weeklyAverage, endTermScore, teacherComment }) => ({ subject, weeklyAverage, endTermScore, teacherComment })) })
       toast?.ok?.(r.data?.message || 'Report updated.')
       onSaved?.()
     } catch (e) { toast?.error?.(e?.response?.data?.message || 'Could not save the changes.') }
@@ -100,7 +100,13 @@ function ReportSubjectsEditor({ report, toast, onSaved, onRebuild }) {
                   <td style={cell}><input type="number" min="0" max="100" value={r.endTermScore} onChange={e => change(i, 'endTermScore', e.target.value)} disabled={locked} style={num} aria-label={`${r.subject} end of term`} /></td>
                   <td style={{ ...cell, fontWeight: 800 }}>{final(r) != null && !Number.isNaN(final(r)) ? final(r) + '%' : '—'}</td>
                   <td style={cell}><input value={r.teacherComment} onChange={e => change(i, 'teacherComment', e.target.value)} disabled={locked} maxLength={1200} style={{ ...inp, width: '100%', minWidth: 160, padding: '6px 8px' }} aria-label={`${r.subject} comment`} /></td>
-                  <td style={cell}>{!locked && <button type="button" onClick={() => { if (r.isNew || window.confirm(`Take ${r.subject} off this report?`)) { setRows(p => p.filter((_, j) => j !== i)); setDirty(true) } }} style={{ ...btn(false), padding: '6px 10px', fontSize: 12 }}>Remove</button>}</td>
+                  <td style={cell}>{!locked && <button type="button" onClick={() => {
+                    // A row not yet saved just goes; a subject on the report is taken off at once.
+                    if (r.isNew) { setRows(p => p.filter((_, j) => j !== i)); return }
+                    if (!window.confirm(`Delete ${r.subject} from this report? It is removed straight away and stays off when the report is rebuilt.`)) return
+                    const list = rows.filter((x, j) => j !== i && !(x.isNew && !String(x.subject).trim()))
+                    setRows(list); save(list)
+                  }} style={{ ...btn(false), padding: '6px 10px', fontSize: 12 }}>Delete</button>}</td>
                 </tr>
               ))}
               {!rows.length && <tr><td colSpan={6} style={{ padding: 10, color: TOKENS.inkMute }}>No subjects on this report.</td></tr>}
@@ -111,7 +117,7 @@ function ReportSubjectsEditor({ report, toast, onSaved, onRebuild }) {
       {!locked && rows !== null && (
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 12 }}>
           <button type="button" onClick={() => { setRows(p => [...p, { subject: '', weeklyAverage: '', endTermScore: '', teacherComment: '', isNew: true }]); setDirty(true) }} style={btn(false)}>Add a subject</button>
-          <button type="button" onClick={save} disabled={busy || !dirty} style={{ ...btn(true), opacity: busy || !dirty ? .55 : 1 }}>{busy ? 'Saving…' : 'Save changes'}</button>
+          <button type="button" onClick={() => save()} disabled={busy || !dirty} style={{ ...btn(true), opacity: busy || !dirty ? .55 : 1 }}>{busy ? 'Saving…' : 'Save changes'}</button>
           {dirty && <button type="button" onClick={load} disabled={busy} style={btn(false)}>Discard</button>}
           <div style={{ flex: 1 }} />
           {anyEdited && <button type="button" onClick={reset} disabled={busy} style={btn(false)}>Go back to the marks on record</button>}

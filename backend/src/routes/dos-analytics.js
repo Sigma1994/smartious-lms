@@ -264,7 +264,7 @@ router.get('/student-trends', auth, ALLOWED, async (req, res) => {
     if (curriculum) studentFilter.curriculum = curriculum
     if (grade) studentFilter.gradeLevel = grade
     const students = await User.find(studentFilter)
-      .select('firstName lastName curriculum gradeLevel admissionNo').lean()
+      .select('firstName lastName curriculum gradeLevel admissionNo admissionNumber').lean()
 
     const examFilter = { status:{ $in:['ended','archived'] } }
     if (termStart) examFilter.startAt = { ...examFilter.startAt, $gte: new Date(termStart) }
@@ -317,7 +317,7 @@ router.get('/student-trends', auth, ALLOWED, async (req, res) => {
       results.push({
         studentId:  student._id,
         studentName: student.firstName + ' ' + student.lastName,
-        admissionNo: student.admissionNo,
+        admissionNo: (student.admissionNumber || student.admissionNo),
         curriculum:  student.curriculum,
         grade:       student.gradeLevel,
         avg, attRate, hwSubmissions: hwSubs,
@@ -347,7 +347,7 @@ router.get('/class-performance', auth, ALLOWED, async (req, res) => {
     const User = m('User'), Exam = m('Exam'), ExamSubmission = m('ExamSubmission')
 
     const students = await User.find({ role:'student', isActive:true, curriculum })
-      .select('firstName lastName admissionNo gradeLevel').lean()
+      .select('firstName lastName admissionNo admissionNumber gradeLevel').lean()
 
     const examFilter = { curriculum, status:{ $in:['ended','archived'] } }
     if (grade)     examFilter.grade   = grade
@@ -402,7 +402,7 @@ router.get('/at-risk', auth, ALLOWED, async (req, res) => {
     const Exam = m('Exam')
 
     const students = await User.find({ role:'student', isActive:true })
-      .select('firstName lastName curriculum gradeLevel admissionNo').lean()
+      .select('firstName lastName curriculum gradeLevel admissionNo admissionNumber').lean()
 
     const now = new Date()
     const start = termStart ? new Date(termStart) : new Date(now - 90*24*60*60*1000)
@@ -434,7 +434,7 @@ router.get('/at-risk', auth, ALLOWED, async (req, res) => {
         atRisk.push({
           studentId:   student._id,
           studentName: student.firstName+' '+student.lastName,
-          admissionNo: student.admissionNo,
+          admissionNo: (student.admissionNumber || student.admissionNo),
           curriculum:  student.curriculum,
           grade:       student.gradeLevel,
           avg, attRate, examsAttempted:scores.length,

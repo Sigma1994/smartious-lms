@@ -228,6 +228,19 @@ mongoose.connect(MONGODB_URI)
       console.log(`API running on port ${PORT} [${process.env.NODE_ENV || 'development'}]`)
     );
 
+    // Reports made before the admission number was read from the right
+    // field carry a dash: fill them in from the student's record.
+    (async () => {
+      const Report = require('./models/Report'), User = require('./models/User')
+      const blank = await Report.find({ admissionNo: { $in: ['—', '', null] } }).select('studentId').lean()
+      if (!blank.length) return
+      const users = await User.find({ _id: { $in: blank.map(r => r.studentId) }, admissionNumber: { $nin: ['', null] } }).select('admissionNumber').lean()
+      const byId = new Map(users.map(u => [String(u._id), u.admissionNumber]))
+      let n = 0
+      for (const r of blank) { const adm = byId.get(String(r.studentId)); if (adm) { await Report.updateOne({ _id: r._id }, { $set: { admissionNo: adm } }); n++ } }
+      if (n) console.log(`[reports] admission number filled in on ${n} report(s)`)
+    })().catch(e => console.error('[reports] admission backfill', e.message));
+
     // New subjects in the built-in catalogue are created on their own.
     require('./routes/seed-subjects').addMissingSubjects()
       .then(r => { if (r.created) console.log(`[subjects] added ${r.created}: ${r.names.join(', ')}`) })

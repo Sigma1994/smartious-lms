@@ -68,10 +68,10 @@ router.get('/students', async (req, res) => {
     else if (isId(req.query.classTeacher)) f.classTeacherId = req.query.classTeacher
     if (req.query.q) {
       const r = new RegExp(String(req.query.q).replace(/[.*+?^${}()|[\]\\]/g, '\\$&').slice(0, 60), 'i')
-      f.$or = [{ firstName: r }, { lastName: r }, { admissionNo: r }]
+      f.$or = [{ firstName: r }, { lastName: r }, { admissionNo: r }, { admissionNumber: r }]
     }
     const students = await User.find(f)
-      .select('firstName lastName admissionNo curriculum gradeLevel deliveryMode studentStatus classTeacherId')
+      .select('firstName lastName admissionNo admissionNumber curriculum gradeLevel deliveryMode studentStatus classTeacherId')
       .populate('classTeacherId', 'firstName lastName')
       .sort({ firstName: 1, lastName: 1 }).limit(400).lean()
     const r = range(req.query) || range({})
@@ -80,7 +80,7 @@ router.get('/students', async (req, res) => {
       att = await attendanceFacts.studentAttendance(r.from, r.to, { studentIds: students.map(s => s._id), lessons: false })
     }
     res.json({ success: true, data: { from: r.from, to: r.to, students: students.map(s => ({
-      _id: s._id, name: nameOf(s), admissionNo: s.admissionNo || '', curriculum: s.curriculum || '',
+      _id: s._id, name: nameOf(s), admissionNo: (s.admissionNumber || s.admissionNo) || '', curriculum: s.curriculum || '',
       gradeLevel: s.gradeLevel || '', deliveryMode: s.deliveryMode || 'Virtual', status: s.studentStatus || '',
       classTeacher: s.classTeacherId ? { _id: s.classTeacherId._id, name: nameOf(s.classTeacherId) } : null,
       attendance: att[String(s._id)] ? { scheduled: att[String(s._id)].scheduled, attended: att[String(s._id)].attended, rate: att[String(s._id)].rate } : null,
@@ -141,7 +141,7 @@ router.get('/students/:id', async (req, res) => {
     const r = range(req.query)
     if (!r) return res.status(400).json({ success: false, message: 'Check the dates.' })
     const st = await User.findOne({ _id: req.params.id, role: 'student' })
-      .select('firstName lastName admissionNo curriculum gradeLevel deliveryMode classTeacherId')
+      .select('firstName lastName admissionNo admissionNumber curriculum gradeLevel deliveryMode classTeacherId')
       .populate('classTeacherId', 'firstName lastName').lean()
     if (!st) return res.status(404).json({ success: false, message: 'Student not found.' })
     const sid = st._id
@@ -164,7 +164,7 @@ router.get('/students/:id', async (req, res) => {
 
     res.json({ success: true, data: {
       from: r.from, to: r.to,
-      student: { _id: sid, name: nameOf(st), admissionNo: st.admissionNo || '', curriculum: st.curriculum || '', gradeLevel: st.gradeLevel || '', deliveryMode: st.deliveryMode || 'Virtual',
+      student: { _id: sid, name: nameOf(st), admissionNo: (st.admissionNumber || st.admissionNo) || '', curriculum: st.curriculum || '', gradeLevel: st.gradeLevel || '', deliveryMode: st.deliveryMode || 'Virtual',
         classTeacher: st.classTeacherId ? { _id: st.classTeacherId._id, name: nameOf(st.classTeacherId) } : null },
       attendance: {
         scheduled: att.scheduled, attended: att.attended, rate: att.rate, late: att.late,

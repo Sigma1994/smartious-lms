@@ -181,9 +181,9 @@ const REPORTS = {
 
   async students() {
     const users = await User.find({ role: 'student', isActive: { $ne: false }, archived: { $ne: true } })
-      .select('firstName lastName admissionNo gradeLevel curriculum deliveryMode programme studentStatus classTeacherId createdAt')
+      .select('firstName lastName admissionNo admissionNumber gradeLevel curriculum deliveryMode programme studentStatus classTeacherId createdAt')
       .populate('classTeacherId', 'firstName lastName').sort({ firstName: 1 }).limit(3000).lean()
-    const rows = users.map(u => ({ name: nameOf(u), admissionNo: u.admissionNo || '', grade: u.gradeLevel || '', curriculum: u.curriculum || '',
+    const rows = users.map(u => ({ name: nameOf(u), admissionNo: (u.admissionNumber || u.admissionNo) || '', grade: u.gradeLevel || '', curriculum: u.curriculum || '',
       mode: u.deliveryMode || 'Virtual', programme: u.programme || '', classTeacher: nameOf(u.classTeacherId), status: u.studentStatus || '', joined: u.createdAt }))
     const count = (k) => Object.entries(rows.reduce((o, r) => { o[r[k] || 'Unset'] = (o[r[k] || 'Unset'] || 0) + 1; return o }, {})).sort((a, b) => b[1] - a[1])
     return {
