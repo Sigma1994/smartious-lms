@@ -103,8 +103,8 @@ router.post('/report', auth, DEAN, async (req, res) => {
     if (!student) return res.status(404).json({ success: false, message: 'Student not found.' })
 
     const existing = await Report.findOne({ studentId: b.studentId, academicYear, term })
-    const t = await computeTerm(student, tStart, tEnd, { previous: existing?.subjects || [] })
-    if (!t.subjects.length) return res.status(400).json({ success: false, message: 'No marks for this term yet: key in marks or check the term dates.' })
+    const t = await computeTerm(student, tStart, tEnd, { previous: existing?.subjects || [], removed: existing?.removedSubjects || [] })
+    if (!t.subjects.length && !existing) return res.status(400).json({ success: false, message: 'No marks for this term yet: key in marks or check the term dates.' })
     const fresh = {
       termStart: tStart, termEnd: tEnd,
       subjects: t.subjects, overallAverage: t.overallAverage, endTermAverage: t.endTermAverage, meanGrade: t.meanGrade,
