@@ -52,14 +52,16 @@ test('the follow-up invites; it never says the family owes money or is late', ()
 })
 
 // ── "We are no longer going ahead" ───────────────────────────────────
-let invoice = inv, request = null, deleted = [], updates = [], mail = [], booked = [], byId = null, reminded = []
+let invoice = inv, request = null, deleted = [], updates = [], mail = [], booked = [], byId = null, reminded = [], record = null, markedPaid = [], invUpdates = [], lastFind = null
 const realLoad = Module._load
 Module._load = function (req, ...rest) {
   if (/(^|\/)AssessmentRequest$/.test(req)) return {
     findOne: async () => request, updateOne: async (q, u) => { updates.push(u.$set) },
-    find: () => ({ select: () => ({ lean: async () => booked }) }),
+    find: (q) => { lastFind = q; return { select: () => ({ lean: async () => booked }) } },
+    findById: async () => record,
   }
-  if (/(^|\/)Invoice$/.test(req)) return { findById: async (id) => (byId ? byId[String(id)] || null : invoice), deleteOne: async (q) => { deleted.push(String(q._id)); invoice = null } }
+  if (/(^|\/)markInvoicePaid$/.test(req)) return { markInvoicePaid: async (id, o) => { markedPaid.push(o) } }
+  if (/(^|\/)Invoice$/.test(req)) return { findById: async (id) => (byId ? byId[String(id)] || null : invoice), deleteOne: async (q) => { deleted.push(String(q._id)); invoice = null }, updateOne: async (q, u) => { invUpdates.push(u.$set) } }
   if (/(^|\/)invoiceReminders$/.test(req)) return { sendReminder: async (i, o) => { if (i.billedToEmail === 'bad@example.com') throw new Error('mailbox refused'); reminded.push({ no: i.invoiceNo, kind: o.kind, purpose: i.purpose, autoRemind: i.autoRemind, status: i.status, restarted: i.followUpRestartedAt instanceof Date }) } }
   if (/(^|\/)issueInvoice$/.test(req)) return { issueInvoice: async () => ({}) }
   if (/(^|\/)middleware\/auth$/.test(req)) return { auth: (q, r, n) => n(), requireRole: () => (q, r, n) => n() }
@@ -89,6 +91,7 @@ test('opening the link only asks; confirming closes the request and removes the 
     assert.match(done.body, /Your assessment request is closed/)
     assert.deepStrictEqual(deleted, [ID])
     assert.strictEqual(updates[0].status, 'withdrawn')
+    assert.strictEqual(updates[0].outcome, 'pulled_out')
     assert.strictEqual(updates[0].invoiceId, null)
     assert.match(updates[0].internalNotes, /Called once\.\n.*withdrew through the follow-up email\. Invoice SM-INV-2026-1201-01 removed\./)
     await new Promise(r => setTimeout(r, 20))
@@ -141,6 +144,8 @@ test('following up every booked assessment: a look first, then the send', async 
   const url = 'http://127.0.0.1:' + server.address().port + '/api/assessment/follow-ups'
   try {
     const look = await post(url, {})
+    // Families already marked enrolled, waiting or pulled out are not written to.
+    assert.deepStrictEqual(lastFind.outcome, { $in: ['', null] })
     assert.deepStrictEqual(look.json.data.ready.map(r => r.invoiceNo), ['INV-1', 'INV-4'])
     assert.deepStrictEqual(look.json.data.skipped.map(r => r.reason), ['already paid', 'invoice not found'])
     assert.strictEqual(reminded.length, 0)
@@ -152,4 +157,60 @@ test('following up every booked assessment: a look first, then the send', async 
     assert.match(mail.at(-1).subject, /^Assessment follow-ups sent: 1 of 2$/)
     assert.match(mail.at(-1).text, /Di O \(INV-4\): mailbox refused/)
   } finally { await new Promise(r => server.close(r)); byId = null }
+})
+
+const patch = (url, body) => new Promise((ok, no) => {
+  const data = JSON.stringify(body || {}); const u = new URL(url)
+  const r = http.request({ hostname: u.hostname, port: u.port, path: u.pathname, method: 'PATCH', headers: { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(data) } },
+    res => { let b = ''; res.on('data', c => b += c); res.on('end', () => ok({ status: res.statusCode, json: JSON.parse(b) })) })
+  r.on('error', no); r.end(data)
+})
+const fresh = (over = {}) => { const d = { _id: 'r9', requestRef: 'ASR-9', status: 'payment_pending', invoiceId: ID, outcome: '', saved: 0, ...over }; d.save = async () => { d.saved++ }; d.toObject = () => ({ ...d }); return d }
+
+test('marking what became of a family: enrolled, waiting, pulled out, cleared', async () => {
+  const app = require('express')(); app.use(require('express').json()); app.use('/api/assessment', router)
+  const server = http.createServer(app); await new Promise(r => server.listen(0, r))
+  const url = 'http://127.0.0.1:' + server.address().port + '/api/assessment/requests/r9/outcome'
+  try {
+    // Enrolled, fee paid in cash: the invoice is marked paid and the request follows.
+    record = fresh(); invoice = { ...inv }; markedPaid = []; invUpdates = []; deleted = []
+    let r = await patch(url, { outcome: 'enrolled', feePaid: true, feeMethod: 'Cash', note: 'Starts in January' })
+    assert.match(r.json.message, /^Marked enrolled\. Invoice SM-INV-2026-1201-01 marked paid \(Cash\)\.$/)
+    assert.strictEqual(markedPaid[0].paidAmount, 45)
+    assert.match(markedPaid[0].note, /^Cash, recorded when the student was marked enrolled/)
+    assert.deepStrictEqual([record.outcome, record.status, record.outcomeNote], ['enrolled', 'payment_received', 'Starts in January'])
+
+    // Enrolled, fee not yet paid: the invoice stays, only the follow-ups stop.
+    record = fresh(); invoice = { ...inv }; markedPaid = []; invUpdates = []
+    r = await patch(url, { outcome: 'enrolled' })
+    assert.strictEqual(markedPaid.length, 0)
+    assert.strictEqual(invUpdates[0].autoRemind, false)
+    assert.strictEqual(record.status, 'payment_pending')
+
+    // Waiting: follow-ups pause, nothing else changes.
+    record = fresh(); invoice = { ...inv }; invUpdates = []
+    r = await patch(url, { outcome: 'waiting' })
+    assert.match(r.json.message, /Follow-ups are paused\.$/)
+    assert.match(invUpdates[0].remindersStoppedReason, /waiting for the right time/)
+
+    // Clearing the mark resumes the follow-ups it paused.
+    record = fresh({ outcome: 'waiting' }); invoice = { ...inv, autoRemind: false, remindersStoppedReason: 'The family is waiting for the right time: follow-ups paused' }; invUpdates = []
+    r = await patch(url, { outcome: '' })
+    assert.strictEqual(invUpdates[0].autoRemind, true)
+    assert.deepStrictEqual([record.outcome, record.outcomeAt], ['', null])
+
+    // Pulled out: the unpaid invoice goes and the request is closed.
+    record = fresh(); invoice = { ...inv }; deleted = []
+    r = await patch(url, { outcome: 'pulled_out' })
+    assert.deepStrictEqual(deleted, [ID])
+    assert.deepStrictEqual([record.outcome, record.status, record.invoiceId], ['pulled_out', 'withdrawn', null])
+
+    // Pulled out with money already received: the invoice is kept.
+    record = fresh(); invoice = { ...inv, paidAmount: 20 }; deleted = []; invUpdates = []
+    r = await patch(url, { outcome: 'pulled_out' })
+    assert.strictEqual(deleted.length, 0)
+    assert.match(r.json.message, /has a payment on it, so it was kept/)
+
+    assert.strictEqual((await patch(url, { outcome: 'graduated' })).status, 400)
+  } finally { await new Promise(r => server.close(r)) }
 })

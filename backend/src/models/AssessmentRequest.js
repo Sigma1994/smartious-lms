@@ -75,6 +75,13 @@ const assessmentRequestSchema = new mongoose.Schema({
     default: 'awaiting_review',
     index: true,
   },
+  // What became of the request, marked by staff. Separate from the status
+  // above, which follows the paperwork: a family can enrol having paid in
+  // cash, wait for a better time, or pull out, at any stage.
+  outcome:     { type: String, enum: ['', 'enrolled', 'waiting', 'pulled_out'], default: '', index: true },
+  outcomeAt:   { type: Date, default: null },
+  outcomeBy:   { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
+  outcomeNote: { type: String, default: '', trim: true, maxlength: 500 },
   requestRef:  { type: String, required: true, unique: true, index: true },
   reviewedAt:  { type: Date, default: null },
   reviewedBy:  { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
