@@ -36,7 +36,7 @@ router.get('/', auth, ALLOWED, async (req, res) => {
     const p = Math.max(1, parseInt(page) || 1), lim = Math.min(100, parseInt(limit) || 30)
     const [reports, total] = await Promise.all([
       Report.find(filter).sort({ createdAt: -1 }).skip((p-1)*lim).limit(lim)
-        .populate('studentId','firstName lastName admissionNo').lean(),
+        .populate('studentId','firstName lastName admissionNo admissionNumber').lean(),
       Report.countDocuments(filter),
     ])
     return res.json({ success: true, data: { reports, total, page: p, totalPages: Math.ceil(total/lim) } })
@@ -212,7 +212,7 @@ router.post('/generate', auth, ALLOWED, async (req, res) => {
       return res.status(400).json({ success: false, message: 'studentId, academicYear, term, termStart, termEnd are required.' })
 
     const student = await User.findById(studentId).select(
-      'firstName lastName admissionNo gender curriculum gradeLevel programme avatar classTeacherId'
+      'firstName lastName admissionNo admissionNumber gender curriculum gradeLevel programme avatar classTeacherId'
     ).populate('classTeacherId', 'firstName lastName').lean()
     if (!student) return res.status(404).json({ success: false, message: 'Student not found.' })
 
@@ -242,7 +242,7 @@ router.post('/generate', auth, ALLOWED, async (req, res) => {
         termLabel:  termLabel || `Term ${term}`,
         termStart:  tStart, termEnd: tEnd,
         studentName:  student.firstName + ' ' + student.lastName,
-        admissionNo:  student.admissionNo || '—',
+        admissionNo:  (student.admissionNumber || student.admissionNo) || '—',
         gender:       student.gender || '—',
         curriculum:   student.curriculum || '—',
         yearGrade:    student.gradeLevel  || '—',

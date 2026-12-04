@@ -19,7 +19,7 @@ const { predictFor } = require('../lib/predictedGrades')
 const { integrityFor } = require('../lib/integrityScore')
 
 const STAFF = ['admin', 'ops_manager', 'dos', 'accountant', 'teacher']
-const FIELDS = 'firstName lastName admissionNo curriculum gradeLevel subjects role'
+const FIELDS = 'firstName lastName admissionNo admissionNumber curriculum gradeLevel subjects role'
 
 async function studentFor(req, id) {
   if (!mongoose.isValidObjectId(id)) return { status: 400, message: 'Choose a student.' }
@@ -40,7 +40,7 @@ const curriculumLabel = (c) => {
 }
 const view = (student) => ({
   _id: student._id, name: [student.firstName, student.lastName].filter(Boolean).join(' '),
-  admissionNo: student.admissionNo || '', gradeLevel: student.gradeLevel || '', curriculum: student.curriculum || '', curriculumLabel: curriculumLabel(student.curriculum),
+  admissionNo: (student.admissionNumber || student.admissionNo) || '', gradeLevel: student.gradeLevel || '', curriculum: student.curriculum || '', curriculumLabel: curriculumLabel(student.curriculum),
 })
 
 async function json(req, res, id) {
@@ -55,10 +55,10 @@ async function pdf(req, res, id) {
     const r = await studentFor(req, id)
     if (!r.student) return res.status(r.status).json({ success: false, message: r.message })
     const s = view(r.student), now = new Date()
-    const reference = `PG-${String(s.admissionNo || String(s._id).slice(-6)).replace(/[^A-Za-z0-9]/g, '').slice(-8).toUpperCase()}-${now.toISOString().slice(2, 10).replace(/-/g, '')}`
+    const reference = `PG-${String((s.admissionNumber || s.admissionNo) || String(s._id).slice(-6)).replace(/[^A-Za-z0-9]/g, '').slice(-8).toUpperCase()}-${now.toISOString().slice(2, 10).replace(/-/g, '')}`
     const buf = await require('../lib/predictedGradesPdf').buildPredictedGradesPdf({ student: s, ...(await build(r.student)), issuedAt: now, reference })
     res.setHeader('Content-Type', 'application/pdf')
-    res.setHeader('Content-Disposition', (req.query.download ? 'attachment' : 'inline') + `; filename="Predicted-Grades-${(s.admissionNo || s.name || 'student').replace(/[^A-Za-z0-9-]/g, '-')}.pdf"`)
+    res.setHeader('Content-Disposition', (req.query.download ? 'attachment' : 'inline') + `; filename="Predicted-Grades-${((s.admissionNumber || s.admissionNo) || s.name || 'student').replace(/[^A-Za-z0-9-]/g, '-')}.pdf"`)
     res.send(buf)
   } catch (e) { res.status(500).json({ success: false, message: e.message }) }
 }

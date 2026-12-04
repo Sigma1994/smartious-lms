@@ -49,14 +49,14 @@ function clean(b = {}) {
 function studentFilter(q = {}) {
   const f = { role: 'student', archived: { $ne: true } }
   if (q.centre === '1') f.deliveryMode = { $in: ['In-person', 'Hybrid'] }
-  if (q.q) { const r = new RegExp(esc(String(q.q).slice(0, 60)), 'i'); f.$or = [{ firstName: r }, { lastName: r }, { admissionNo: r }] }
+  if (q.q) { const r = new RegExp(esc(String(q.q).slice(0, 60)), 'i'); f.$or = [{ firstName: r }, { lastName: r }, { admissionNo: r }, { admissionNumber: r }] }
   return f
 }
 
 router.get('/students', auth, DEAN, async (req, res) => {
   try {
-    const list = await User.find(studentFilter(req.query)).select('firstName lastName gradeLevel curriculum subjects deliveryMode admissionNo isActive').sort({ firstName: 1, lastName: 1 }).limit(300).lean()
-    res.json({ success: true, data: list })
+    const list = await User.find(studentFilter(req.query)).select('firstName lastName gradeLevel curriculum subjects deliveryMode admissionNo admissionNumber isActive').sort({ firstName: 1, lastName: 1 }).limit(300).lean()
+    res.json({ success: true, data: list.map(s => ({ ...s, admissionNo: s.admissionNumber || s.admissionNo || '' })) })
   } catch (e) { res.status(500).json({ success: false, message: e.message }) }
 })
 
@@ -98,7 +98,7 @@ router.post('/report', auth, DEAN, async (req, res) => {
     const tStart = new Date(b.termStart), tEnd = new Date(b.termEnd)
     if (isNaN(tStart) || isNaN(tEnd) || tStart > tEnd) return res.status(400).json({ success: false, message: 'Enter the term dates.' })
     const student = await User.findOne({ _id: b.studentId, role: 'student' })
-      .select('firstName lastName admissionNo gender curriculum gradeLevel programme avatar classTeacherId')
+      .select('firstName lastName admissionNo admissionNumber gender curriculum gradeLevel programme avatar classTeacherId')
       .populate('classTeacherId', 'firstName lastName').lean()
     if (!student) return res.status(404).json({ success: false, message: 'Student not found.' })
 
@@ -114,12 +114,15 @@ router.post('/report', auth, DEAN, async (req, res) => {
     if (existing) {
       // Scores and attendance only: comments, habits and the status stay as they are.
       existing.set(fresh)
+      // An older draft made before the admission number was read correctly.
+      const adm = student.admissionNumber || student.admissionNo
+      if (adm && (!existing.admissionNo || existing.admissionNo === '—')) existing.admissionNo = adm
       report = await existing.save()
     } else {
       report = await Report.create({
         studentId: b.studentId, academicYear, term, termLabel: `Term ${term}`, ...fresh,
         studentName: [student.firstName, student.lastName].filter(Boolean).join(' '),
-        admissionNo: student.admissionNo || '—', gender: student.gender || '—',
+        admissionNo: (student.admissionNumber || student.admissionNo) || '—', gender: student.gender || '—',
         curriculum: student.curriculum || '—', yearGrade: student.gradeLevel || '—',
         programme: student.programme || '—',
         classTeacher: [student.classTeacherId?.firstName, student.classTeacherId?.lastName].filter(Boolean).join(' ') || '—',
@@ -160,7 +163,7 @@ router.get('/results.csv', auth, DEAN, async (req, res) => {
     const { academicYear, term } = termOf(req.query)
     const tStart = new Date(req.query.from), tEnd = new Date(req.query.to)
     if (isNaN(tStart) || isNaN(tEnd)) return res.status(400).json({ success: false, message: 'Enter the term dates.' })
-    const students = await User.find(studentFilter(req.query)).select('firstName lastName admissionNo gradeLevel curriculum deliveryMode').sort({ firstName: 1, lastName: 1 }).limit(300).lean()
+    const students = await User.find(studentFilter(req.query)).select('firstName lastName admissionNo admissionNumber gradeLevel curriculum deliveryMode').sort({ firstName: 1, lastName: 1 }).limit(300).lean()
     const reports = await Report.find({ studentId: { $in: students.map(s => s._id) }, academicYear, term }).select('studentId status').lean()
     const status = new Map(reports.map(r => [String(r.studentId), r.status]))
     const rows = [['Student', 'Admission no', 'Grade', 'Curriculum', 'Mode', 'Subject', 'Weekly tests', 'Weekly average %', 'End of term %', 'Final %', 'Grade awarded', 'Report']]
@@ -172,7 +175,7 @@ router.get('/results.csv', auth, DEAN, async (req, res) => {
         const name = [s.firstName, s.lastName].filter(Boolean).join(' ')
         const rep = status.get(String(s._id)) || 'not created'
         for (const [subject, r] of Object.entries(scores[k])) {
-          rows.push([name, s.admissionNo || '', s.gradeLevel || '', s.curriculum || '', s.deliveryMode || '', subject,
+          rows.push([name, (s.admissionNumber || s.admissionNo) || '', s.gradeLevel || '', s.curriculum || '', s.deliveryMode || '', subject,
             r.weekly.filter(w => w.pct != null).length, r.weeklyAverage ?? '', r.endTerm ?? '', r.finalScore ?? '',
             r.finalScore != null ? gradeFor(s.curriculum, r.finalScore, s.gradeLevel) : '', rep])
         }

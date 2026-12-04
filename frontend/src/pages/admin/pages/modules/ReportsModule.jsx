@@ -271,7 +271,7 @@ function ReportGenerator({ toast, onBack, onSaved }) {
             <select value={f.studentId} onChange={e=>set('studentId',e.target.value)} style={inp}>
               <option value="">Select student...</option>
               {students.map(s => (
-                <option key={s._id} value={s._id}>{s.firstName} {s.lastName} {s.admissionNo?'('+s.admissionNo+')':''}</option>
+                <option key={s._id} value={s._id}>{s.firstName} {s.lastName} {(s.admissionNumber||s.admissionNo)?'('+(s.admissionNumber||s.admissionNo)+')':''}</option>
               ))}
             </select>
           </div>
