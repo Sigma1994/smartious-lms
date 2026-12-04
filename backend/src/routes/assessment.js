@@ -726,10 +726,13 @@ function buildAcceptedText(r, invoice) {
 // ═══════════════════════════════════════════════════════════
 router.get('/requests', auth, requireRole('admin', 'sales', 'ops_manager'), async (req, res) => {
   try {
-    const { status, search, page = 1, limit = 25 } = req.query;
+    const { status, outcome, search, page = 1, limit = 25 } = req.query;
     const filter = {};
 
     if (status && status !== 'all') filter.status = status;
+    // Outcome: enrolled, waiting, pulled_out, or 'none' for not yet marked.
+    if (outcome === 'none') filter.outcome = { $in: ['', null] };
+    else if (['enrolled', 'waiting', 'pulled_out'].includes(outcome)) filter.outcome = outcome;
 
     if (search && String(search).trim()) {
       const term = String(search).trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -747,7 +750,7 @@ router.get('/requests', auth, requireRole('admin', 'sales', 'ops_manager'), asyn
     const limitNum = Math.min(100, Math.max(1, parseInt(limit, 10) || 25));
     const skip     = (pageNum - 1) * limitNum;
 
-    const [requests, total, statusCounts] = await Promise.all([
+    const [requests, total, statusCounts, outcomeRows] = await Promise.all([
       AssessmentRequest.find(filter)
         .sort({ createdAt: -1 })
         .skip(skip)
@@ -758,7 +761,12 @@ router.get('/requests', auth, requireRole('admin', 'sales', 'ops_manager'), asyn
       AssessmentRequest.aggregate([
         { $group: { _id: '$status', count: { $sum: 1 } } },
       ]),
+      AssessmentRequest.aggregate([
+        { $group: { _id: { $ifNull: ['$outcome', ''] }, count: { $sum: 1 } } },
+      ]),
     ]);
+    const outcomeCounts = { enrolled: 0, waiting: 0, pulled_out: 0, none: 0 };
+    outcomeRows.forEach(c => { outcomeCounts[c._id || 'none'] = (outcomeCounts[c._id || 'none'] || 0) + c.count; });
 
     const counts = { awaiting_review: 0, info_requested: 0, accepted: 0, declined: 0, payment_pending: 0, payment_received: 0, withdrawn: 0 };
     statusCounts.forEach(c => { if (c._id in counts) counts[c._id] = c.count; });
@@ -772,6 +780,7 @@ router.get('/requests', auth, requireRole('admin', 'sales', 'ops_manager'), asyn
         limit: limitNum,
         totalPages: Math.ceil(total / limitNum),
         counts,
+        outcomeCounts,
       },
     });
   } catch (err) {
@@ -1082,6 +1091,77 @@ router.post('/requests/:id/resend-acceptance', auth, requireRole('admin', 'ops_m
 });
 
 // ═══════════════════════════════════════════════════════════════
+// PATCH /api/assessment/requests/:id/outcome
+//   { outcome: 'enrolled' | 'waiting' | 'pulled_out' | '', note?, feePaid?, feeMethod? }
+// Staff mark what became of a request, whatever its payment status.
+//   enrolled    follow-ups stop. With feePaid, the assessment invoice is
+//               marked paid (for a family that paid in cash, say) and the
+//               receipt is sent.
+//   waiting     follow-ups pause until the mark is cleared.
+//   pulled_out  the unpaid invoice is removed and the request is closed,
+//               as when the family uses the link in the follow-up email.
+//   ''          clears the mark; follow-ups resume on an unpaid invoice.
+// ═══════════════════════════════════════════════════════════════
+const { publicPage, esc: escPage } = require('../lib/publicPage');
+const { readWithdrawToken, isAssessmentInvoice } = require('../lib/assessmentFollowUp');
+const WithdrawInvoice = require('../models/Invoice');
+const { sendReminder } = require('../lib/invoiceReminders');
+const { markInvoicePaid: markPaid } = require('../lib/markInvoicePaid');
+
+const OUTCOME_STOP = { enrolled: 'The student enrolled: follow-ups stopped', waiting: 'The family is waiting for the right time: follow-ups paused' };
+router.patch('/requests/:id/outcome', auth, requireRole('admin', 'ops_manager', 'sales'), async (req, res) => {
+  try {
+    const outcome = String(req.body?.outcome || '');
+    if (!['', 'enrolled', 'waiting', 'pulled_out'].includes(outcome)) return res.status(400).json({ success: false, message: 'Unknown outcome.' });
+    const note = String(req.body?.note || '').trim().slice(0, 500);
+    const doc = await AssessmentRequest.findById(req.params.id);
+    if (!doc) return res.status(404).json({ success: false, message: 'Request not found.' });
+
+    const Invoice = WithdrawInvoice;
+    const inv = doc.invoiceId ? await Invoice.findById(doc.invoiceId) : null;
+    const unpaid = !!inv && inv.status !== 'paid' && inv.status !== 'cancelled' && Number(inv.totalDue || 0) - Number(inv.paidAmount || 0) > 0;
+    const who = [req.user?.firstName, req.user?.lastName].filter(Boolean).join(' ') || req.user?.email || 'staff';
+    const said = [];
+
+    if (outcome === 'enrolled' && unpaid && req.body?.feePaid) {
+      const method = String(req.body?.feeMethod || 'Cash').trim().slice(0, 60) || 'Cash';
+      await markPaid(inv._id, { paidAmount: Number(inv.totalDue || 0), paidAt: new Date(), note: `${method}, recorded when the student was marked enrolled by ${who}`, source: 'manual', actorId: req.user?._id || null });
+      if (doc.status === 'payment_pending' || doc.status === 'accepted') doc.status = 'payment_received';
+      if (!doc.paidAt) doc.paidAt = new Date();
+      said.push(`Invoice ${inv.invoiceNo} marked paid (${method}).`);
+    } else if ((outcome === 'enrolled' || outcome === 'waiting') && unpaid) {
+      await Invoice.updateOne({ _id: inv._id }, { $set: { autoRemind: false, remindersStoppedAt: new Date(), remindersStoppedReason: OUTCOME_STOP[outcome] } });
+      said.push(outcome === 'waiting' ? 'Follow-ups are paused.' : `Follow-ups stopped. Invoice ${inv.invoiceNo} is still unpaid.`);
+    } else if (outcome === 'pulled_out' && unpaid) {
+      if (Number(inv.paidAmount || 0) > 0) {
+        await Invoice.updateOne({ _id: inv._id }, { $set: { autoRemind: false, remindersStoppedAt: new Date(), remindersStoppedReason: 'The family pulled out: follow-ups stopped' } });
+        said.push(`Invoice ${inv.invoiceNo} has a payment on it, so it was kept. Follow-ups stopped.`);
+      } else {
+        await Invoice.deleteOne({ _id: inv._id });
+        console.log(`[assessment] invoice ${inv.invoiceNo} removed: ${doc.requestRef} marked pulled out by ${who} at ${new Date().toISOString()}`);
+        doc.invoiceId = null;
+        doc.status = 'withdrawn';
+        said.push(`Invoice ${inv.invoiceNo} removed.`);
+      }
+    } else if (outcome === '' && unpaid && inv.autoRemind === false && /follow-ups (stopped|paused)$/.test(String(inv.remindersStoppedReason || ''))) {
+      await Invoice.updateOne({ _id: inv._id }, { $set: { autoRemind: true, followUpRestartedAt: new Date(), remindersStoppedAt: null, remindersStoppedReason: '' } });
+      said.push('Follow-ups resumed.');
+    }
+
+    doc.outcome = outcome;
+    doc.outcomeAt = outcome ? new Date() : null;
+    doc.outcomeBy = outcome ? (req.user?._id || null) : null;
+    doc.outcomeNote = outcome ? note : '';
+    await doc.save();
+    const label = { enrolled: 'Marked enrolled.', waiting: 'Marked waiting for the right time.', pulled_out: 'Marked pulled out.', '': 'Outcome cleared.' }[outcome];
+    return res.json({ success: true, message: [label, ...said].join(' '), data: { request: doc.toObject() } });
+  } catch (e) {
+    console.error('[assessment/outcome]', e);
+    return res.status(500).json({ success: false, message: e.message });
+  }
+});
+
+// ═══════════════════════════════════════════════════════════════
 // POST /api/assessment/follow-ups  { send?: true }
 // Follow up every assessment that was accepted and invoiced but not yet
 // paid, with the current follow-up email. Without `send` it only reports
@@ -1091,14 +1171,10 @@ router.post('/requests/:id/resend-acceptance', auth, requireRole('admin', 'ops_m
 // stopped them. Sending runs in the background; admissions is emailed a
 // summary when it finishes.
 // ═══════════════════════════════════════════════════════════════
-const { publicPage, esc: escPage } = require('../lib/publicPage');
-const { readWithdrawToken, isAssessmentInvoice } = require('../lib/assessmentFollowUp');
-const WithdrawInvoice = require('../models/Invoice');
-const { sendReminder } = require('../lib/invoiceReminders');
-
 let followUpRunning = false;
 async function pendingAssessmentInvoices() {
-  const requests = await AssessmentRequest.find({ status: 'payment_pending', invoiceId: { $ne: null } })
+  // Families already marked enrolled, waiting or pulled out are left alone.
+  const requests = await AssessmentRequest.find({ status: 'payment_pending', invoiceId: { $ne: null }, outcome: { $in: ['', null] } })
     .select('requestRef studentFirstName studentLastName parent1FirstName parent1LastName parent1Email invoiceId invoiceNo').lean();
   const out = { ready: [], skipped: [] };
   for (const r of requests) {
@@ -1202,7 +1278,7 @@ router.get('/withdraw/:token', async (req, res) => {
     if (request) {
       const note = `${new Date().toISOString().slice(0, 10)}: the family withdrew through the follow-up email. Invoice ${invoiceNo} removed.`;
       await AssessmentRequest.updateOne({ _id: request._id }, {
-        $set: { status: 'withdrawn', invoiceId: null, internalNotes: [String(request.internalNotes || '').trim(), note].filter(Boolean).join('\n').slice(0, 5000) },
+        $set: { status: 'withdrawn', outcome: 'pulled_out', outcomeAt: new Date(), outcomeNote: 'Through the follow-up email', invoiceId: null, internalNotes: [String(request.internalNotes || '').trim(), note].filter(Boolean).join('\n').slice(0, 5000) },
       });
     }
     // Tell admissions, without holding up the family's page.

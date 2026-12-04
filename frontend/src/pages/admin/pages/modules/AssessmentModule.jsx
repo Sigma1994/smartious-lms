@@ -33,11 +33,25 @@ function AssessmentModule({ refreshKey, toast }) {
   )
 }
 
+// What became of a request, as marked by staff.
+const OUTCOMES = {
+  enrolled:   { label: 'Enrolled',                   bg: '#DCFCE7', fg: '#166534' },
+  waiting:    { label: 'Waiting for the right time', bg: '#FEF3C7', fg: '#92400E' },
+  pulled_out: { label: 'Pulled out',                 bg: '#F3F4F6', fg: '#4B5563' },
+}
+function OutcomeBadge({ outcome }) {
+  const o = OUTCOMES[outcome]
+  if (!o) return <span style={{ fontSize: 11.5, color: '#9A9A9A' }}>Not marked</span>
+  return <span style={{ display: 'inline-block', padding: '3px 10px', borderRadius: 99, background: o.bg, color: o.fg, fontSize: 11, fontWeight: 700, whiteSpace: 'nowrap' }}>{o.label}</span>
+}
+
 function AssessmentRequestsList({ refreshKey, toast, onOpen }) {
   const [requests, setRequests] = useState([])
   const [counts, setCounts]     = useState({ awaiting_review: 0, info_requested: 0, payment_pending: 0, payment_received: 0, accepted: 0, declined: 0, withdrawn: 0 })
   const [loading, setLoading]   = useState(true)
   const [statusF, setStatusF]   = useState('all')
+  const [outcomeF, setOutcomeF] = useState('all')
+  const [outcomeCounts, setOutcomeCounts] = useState({ enrolled: 0, waiting: 0, pulled_out: 0, none: 0 })
   const [search, setSearch]     = useState('')
   const [page, setPage]         = useState(1)
   const [totalPages, setTotalPages] = useState(1)
@@ -46,20 +60,22 @@ function AssessmentRequestsList({ refreshKey, toast, onOpen }) {
     setLoading(true)
     const params = { page, limit: 25 }
     if (statusF !== 'all') params.status = statusF
+    if (outcomeF !== 'all') params.outcome = outcomeF
     if (search.trim()) params.search = search.trim()
 
     api.get('/assessment/requests', { params })
       .then(r => {
         setRequests(r.data?.data?.requests || [])
         setCounts(r.data?.data?.counts || {})
+        setOutcomeCounts(r.data?.data?.outcomeCounts || {})
         setTotalPages(r.data?.data?.totalPages || 1)
       })
       .catch(() => toast?.error?.('Failed to load assessment requests.'))
       .finally(() => setLoading(false))
-  }, [statusF, search, page, toast])
+  }, [statusF, outcomeF, search, page, toast])
 
   useEffect(() => { load() }, [load, refreshKey])
-  useEffect(() => { setPage(1) }, [statusF, search])
+  useEffect(() => { setPage(1) }, [statusF, outcomeF, search])
 
   // Follow up every accepted-but-unpaid assessment with the current email.
   // First a look at who would be written to, then a confirmation.
@@ -138,6 +154,22 @@ function AssessmentRequestsList({ refreshKey, toast, onOpen }) {
         ))}
       </div>
 
+      {/* Outcome filter: what became of the family, whatever the paperwork says */}
+      <div style={{ display: 'flex', gap: 6, marginBottom: 16, flexWrap: 'wrap', alignItems: 'center' }}>
+        <span style={{ fontSize: 11.5, fontWeight: 700, color: TOKENS.s500, letterSpacing: '.06em', textTransform: 'uppercase', marginRight: 4 }}>Outcome</span>
+        {[['all', 'All'], ['enrolled', 'Enrolled'], ['waiting', 'Waiting for the right time'], ['pulled_out', 'Pulled out'], ['none', 'Not marked']].map(([k, l]) => (
+          <button key={k} onClick={() => setOutcomeF(k)}
+            style={{
+              padding: '6px 12px', borderRadius: 99, fontSize: 12, fontWeight: 700, cursor: 'pointer',
+              border: '1.5px solid ' + (outcomeF === k ? (OUTCOMES[k]?.fg || TOKENS.crimson) : (TOKENS.line || '#E8E2D6')),
+              background: outcomeF === k ? (OUTCOMES[k]?.bg || '#fff') : '#fff',
+              color: outcomeF === k ? (OUTCOMES[k]?.fg || TOKENS.crimson) : TOKENS.s700,
+            }}>
+            {l}{k !== 'all' ? ' ' + (outcomeCounts[k] || 0) : ''}
+          </button>
+        ))}
+      </div>
+
       {/* Search, and the follow-up for everyone still to pay */}
       <div style={{ marginBottom: 16, display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
         <input value={search} onChange={e => setSearch(e.target.value)}
@@ -164,7 +196,7 @@ function AssessmentRequestsList({ refreshKey, toast, onOpen }) {
           <div style={{ padding: 40, textAlign: 'center' }}>
             <div style={{ fontSize: 14, fontWeight: 700, color: TOKENS.s900, marginBottom: 4 }}>No requests found</div>
             <div style={{ fontSize: 12.5, color: TOKENS.s500 }}>
-              {search || statusF !== 'all' ? 'Try adjusting your filters.' : 'New assessment requests will appear here.'}
+              {search || statusF !== 'all' || outcomeF !== 'all' ? 'Try adjusting your filters.' : 'New assessment requests will appear here.'}
             </div>
           </div>
         ) : (
@@ -178,6 +210,7 @@ function AssessmentRequestsList({ refreshKey, toast, onOpen }) {
                 <th style={{ padding: '10px 16px', textAlign: 'left' }}>Curriculum</th>
                 <th style={{ padding: '10px 16px', textAlign: 'left' }}>Submitted</th>
                 <th style={{ padding: '10px 16px', textAlign: 'left' }}>Status</th>
+                <th style={{ padding: '10px 16px', textAlign: 'left' }}>Outcome</th>
               </tr>
             </thead>
             <tbody>
@@ -205,6 +238,7 @@ function AssessmentRequestsList({ refreshKey, toast, onOpen }) {
                     {new Date(r.createdAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}
                   </td>
                   <td style={{ padding: '12px 16px' }}>{statusBadge(r.status)}</td>
+                  <td style={{ padding: '12px 16px' }}><OutcomeBadge outcome={r.outcome}/></td>
                 </tr>
               ))}
             </tbody>
@@ -242,6 +276,32 @@ function AssessmentRequestDetail({ id, toast, onBack }) {
   const [actionPanel, setActionPanel] = useState(null) // 'info_requested' | 'declined' | null
   const [actionMessage, setActionMessage] = useState('')
   const [submittingAction, setSubmittingAction] = useState(false)
+  const [outcomeNote, setOutcomeNote] = useState('')
+  const [savingOutcome, setSavingOutcome] = useState(false)
+
+  const markOutcome = async (outcome) => {
+    const body = { outcome, note: outcomeNote.trim() }
+    const unpaidInvoice = req?.invoiceNo && !['payment_received', 'withdrawn'].includes(req?.status)
+    if (outcome === 'enrolled' && unpaidInvoice) {
+      // A family can enrol having paid the assessment fee another way.
+      body.feePaid = window.confirm(`Has the assessment fee on invoice ${req.invoiceNo} been paid, for example in cash?\n\nOK: mark the invoice paid and send the receipt.\nCancel: leave the invoice unpaid.`)
+      if (body.feePaid) {
+        const m = window.prompt('How was it paid?', 'Cash')
+        if (m === null) return
+        body.feeMethod = m.trim() || 'Cash'
+      }
+    }
+    if (outcome === 'pulled_out' && unpaidInvoice && !window.confirm(`Mark this family as pulled out?\n\nInvoice ${req.invoiceNo} will be removed and follow-ups will stop.`)) return
+    setSavingOutcome(true)
+    try {
+      const r = await api.patch('/assessment/requests/' + id + '/outcome', body)
+      toast?.ok?.(r.data?.message || 'Saved.')
+      setOutcomeNote('')
+      load()
+    } catch (e) {
+      toast?.error?.(e?.response?.data?.message || 'Could not save the outcome.')
+    } finally { setSavingOutcome(false) }
+  }
 
   const load = useCallback(() => {
     setLoading(true)
@@ -519,6 +579,34 @@ function AssessmentRequestDetail({ id, toast, onBack }) {
                 </button>
               </div>
             )}
+          </div>
+
+          <div className="card" style={{ padding: 20, marginBottom: 16 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 6, flexWrap: 'wrap' }}>
+              <div style={{ fontSize: 12, fontWeight: 700, color: TOKENS.s900 }}>Outcome</div>
+              <OutcomeBadge outcome={req.outcome}/>
+            </div>
+            <div style={{ fontSize: 12, color: TOKENS.s500, lineHeight: 1.5, marginBottom: 12 }}>
+              {req.outcome
+                ? `Marked ${req.outcomeAt ? new Date(req.outcomeAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : ''}${req.outcomeNote ? ': ' + req.outcomeNote : '.'}`
+                : 'What became of this family? Mark it whatever the payment status, for example when a family enrols after paying in cash.'}
+            </div>
+            <input value={outcomeNote} onChange={e => setOutcomeNote(e.target.value)} placeholder="Optional note, e.g. starting in January"
+              style={{ width: '100%', boxSizing: 'border-box', padding: '8px 11px', borderRadius: 8, border: '1.5px solid ' + (TOKENS.line || '#E8E2D6'), fontSize: 12.5, marginBottom: 10 }}/>
+            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+              {Object.entries(OUTCOMES).map(([k, o]) => (
+                <button key={k} onClick={() => markOutcome(k)} disabled={savingOutcome || req.outcome === k}
+                  style={{
+                    padding: '8px 12px', borderRadius: 8, fontSize: 12, fontWeight: 700,
+                    border: '1.5px solid ' + o.fg, background: req.outcome === k ? o.bg : '#fff', color: o.fg,
+                    cursor: savingOutcome || req.outcome === k ? 'default' : 'pointer', opacity: savingOutcome ? .6 : 1,
+                  }}>{o.label}</button>
+              ))}
+              {req.outcome && (
+                <button onClick={() => markOutcome('')} disabled={savingOutcome}
+                  style={{ padding: '8px 12px', borderRadius: 8, fontSize: 12, fontWeight: 700, border: '1.5px solid ' + (TOKENS.line || '#E8E2D6'), background: '#fff', color: TOKENS.s700, cursor: 'pointer' }}>Clear</button>
+              )}
+            </div>
           </div>
 
           <div className="card" style={{ padding: 20 }}>
