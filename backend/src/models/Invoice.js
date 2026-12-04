@@ -63,6 +63,9 @@ const invoiceSchema = new mongoose.Schema({
   // What the invoice is for, where that changes how it is followed up:
   // 'assessment' for the fee offered when an assessment request is accepted.
   purpose: { type: String, default: '' },
+  // When staff restarted the follow-ups on an assessment invoice (the
+  // 45-day long stop is then counted from here, not from the issue date).
+  followUpRestartedAt: { type: Date, default: null },
   programmeLabel: { type: String, default: '' },  // e.g. "HOME TUITION PROGRAMME · 13 July – 21 August 2026 (6 weeks)"
 
   // ── Line items ────────────────────────────────────────────

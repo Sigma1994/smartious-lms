@@ -61,6 +61,28 @@ function AssessmentRequestsList({ refreshKey, toast, onOpen }) {
   useEffect(() => { load() }, [load, refreshKey])
   useEffect(() => { setPage(1) }, [statusF, search])
 
+  // Follow up every accepted-but-unpaid assessment with the current email.
+  // First a look at who would be written to, then a confirmation.
+  const [following, setFollowing] = useState(false)
+  const followUpAll = async () => {
+    setFollowing(true)
+    try {
+      const look = await api.post('/assessment/follow-ups', {})
+      const { ready = [], skipped = [] } = look.data?.data || {}
+      if (!ready.length) { toast?.ok?.('No unpaid assessment invoices to follow up.' + (skipped.length ? ` ${skipped.length} left out (paid, cancelled or no invoice).` : '')); return }
+      const names = ready.slice(0, 12).map(r => `  ${r.student}  (${r.email || 'no email'})`).join('\n')
+      const ok = window.confirm(
+        `Send the assessment follow-up email to ${ready.length} famil${ready.length === 1 ? 'y' : 'ies'} now?\n\n${names}${ready.length > 12 ? `\n  and ${ready.length - 12} more` : ''}\n\n` +
+        'Each will then hear from us every two days until they pay or tell us they are no longer going ahead.' +
+        (skipped.length ? `\n\n${skipped.length} left out (already paid, cancelled or no invoice).` : ''))
+      if (!ok) return
+      const go = await api.post('/assessment/follow-ups', { send: true })
+      toast?.ok?.(go.data?.message || 'Follow-ups are being sent.')
+    } catch (e) {
+      toast?.error?.(e?.response?.data?.message || 'Could not send the follow-ups.')
+    } finally { setFollowing(false) }
+  }
+
   const STATUS_TABS = [
     { id: 'all',              label: 'All' },
     { id: 'awaiting_review',  label: 'Awaiting Review',  count: counts.awaiting_review },
@@ -116,15 +138,20 @@ function AssessmentRequestsList({ refreshKey, toast, onOpen }) {
         ))}
       </div>
 
-      {/* Search */}
-      <div style={{ marginBottom: 16, maxWidth: 380 }}>
+      {/* Search, and the follow-up for everyone still to pay */}
+      <div style={{ marginBottom: 16, display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
         <input value={search} onChange={e => setSearch(e.target.value)}
           placeholder="Search by student, parent, email or reference..."
           style={{
-            width: '100%', boxSizing: 'border-box', padding: '9px 13px',
+            flex: '1 1 260px', maxWidth: 380, boxSizing: 'border-box', padding: '9px 13px',
             borderRadius: 8, border: '1.5px solid ' + (TOKENS.line || '#E8E2D6'),
             fontSize: 13, background: TOKENS.cream,
           }}/>
+        <button onClick={followUpAll} disabled={following}
+          title="Email the assessment follow-up to every family that was accepted and invoiced but has not paid"
+          style={{ background: '#fff', color: TOKENS.crimson, border: '1.5px solid ' + TOKENS.crimson, padding: '9px 14px', borderRadius: 8, fontSize: 12.5, fontWeight: 700, cursor: following ? 'wait' : 'pointer', opacity: following ? .6 : 1 }}>
+          {following ? 'Checking...' : 'Follow up unpaid assessments'}
+        </button>
       </div>
 
       {/* Table */}

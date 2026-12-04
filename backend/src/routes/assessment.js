@@ -1082,16 +1082,97 @@ router.post('/requests/:id/resend-acceptance', auth, requireRole('admin', 'ops_m
 });
 
 // ═══════════════════════════════════════════════════════════════
+// POST /api/assessment/follow-ups  { send?: true }
+// Follow up every assessment that was accepted and invoiced but not yet
+// paid, with the current follow-up email. Without `send` it only reports
+// who would be written to. With it, each family is emailed now, their
+// invoice is marked as an assessment invoice, and the two-day follow-ups
+// are switched (back) on, including where the old three-week rule had
+// stopped them. Sending runs in the background; admissions is emailed a
+// summary when it finishes.
+// ═══════════════════════════════════════════════════════════════
+const { publicPage, esc: escPage } = require('../lib/publicPage');
+const { readWithdrawToken, isAssessmentInvoice } = require('../lib/assessmentFollowUp');
+const WithdrawInvoice = require('../models/Invoice');
+const { sendReminder } = require('../lib/invoiceReminders');
+
+let followUpRunning = false;
+async function pendingAssessmentInvoices() {
+  const requests = await AssessmentRequest.find({ status: 'payment_pending', invoiceId: { $ne: null } })
+    .select('requestRef studentFirstName studentLastName parent1FirstName parent1LastName parent1Email invoiceId invoiceNo').lean();
+  const out = { ready: [], skipped: [] };
+  for (const r of requests) {
+    const inv = await WithdrawInvoice.findById(r.invoiceId);
+    const who = `${r.studentFirstName || ''} ${r.studentLastName || ''}`.trim();
+    const balance = inv ? Number(inv.totalDue || 0) - Number(inv.paidAmount || 0) : 0;
+    const why = !inv ? 'invoice not found' : inv.status === 'paid' || balance <= 0 ? 'already paid' : inv.status === 'cancelled' ? 'invoice cancelled' : inv.status === 'draft' ? 'invoice is a draft' : '';
+    if (why) out.skipped.push({ requestRef: r.requestRef, student: who, invoiceNo: r.invoiceNo, reason: why });
+    else out.ready.push({ request: r, inv, student: who });
+  }
+  return out;
+}
+
+router.post('/follow-ups', auth, requireRole('admin', 'ops_manager', 'sales'), async (req, res) => {
+  try {
+    const { ready, skipped } = await pendingAssessmentInvoices();
+    const list = ready.map(x => ({
+      requestRef: x.request.requestRef, student: x.student, invoiceNo: x.inv.invoiceNo,
+      parent: `${x.request.parent1FirstName || ''} ${x.request.parent1LastName || ''}`.trim(), email: x.inv.billedToEmail || x.request.parent1Email || '',
+      issued: x.inv.createdAt, lastFollowUp: x.inv.lastReminderAt || null, followUpsOff: x.inv.autoRemind === false,
+    }));
+    if (!req.body?.send) return res.json({ success: true, data: { ready: list, skipped } });
+    if (followUpRunning) return res.status(409).json({ success: false, message: 'A follow-up run is already in progress. You will get its summary by email.' });
+    if (!list.length) return res.json({ success: true, message: 'No unpaid assessment invoices to follow up.', data: { started: 0, skipped } });
+
+    followUpRunning = true;
+    const by = req.user?._id || null;
+    ;(async () => {
+      const sent = [], failed = [];
+      for (const x of ready) {
+        try {
+          const inv = x.inv;
+          inv.purpose = 'assessment';
+          inv.autoRemind = true;
+          inv.followUpRestartedAt = new Date();
+          if (inv.status === 'overdue') inv.status = 'sent';   // nothing is owed on an assessment not yet taken
+          await sendReminder(inv, { kind: 'assessment', sentBy: by, automatic: false, note: 'Follow-up sent to all booked assessments' });
+          sent.push(`${x.student} (${inv.invoiceNo})`);
+        } catch (e) {
+          failed.push(`${x.student} (${x.inv.invoiceNo}): ${e.message}`);
+          console.error('[assessment/follow-ups]', x.inv.invoiceNo, e.message);
+        }
+        await new Promise(r => setTimeout(r, 500));   // gentle on the mail server
+      }
+      followUpRunning = false;
+      console.log(`[assessment/follow-ups] sent=${sent.length} failed=${failed.length} skipped=${skipped.length}`);
+      try {
+        const t = getTransporter();
+        if (t) await t.sendMail({
+          from: process.env.EMAIL_FROM || 'Smartious Homeschool <hello@smartioushomeschool.com>',
+          to: ADMIN_NOTIFY_EMAIL,
+          subject: `Assessment follow-ups sent: ${sent.length} of ${ready.length}`,
+          text: `Follow-ups sent (${sent.length}):\n${sent.join('\n') || 'none'}\n\n` +
+            `Could not be sent (${failed.length}):\n${failed.join('\n') || 'none'}\n\n` +
+            `Left out (${skipped.length}):\n${skipped.map(k => `${k.student} (${k.invoiceNo || 'no invoice'}): ${k.reason}`).join('\n') || 'none'}\n\n` +
+            'Each family followed up will now hear from us every two days until they pay or tell us they are no longer going ahead.',
+        });
+      } catch (e) { console.error('[assessment/follow-ups] summary email failed:', e.message); }
+    })().catch(e => { followUpRunning = false; console.error('[assessment/follow-ups]', e); });
+
+    return res.json({ success: true, message: `Sending ${list.length} follow-up${list.length === 1 ? '' : 's'} now. A summary will be emailed to admissions when it finishes.`, data: { started: list.length, skipped } });
+  } catch (e) {
+    console.error('[assessment/follow-ups]', e);
+    return res.status(500).json({ success: false, message: e.message });
+  }
+});
+
+// ═══════════════════════════════════════════════════════════════
 // GET /api/assessment/withdraw/:token   (public, from the follow-up email)
 // The family tells us they are no longer going ahead. The first visit
 // only asks them to confirm, so a mail scanner that opens the link
 // changes nothing. Confirming (?go=1) closes the request, removes the
 // unpaid invoice so no more follow-ups go out, and tells admissions.
 // ═══════════════════════════════════════════════════════════════
-const { publicPage, esc: escPage } = require('../lib/publicPage');
-const { readWithdrawToken, isAssessmentInvoice } = require('../lib/assessmentFollowUp');
-const WithdrawInvoice = require('../models/Invoice');
-
 router.get('/withdraw/:token', async (req, res) => {
   const esc = escPage, Invoice = WithdrawInvoice;
   const DONE = { title: 'Request closed', body: '<h1>Your assessment request is closed.</h1><p>Thank you for letting us know. You will receive no more messages about it.</p><p class="muted">If you change your mind, you are welcome to request an assessment again at any time.</p>' };
