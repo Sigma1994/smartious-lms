@@ -25,6 +25,7 @@ import { HelpRequests } from '../../components/lessons/LessonPlan.jsx'
 import HomeworkEditor from '../../components/lessons/HomeworkEditor.jsx'
 import EndOfLessonOverlay from '../../components/lessons/EndOfLessonOverlay.jsx'
 import { joinClassroom } from '../../lib/joinClassroom.js'
+import BankDetailsForm from '../../components/BankDetailsForm.jsx'
 
 // ──────────────────────────────────────────────────────
 // DESIGN TOKENS — mirrors the admin Dashboard's TOKENS
@@ -13413,6 +13414,7 @@ function EarningsTab({ user, toast }) {
   const STATUS_S = {
     draft:      { bg:'#F3F4F6', fg:'#6B7280', label:'Draft' },
     processing: { bg:'#DBEAFE', fg:'#1E40AF', label:'Processing' },
+    approved:   { bg:'#FEF3C7', fg:'#92400E', label:'Approved, payment on its way' },
     paid:       { bg:'#D1FAE5', fg:'#065F46', label:'Paid' },
   }
   const EXTRA_S = {
@@ -13440,6 +13442,9 @@ function EarningsTab({ user, toast }) {
           + Submit tuition claim
         </button>
       </div>
+
+      {/* The bank account salary is paid into: the teacher keeps it up to date */}
+      <BankDetailsForm endpoint="/payroll/my/bank" title="My bank details for salary" toast={toast} />
 
       {/* Pending claims alert */}
       {pendingExtras.length > 0 && (
@@ -13533,9 +13538,9 @@ function EarningsTab({ user, toast }) {
                 {(
                   <div style={{ padding:'10px 20px', borderTop:'1px solid #E8DDD5', display:'flex', gap:10 }}>
                     <button onClick={()=>openPayslip(r._id)} style={{ background:'#7D1025', color:'#fff', border:'none', padding:'8px 18px', borderRadius:7, fontSize:12.5, fontWeight:700, cursor:'pointer' }}>
-                      {r.status==='paid' ? 'Download / print payslip' : 'View draft payslip'}
+                      {['paid','approved'].includes(r.status) ? 'Download / print payslip' : 'View draft payslip'}
                     </button>
-                    {r.status==='paid'&&<button onClick={()=>downloadPdf(r)} style={{ background:'#fff', color:'#7D1025', border:'1.5px solid #7D1025', padding:'7px 16px', borderRadius:7, fontSize:12.5, fontWeight:700, cursor:'pointer' }}>Download PDF</button>}
+                    {['paid','approved'].includes(r.status)&&<button onClick={()=>downloadPdf(r)} style={{ background:'#fff', color:'#7D1025', border:'1.5px solid #7D1025', padding:'7px 16px', borderRadius:7, fontSize:12.5, fontWeight:700, cursor:'pointer' }}>Download PDF</button>}
                     {r.payslipEmailSentAt&&<span style={{ fontSize:12, color:'#7A6652', alignSelf:'center' }}>PDF emailed {fmtDate(r.payslipEmailSentAt)}</span>}
                   </div>
                 )}

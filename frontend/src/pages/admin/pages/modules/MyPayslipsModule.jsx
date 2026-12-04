@@ -10,6 +10,7 @@ import { useState, useEffect, useCallback } from 'react'
 import { api } from '../../../../context/ctx.jsx'
 import { TOKENS } from '../shared/tokens.js'
 import { PSection } from '../shared/ui.jsx'
+import BankDetailsForm from '../../../../components/BankDetailsForm.jsx'
 
 const CR = TOKENS.crimson
 const LINE = '#E8E2D6'
@@ -24,6 +25,7 @@ const fmtDate = d => d ? new Date(d).toLocaleDateString('en-GB', { day: 'numeric
 const STATUS = {
   draft:      { bg: '#F3F4F6', fg: '#4B5563', label: 'Draft' },
   processing: { bg: '#DBEAFE', fg: '#1E40AF', label: 'Processing' },
+  approved:   { bg: '#FEF3C7', fg: '#92400E', label: 'Approved, payment on its way' },
   paid:       { bg: '#D1FAE5', fg: GREEN,     label: 'Paid' },
 }
 const CLAIM = {
@@ -79,6 +81,8 @@ export default function MyPayslipsModule({ toast }) {
     <>
       <PSection tag="Me" title="My" em="payslips"
         sub="Your monthly salary, approved tuitions and deductions. Figures appear as soon as Finance prepares the month, and stay here for your records." />
+
+      <BankDetailsForm endpoint="/payroll/my/bank" title="My bank details for salary" />
 
       {loading ? <div style={{ padding: 40, textAlign: 'center', color: MUTED, fontSize: 13 }}>Loading your payslips…</div>
       : error ? <div style={{ padding: 24, background: '#FEF2F2', border: '1px solid #FECACA', borderRadius: 12, color: RED, fontSize: 13 }}>{error}</div>
