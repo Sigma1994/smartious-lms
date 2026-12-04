@@ -67,6 +67,17 @@ export default function MarksEntryModule({ toast }) {
   }, [student, from, to, toast])
   useEffect(() => { loadMarks() }, [loadMarks])
 
+  // Every mark behind the report (online and keyed in), with its source.
+  const [trace, setTrace] = useState(null)
+  const loadTrace = useCallback(() => {
+    if (!student) return
+    setTrace(null)
+    api.get('/marks/trace', { params: { studentId: student._id, from, to } })
+      .then(r => setTrace(r.data?.data || { subjects: [], ignored: [] }))
+      .catch(() => setTrace({ subjects: [], ignored: [] }))
+  }, [student, from, to])
+  useEffect(() => { loadTrace() }, [loadTrace, marks])
+
   const loadReport = useCallback(() => {
     if (!student || !validYear) { setReport(null); return }
     setReport(undefined)
@@ -306,6 +317,41 @@ export default function MarksEntryModule({ toast }) {
                 </table>
               )}
               <p style={{ fontSize: 12, color: TOKENS.inkMute, margin: '10px 0 0' }}>Online test results are added automatically when the report is generated; only paper tests need keying in here. Preview builds the report from the latest marks and keeps any comments already on it; add teacher, Dean and Principal comments in Reports.</p>
+            </div>
+
+            <div style={box}>
+              <div style={{ fontWeight: 800, color: TOKENS.ink, fontSize: 15 }}>What the report will show, and where each mark comes from</div>
+              <p style={{ fontSize: 12, color: TOKENS.inkMute, margin: '4px 0 10px' }}>One row per subject, for the term dates above. Online exams count when their date falls in the term; an exam whose title says end of term, final or terminal is the end-of-term mark.</p>
+              {trace === null ? <DOSSpinner /> : !trace.subjects.length ? <p style={{ fontSize: 13, color: TOKENS.inkMute, margin: 0 }}>No marks in these dates yet.</p> : (
+                <div style={{ display: 'grid', gap: 8 }}>
+                  {trace.subjects.map(r => {
+                    const other = (r.names || []).filter(n => n !== r.subject)
+                    const chip = (t, i, dim) => (
+                      <span key={i} title={t.filedUnder ? `Filed under "${t.filedUnder}"` : ''} style={{ display: 'inline-block', border: `1px solid ${TOKENS.line}`, borderRadius: 8, padding: '3px 8px', fontSize: 12, opacity: dim ? .55 : 1, textDecoration: dim ? 'line-through' : 'none' }}>
+                        {t.label}{t.date ? ` · ${fmt(t.date)}` : ''} · <b>{t.pct != null ? t.pct + '%' : 'not sat'}</b> · {t.source === 'keyed' ? 'keyed in' : 'online exam'}
+                      </span>
+                    )
+                    return (
+                      <div key={r.subject} style={{ borderTop: `1px solid ${TOKENS.line}`, paddingTop: 8 }}>
+                        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'baseline' }}>
+                          <b style={{ fontSize: 14, color: TOKENS.ink }}>{r.subject}</b>
+                          <span style={{ fontSize: 12.5, color: TOKENS.inkMute }}>weekly {r.weeklyAverage != null ? r.weeklyAverage + '%' : '—'} · end of term {r.endTerm != null ? r.endTerm + '%' : '—'} · final <b style={{ color: TOKENS.ink }}>{r.finalScore != null ? r.finalScore + '%' : '—'}</b></span>
+                          {!r.enrolled && <span style={{ fontSize: 11.5, fontWeight: 800, color: '#8A5A00', background: '#FFF4DC', borderRadius: 99, padding: '2px 9px' }}>Not on this student's subject list</span>}
+                          {other.length > 0 && <span style={{ fontSize: 11.5, color: TOKENS.inkMute }}>also typed as: {other.join(', ')}</span>}
+                        </div>
+                        <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 6 }}>
+                          {r.weekly.map((t, i) => chip(t, 'w' + i, false))}
+                          {(r.endTermParts || []).map((t, i) => chip({ ...t, label: 'End of term: ' + t.label }, 'e' + i, !t.counted && t.pct != null))}
+                        </div>
+                      </div>
+                    )
+                  })}
+                </div>
+              )}
+              {trace?.ignored?.length > 0 && (
+                <p style={{ fontSize: 12, color: TOKENS.inkMute, margin: '10px 0 0' }}>Left off the report (assigned online but not sat, in a subject this student does not take): {trace.ignored.map(x => `${x.subject}: ${x.label}`).join('; ')}.</p>
+              )}
+              <p style={{ fontSize: 12, color: TOKENS.inkMute, margin: '8px 0 0' }}>A mark with a line through it is not counted: a keyed-in end-of-term mark replaces the online one. To remove a subject that should not be here, delete its keyed-in mark above, or take the student off that online exam. Then press Preview report to rebuild.</p>
             </div>
           </>}
         </div>

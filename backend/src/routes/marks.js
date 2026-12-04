@@ -16,6 +16,7 @@
  *   POST   /api/marks/report                               { studentId, academicYear, term, termStart, termEnd }
  *          builds the draft, or refreshes its scores and attendance (comments kept);
  *          preview and download it at /api/reports/:id/pdf
+ *   GET    /api/marks/trace?studentId&from&to              every mark behind the report, with its source
  *   POST   /api/marks/publish                              { academicYear, term, studentIds } publish drafts, notify parents
  *   GET    /api/marks/results.csv?academicYear&term&from&to&centre&q   end-of-term results, one row per subject
  */
@@ -27,7 +28,7 @@ const MarkEntry = require('../models/MarkEntry')
 const User = require('../models/User')
 const Report = require('../models/Report')
 const { computeTerm, endOfDay } = require('../lib/termResults')
-const { scoresFor } = require('../lib/reportScores')
+const { scoresFor, scoresDetailFor } = require('../lib/reportScores')
 const { gradeFor } = require('../lib/grading')
 
 const DEAN = requireRole('dos', 'admin', 'ops_manager')
@@ -75,6 +76,18 @@ router.get('/report', auth, DEAN, async (req, res) => {
     const report = await Report.findOne({ studentId: req.query.studentId, ...termOf(req.query) }).select(REPORT_FIELDS).lean()
     res.json({ success: true, data: report })
   } catch (e) { res.status(400).json({ success: false, message: e.message }) }
+})
+
+// Where every mark on the report comes from: each test with its name, date,
+// source (online exam or keyed in) and the subject name it was filed under.
+router.get('/trace', auth, DEAN, async (req, res) => {
+  try {
+    if (!mongoose.isValidObjectId(req.query.studentId)) return res.status(400).json({ success: false, message: 'Choose a student.' })
+    const tStart = new Date(req.query.from), tEnd = new Date(req.query.to)
+    if (isNaN(tStart) || isNaN(tEnd)) return res.status(400).json({ success: false, message: 'Enter the term dates.' })
+    const { scores, ignored } = await scoresDetailFor(req.query.studentId, tStart, endOfDay(tEnd))
+    res.json({ success: true, data: { subjects: Object.entries(scores).map(([subject, r]) => ({ subject, ...r })), ignored } })
+  } catch (e) { res.status(500).json({ success: false, message: e.message }) }
 })
 
 router.post('/report', auth, DEAN, async (req, res) => {
