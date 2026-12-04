@@ -121,6 +121,16 @@ router.post('/:id/publish', auth, requireRole('admin','ops_manager','dos','accou
   } catch(e) { return res.status(500).json({ success:false, message:e.message }) }
 })
 
+// Take a published report back to draft so it can be corrected. The student
+// and parents stop seeing it until it is published again.
+router.post('/:id/unpublish', auth, requireRole('admin','ops_manager','dos'), async (req, res) => {
+  try {
+    const report = await Report.findByIdAndUpdate(req.params.id, { $set: { status: 'draft' } }, { new: true })
+    if (!report) return res.status(404).json({ success:false, message:'Report not found.' })
+    return res.json({ success:true, message:'Report returned to draft.', data:{ report } })
+  } catch(e) { return res.status(500).json({ success:false, message:e.message }) }
+})
+
 router.get('/:id', auth, requireRole('admin','ops_manager','dos','accountant','teacher','student','parent'), async (req, res, next) => {
   // Named routes registered below (/preview) must not be read as an id.
   if (!require('mongoose').isValidObjectId(req.params.id)) return next()
