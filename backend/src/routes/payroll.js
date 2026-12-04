@@ -18,6 +18,19 @@
  *   POST   /api/payroll/my/extras            — submit a tuition extra claim
  *   DELETE /api/payroll/my/extras/:extraId   — delete pending claim
  *   GET    /api/payroll/:id/payslip-html     — download my payslip (must be own)
+ *   GET    /api/payroll/my/bank              — my bank account for salary
+ *   PUT    /api/payroll/my/bank              — add or change it
+ *
+ * The flow: Finance prepares a record (draft). The Principal approves it:
+ * the payslip is emailed and the record joins the month's bank schedule,
+ * a signed PDF Finance takes to the bank. Finance then marks it paid, and
+ * the staff member is told the payment has been sent.
+ *   POST   /api/payroll/:id/approve          — Principal
+ *   POST   /api/payroll/approve-month        — Principal, every draft of a month
+ *   POST   /api/payroll/:id/return-to-draft  — Principal, before payment
+ *   GET    /api/payroll/bank-details         — Finance: everyone's bank account
+ *   PUT    /api/payroll/bank-details/:userId — Finance: edit one
+ *   GET    /api/payroll/bank-schedule.pdf    — Finance: the signed schedule
  */
 
 const express  = require('express')
@@ -26,6 +39,8 @@ const nodemailer = require('nodemailer')
 const { auth, requireRole } = require('../middleware/auth')
 const User     = require('../models/User')
 const Payroll  = require('../models/Payroll')
+const { cleanBankDetails, bankDetailProblems, bankDetailsComplete, maskedAccount } = require('../lib/bankDetails')
+const { buildBankSchedulePdfBuffer } = require('../lib/bankSchedulePdf')
 
 
 // Branded payslip PDF. Guarded: if pdfkit is unavailable the payroll run
@@ -35,6 +50,8 @@ try { ({ buildPayslipPdfBuffer } = require('../lib/payslipPdf')) }
 catch (e) { console.error('[payroll] payslip PDF disabled —', e.message) }
 // Salaries are Finance's and the Principal's only.
 const ACCT  = requireRole('admin', 'accountant')
+// Approving a salary for payment is the Principal's alone.
+const PRINCIPAL = requireRole('admin')
 const DOS   = requireRole('admin', 'dos', 'accountant', 'ops_manager')
 // A payslip is read by its owner, Finance and the Principal: nobody else.
 const canReadRecord = (user, record) => ['admin', 'accountant'].includes(user.role) || String(record.teacherId) === String(user._id)
@@ -93,6 +110,87 @@ router.get('/my', auth, async (req, res) => {
       .sort({ periodYear:-1, periodMonth:-1 })
       .lean()
     return ok(res, { records })
+  } catch(e) { return fail(res,500,e.message) }
+})
+
+// ── Bank details ──────────────────────────────────────────
+// Salaries go to bank accounts only. Each member of staff keeps their own
+// account up to date; Finance can correct it. Read by its owner, Finance
+// and the Principal, and by nobody else.
+async function saveBankDetails(userId, input, byName) {
+  const details = cleanBankDetails(input || {})
+  const problems = bankDetailProblems(details)
+  if (problems.length) return { problems }
+  details.updatedAt = new Date()
+  details.updatedByName = byName
+  await User.updateOne({ _id: userId }, { $set: { bankDetails: details } })
+  return { details }
+}
+const nameOf = (u) => [u?.firstName, u?.lastName].filter(Boolean).join(' ') || u?.email || 'staff'
+
+router.get('/my/bank', auth, async (req, res) => {
+  try {
+    if (!isStaff(req.user)) return fail(res,403,'Staff only.')
+    const me = await User.findById(req.user._id).select('+bankDetails').lean()
+    return ok(res, { bankDetails: me?.bankDetails || null, problems: bankDetailProblems(me?.bankDetails) })
+  } catch(e) { return fail(res,500,e.message) }
+})
+
+router.put('/my/bank', auth, async (req, res) => {
+  try {
+    if (!isStaff(req.user)) return fail(res,403,'Staff only.')
+    const out = await saveBankDetails(req.user._id, req.body, nameOf(req.user))
+    if (out.problems) return fail(res,400,out.problems.join(' '))
+    return ok(res, { bankDetails: out.details, problems: [] }, 'Bank details saved. They will be used from the next payroll that is approved.')
+  } catch(e) { return fail(res,500,e.message) }
+})
+
+router.get('/bank-details', auth, ACCT, async (req, res) => {
+  try {
+    const staff = await User.find({ role:{ $in:STAFF_ROLES }, isActive:true })
+      .select('firstName lastName email role +bankDetails').sort({ firstName:1, lastName:1 }).lean()
+    return ok(res, { staff: staff.map(u => ({
+      _id: u._id, name: nameOf(u), email: u.email, roleLabel: roleLabel(u.role),
+      bankDetails: u.bankDetails || null, complete: bankDetailsComplete(u.bankDetails),
+    })) })
+  } catch(e) { return fail(res,500,e.message) }
+})
+
+router.put('/bank-details/:userId', auth, ACCT, async (req, res) => {
+  try {
+    const target = await User.findById(req.params.userId).select('role additionalRoles firstName lastName').lean()
+    if (!target || !isStaff(target)) return fail(res,404,'Staff member not found.')
+    const out = await saveBankDetails(target._id, req.body, nameOf(req.user) + ' (Finance)')
+    if (out.problems) return fail(res,400,out.problems.join(' '))
+    return ok(res, { bankDetails: out.details }, `Bank details saved for ${nameOf(target)}.`)
+  } catch(e) { return fail(res,500,e.message) }
+})
+
+// ── The bank schedule ─────────────────────────────────────
+// The signed document Finance takes to the bank: every salary the
+// Principal has approved for the month, with the account it goes to.
+const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December']
+router.get('/bank-schedule.pdf', auth, ACCT, async (req, res) => {
+  try {
+    const month = parseInt(req.query.month,10), year = parseInt(req.query.year,10)
+    if (!(month >= 1 && month <= 12) || !(year > 2000)) return fail(res,400,'Choose the month and year.')
+    const all = await Payroll.find({ periodMonth:month, periodYear:year }).sort({ teacherName:1 }).lean()
+    const approved = all.filter(r => r.status === 'approved' || r.status === 'paid')
+    if (!approved.length) return fail(res,409,`No salaries for ${MONTHS[month-1]} ${year} have been approved by the Principal yet. The bank schedule is available once they are.`)
+    const missing = approved.filter(r => !bankDetailsComplete(r.bankSnapshot))
+    if (missing.length && !req.query.skipMissing)
+      return res.status(409).json({ success:false, code:'MISSING_BANK_DETAILS', missing: missing.map(r => r.teacherName),
+        message:`${missing.length} approved salar${missing.length===1?'y has':'ies have'} no complete bank details: ${missing.map(r=>r.teacherName).join(', ')}. Add the details and ask the Principal to approve again, or download the schedule without them.` })
+    const records = approved.filter(r => bankDetailsComplete(r.bankSnapshot))
+    if (!records.length) return fail(res,409,'None of the approved salaries has complete bank details yet.')
+    const last = records.reduce((a,r) => (!a || new Date(r.approvedAt) > new Date(a.approvedAt) ? r : a), null)
+    const pdf = await buildBankSchedulePdfBuffer({
+      periodLabel:`${MONTHS[month-1]} ${year}`, reference:`SM-SAL-${year}-${String(month).padStart(2,'0')}`,
+      records, approvedByName:last?.approvedByName || '', approvedAt:last?.approvedAt || new Date(),
+    })
+    res.setHeader('Content-Type','application/pdf')
+    res.setHeader('Content-Disposition',`attachment; filename="Smartious-Salary-Schedule-${year}-${String(month).padStart(2,'0')}.pdf"`)
+    return res.send(pdf)
   } catch(e) { return fail(res,500,e.message) }
 })
 
@@ -180,11 +278,17 @@ router.get('/', auth, ACCT, async (req, res) => {
     const records = await Payroll.find(filter)
       .sort({ periodYear:-1, periodMonth:-1, teacherName:1 })
       .lean()
+    // Whether each can be paid: the account fixed at approval, or the
+    // staff member's current one while the record is still a draft.
+    const people = await User.find({ _id:{ $in:[...new Set(records.map(r=>String(r.teacherId)))] } }).select('+bankDetails').lean()
+    const bankOf = new Map(people.map(u => [String(u._id), u.bankDetails || null]))
+    for (const r of records) r.bankReady = bankDetailsComplete(r.bankSnapshot || bankOf.get(String(r.teacherId)))
 
     const summary = {
       total:     records.length,
       draft:     records.filter(r=>r.status==='draft').length,
       paid:      records.filter(r=>r.status==='paid').length,
+      approved:  records.filter(r=>r.status==='approved').length,
       processing:records.filter(r=>r.status==='processing').length,
       totalGross:records.reduce((s,r)=>s+(r.basicSalary||0),0),
       totalNet:  records.reduce((s,r)=>s+(r.netPay||0),0),
@@ -250,6 +354,7 @@ router.patch('/:id', auth, ACCT, async (req, res) => {
     const record = await Payroll.findById(req.params.id)
     if (!record) return fail(res,404,'Not found.')
     if (record.status==='paid') return fail(res,400,'Cannot edit a paid record.')
+    if (record.status==='approved') return fail(res,400,'This salary has been approved. Ask the Principal to return it to draft before changing it.')
 
     const { basicSalary, currency, deductions, paymentDate, paymentMethod, paymentNote, status } = req.body
     if (basicSalary  !== undefined) record.basicSalary   = parseFloat(basicSalary)||0
@@ -257,7 +362,7 @@ router.patch('/:id', auth, ACCT, async (req, res) => {
     if (paymentDate  !== undefined) record.paymentDate   = paymentDate?new Date(paymentDate):null
     if (paymentMethod!== undefined) record.paymentMethod = paymentMethod
     if (paymentNote  !== undefined) record.paymentNote   = paymentNote
-    if (status       !== undefined && status !== 'paid') record.status = status
+    if (status       !== undefined && ['draft','processing'].includes(status)) record.status = status
     if (deductions   !== undefined) {
       record.deductions = deductions.map(d=>({ label:d.label, amount:parseFloat(d.amount)||0 }))
     }
@@ -271,6 +376,98 @@ router.patch('/:id', auth, ACCT, async (req, res) => {
   } catch(e) { return fail(res,500,e.message) }
 })
 
+// ── Sending a payslip or a payment notice ─────────────────
+// kind 'approved': the payslip, when the Principal approves.
+// kind 'paid':     the notice that the money has been sent to the bank.
+// Never throws; resolves { sent, error }.
+async function sendPayrollEmail(record, kind) {
+  try {
+    const t = getTransporter()
+    if (!t) return { sent:false, error:'Email is not configured on the server.' }
+    if (!record.teacherEmail) return { sent:false, error:'No email address on file for this staff member.' }
+    let attachments = []
+    if (buildPayslipPdfBuffer) {
+      try {
+        const pdf = await buildPayslipPdfBuffer(record.toObject ? record.toObject() : record)
+        const safe = (v) => String(v || '').replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '')
+        attachments = [{ filename:`Payslip-${safe(record.teacherName) || 'payslip'}-${safe(record.periodLabel)}.pdf`, content:pdf, contentType:'application/pdf' }]
+      } catch (pe) { console.error('[payroll] payslip PDF failed:', pe.message) }
+    }
+    await t.sendMail({
+      from:    process.env.EMAIL_FROM || 'Smartious Finance <hello@smartioushomeschool.com>',
+      to:      record.teacherEmail,
+      // Finance keeps a copy, as the record that the staff member was told.
+      bcc:     process.env.PAYROLL_BCC || process.env.FINANCE_EMAIL || undefined,
+      subject: kind === 'paid' ? `Salary paid: ${record.periodLabel} | Smartious Homeschool` : `Your payslip: ${record.periodLabel} | Smartious Homeschool`,
+      html:    kind === 'paid' ? buildPaidNoticeEmail(record) : buildPayslipEmail(record),
+      attachments,
+    })
+    if (kind === 'paid') record.paidNoticeSentAt = new Date(); else record.payslipEmailSentAt = new Date()
+    await record.save()
+    return { sent:true, error:'' }
+  } catch (e) { console.error('[payroll email]', kind, e.message); return { sent:false, error:e.message } }
+}
+
+// ── Approval (the Principal) ──────────────────────────────
+// Fixes the figures and the bank account, and sends the payslip.
+async function approveRecord(record, approver) {
+  const computed = computeNet(record)
+  record.totalDeductions     = computed.totalDeductions
+  record.totalApprovedExtras = computed.totalApprovedExtras
+  record.netPay              = computed.net
+  const person = await User.findById(record.teacherId).select('+bankDetails').lean()
+  record.bankSnapshot   = person?.bankDetails || null
+  record.status         = 'approved'
+  record.approvedBy     = approver._id
+  record.approvedByName = nameOf(approver)
+  record.approvedAt     = new Date()
+  await record.save()
+  const mail = await sendPayrollEmail(record, 'approved')
+  return { record, emailSent:mail.sent, emailError:mail.error, bankReady:bankDetailsComplete(record.bankSnapshot) }
+}
+
+router.post('/approve-month', auth, PRINCIPAL, async (req, res) => {
+  try {
+    const month = parseInt(req.body?.month,10), year = parseInt(req.body?.year,10)
+    if (!(month >= 1 && month <= 12) || !(year > 2000)) return fail(res,400,'Choose the month and year.')
+    const drafts = await Payroll.find({ periodMonth:month, periodYear:year, status:{ $in:['draft','processing'] } })
+    if (!drafts.length) return fail(res,400,`There are no draft salaries for ${MONTHS[month-1]} ${year} to approve.`)
+    let emailed = 0; const noBank = [], noEmail = []
+    for (const r of drafts) {
+      const out = await approveRecord(r, req.user)
+      if (out.emailSent) emailed++; else noEmail.push(r.teacherName)
+      if (!out.bankReady) noBank.push(r.teacherName)
+    }
+    return ok(res, { approved:drafts.length, emailed, noBank, noEmail },
+      `${drafts.length} salar${drafts.length===1?'y':'ies'} approved for ${MONTHS[month-1]} ${year}. ${emailed} payslip${emailed===1?'':'s'} emailed.` +
+      (noBank.length ? ` No complete bank details for: ${noBank.join(', ')}.` : '') +
+      (noEmail.length ? ` Payslip not emailed to: ${noEmail.join(', ')}.` : ''))
+  } catch(e) { return fail(res,500,e.message) }
+})
+
+router.post('/:id/approve', auth, PRINCIPAL, async (req, res) => {
+  try {
+    const record = await Payroll.findById(req.params.id)
+    if (!record) return fail(res,404,'Not found.')
+    if (record.status==='paid') return fail(res,400,'Already paid.')
+    if (record.status==='approved') return fail(res,400,'Already approved.')
+    const out = await approveRecord(record, req.user)
+    return ok(res, out, `Approved.` + (out.emailSent ? ` Payslip emailed to ${record.teacherEmail}.` : ` The payslip was not emailed: ${out.emailError}`) +
+      (out.bankReady ? '' : ' This person has no complete bank details yet, so they are not on the bank schedule.'))
+  } catch(e) { return fail(res,500,e.message) }
+})
+
+router.post('/:id/return-to-draft', auth, PRINCIPAL, async (req, res) => {
+  try {
+    const record = await Payroll.findById(req.params.id)
+    if (!record) return fail(res,404,'Not found.')
+    if (record.status!=='approved') return fail(res,400,'Only an approved salary that has not been paid can be returned to draft.')
+    record.status = 'draft'; record.approvedBy = null; record.approvedByName = ''; record.approvedAt = null; record.bankSnapshot = null
+    await record.save()
+    return ok(res, { record }, 'Returned to draft. It is off the bank schedule until it is approved again.')
+  } catch(e) { return fail(res,500,e.message) }
+})
+
 // ── POST /api/payroll/:id/mark-paid ──────────────────────
 // Accountant: mark payroll as paid + send payslip email
 router.post('/:id/mark-paid', auth, ACCT, async (req, res) => {
@@ -278,6 +475,7 @@ router.post('/:id/mark-paid', auth, ACCT, async (req, res) => {
     const record = await Payroll.findById(req.params.id)
     if (!record) return fail(res,404,'Not found.')
     if (record.status==='paid') return fail(res,400,'Already paid.')
+    if (record.status!=='approved') return fail(res,400,'This salary has not been approved by the Principal yet. It can be marked paid once it is.')
 
     const { paymentDate, paymentMethod, paymentRef, paymentNote } = req.body
     record.status        = 'paid'
@@ -293,57 +491,13 @@ router.post('/:id/mark-paid', auth, ACCT, async (req, res) => {
 
     await record.save()
 
-    // Send payslip email, with the PDF attached
-    let emailSent = false, emailError = ''
-    try {
-      const t = getTransporter()
-      if (!t) emailError = 'Email is not configured on the server.'
-      else if (!record.teacherEmail) emailError = 'No email address on file for this staff member.'
-      else {
-        // Attach the branded payslip PDF so the staff member has a document
-        // to file, not just an email body.
-        let attachments = []
-        if (buildPayslipPdfBuffer) {
-          try {
-            const pdf = await buildPayslipPdfBuffer(record)
-            const safeName = String(record.teacherName || 'payslip')
-              .replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '')
-            const safePeriod = String(record.periodLabel || '')
-              .replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '')
-            attachments = [{
-              filename: `Payslip-${safeName}-${safePeriod}.pdf`,
-              content: pdf,
-              contentType: 'application/pdf',
-            }]
-          } catch (pe) {
-            console.error('[payroll] payslip PDF failed:', pe.message)
-          }
-        }
-
-        // Finance keeps a copy of every payslip released, as the audit
-        // record that the teacher was actually notified.
-        const financeCopy = process.env.PAYROLL_BCC || process.env.FINANCE_EMAIL || ''
-
-        await t.sendMail({
-          from:    process.env.EMAIL_FROM || 'Smartious Finance <hello@smartioushomeschool.com>',
-          to:      record.teacherEmail,
-          bcc:     financeCopy || undefined,
-          subject: `Payslip — ${record.periodLabel} — Smartious Homeschool`,
-          html:    buildPayslipEmail(record),
-          attachments,
-        })
-        record.payslipEmailSentAt = new Date()
-        await record.save()
-        emailSent = true
-        console.log(`[payroll] payslip emailed — ${record.teacherName}, ${record.periodLabel}, ` +
-                    `${attachments.length ? 'PDF attached' : 'no attachment'}` +
-                    `${financeCopy ? ', finance copied' : ''}`)
-      }
-    } catch(e) { emailError = e.message; console.error('[payroll email]', e.message) }
+    // Tell the staff member the money is on its way, payslip attached.
+    const mail = await sendPayrollEmail(record, 'paid')
+    const emailSent = mail.sent, emailError = mail.error
 
     return ok(res, { record, emailSent, emailError },
-      emailSent ? `Payroll marked as paid. PDF payslip emailed to ${record.teacherEmail}.`
-                : `Payroll marked as paid, but the payslip email was not sent: ${emailError} Use "Email PDF" on the Payroll page to try again.`)
+      emailSent ? `Marked as paid. ${record.teacherEmail} has been told the payment was sent and may take up to 3 working days to reflect.`
+                : `Marked as paid, but the payment email was not sent: ${emailError} Use "Email PDF" on the Payroll page to try again.`)
   } catch(e) { return fail(res,500,e.message) }
 })
 
@@ -426,38 +580,11 @@ router.post('/:id/resend-payslip', auth, ACCT, async (req, res) => {
   try {
     const record = await Payroll.findById(req.params.id)
     if (!record) return fail(res, 404, 'Not found.')
-    if (record.status !== 'paid')
-      return fail(res, 400, 'This payroll has not been marked as paid yet.')
-    if (!record.teacherEmail)
-      return fail(res, 400, 'No email address on file for this teacher.')
-
-    const t = getTransporter()
-    if (!t) return fail(res, 503, 'Email is not configured on this server.')
-
-    let attachments = []
-    if (buildPayslipPdfBuffer) {
-      try {
-        const pdf = await buildPayslipPdfBuffer(record)
-        const safeName = String(record.teacherName || 'payslip')
-          .replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '')
-        const safePeriod = String(record.periodLabel || '')
-          .replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '')
-        attachments = [{ filename: `Payslip-${safeName}-${safePeriod}.pdf`, content: pdf, contentType: 'application/pdf' }]
-      } catch (pe) { console.error('[payroll] payslip PDF failed:', pe.message) }
-    }
-
-    await t.sendMail({
-      from:    process.env.EMAIL_FROM || 'Smartious Finance <hello@smartioushomeschool.com>',
-      to:      record.teacherEmail,
-      bcc:     process.env.PAYROLL_BCC || process.env.FINANCE_EMAIL || undefined,
-      subject: `Payslip — ${record.periodLabel} — Smartious Homeschool`,
-      html:    buildPayslipEmail(record),
-      attachments,
-    })
-    record.payslipEmailSentAt = new Date()
-    await record.save()
-
-    return ok(res, { record }, `PDF payslip emailed to ${record.teacherEmail}.`)
+    if (!['approved','paid'].includes(record.status))
+      return fail(res, 400, 'A payslip is sent once the Principal has approved the salary.')
+    const mail = await sendPayrollEmail(record, record.status === 'paid' ? 'paid' : 'approved')
+    if (!mail.sent) return fail(res, 502, 'The email was not sent: ' + mail.error)
+    return ok(res, { record }, `${record.status === 'paid' ? 'Payment notice' : 'Payslip'} emailed to ${record.teacherEmail}.`)
   } catch (e) { return fail(res, 500, e.message) }
 })
 
@@ -467,6 +594,7 @@ router.delete('/:id', auth, ACCT, async (req, res) => {
     const record = await Payroll.findById(req.params.id)
     if (!record) return fail(res,404,'Not found.')
     if (record.status==='paid') return fail(res,400,'Cannot delete a paid record.')
+    if (record.status==='approved') return fail(res,400,'This salary has been approved. Ask the Principal to return it to draft before deleting it.')
     await record.deleteOne()
     return ok(res, {}, 'Deleted.')
   } catch(e) { return fail(res,500,e.message) }
@@ -563,6 +691,69 @@ ${isPaid ? '' : `<div style="background:#FEF3C7;color:#92400E;font-size:12px;fon
 </body></html>`
 }
 
+// The account a salary goes to, as quoted back to its owner: bank and last four characters.
+function bankLine(r) {
+  const b = r.bankSnapshot
+  if (!bankDetailsComplete(b)) return 'No bank details on file yet'
+  return `${b.bankName}, account ${maskedAccount(b)}`
+}
+
+// Sent when Finance marks the salary paid: the money has left for the bank.
+function buildPaidNoticeEmail(r) {
+  const cur = { KES:'KSh ', USD:'$', GBP:'\u00A3', EUR:'\u20AC' }[r.currency] || (r.currency + ' ')
+  const m = n => cur + (Number(n)||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})
+  const d = x => x ? new Date(x).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'}) : '\u2014'
+  const firstName = String(r.teacherName||'').trim().split(/\s+/).filter(w => !/^(mr|mrs|ms|miss|dr|prof)\.?$/i.test(w))[0] || ''
+  const row = (k, v) => `<tr><td style="font-size:12.5px;color:#6B6B6B;padding:4px 0;">${k}</td><td style="font-size:12.5px;color:#1a1a1a;font-weight:600;text-align:right;padding:4px 0;">${v}</td></tr>`
+  return `<!DOCTYPE html><html><head><meta charset="UTF-8"></head>
+<body style="margin:0;padding:0;background:#FDFAF4;font-family:Georgia,'Times New Roman',serif;">
+<table width="100%" cellpadding="0" cellspacing="0" style="padding:32px 16px;background:#FDFAF4;">
+<tr><td align="center">
+<table width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 2px 14px rgba(0,0,0,.07);">
+  <tr><td style="background:linear-gradient(135deg,#065F46,#044734);padding:26px 32px;">
+    <div style="font-size:10.5px;font-weight:700;color:#F0CC5A;letter-spacing:.16em;text-transform:uppercase;margin-bottom:7px;">Salary paid</div>
+    <div style="font-size:22px;font-weight:800;color:#ffffff;">${r.periodLabel || ''}</div>
+  </td></tr>
+  <tr><td style="padding:26px 32px 8px;">
+    <p style="font-size:14.5px;line-height:1.7;color:#2c2c2c;margin:0 0 14px;">Dear ${firstName || r.teacherName || 'colleague'},</p>
+    <p style="font-size:14.5px;line-height:1.7;color:#2c2c2c;margin:0 0 20px;">
+      Your salary for <strong>${r.periodLabel || 'this period'}</strong> has been sent to your bank account.
+    </p>
+    <table width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #ECE4D4;border-radius:9px;overflow:hidden;margin-bottom:18px;">
+      <tr><td style="padding:14px 16px;background:#F0FDF4;">
+        <span style="font-size:11px;color:#065F46;text-transform:uppercase;letter-spacing:.06em;font-weight:700;">Amount sent</span>
+        <span style="float:right;font-size:19px;color:#065F46;font-weight:800;">${m(r.netPay)}</span>
+      </td></tr>
+    </table>
+    <table width="100%" cellpadding="0" cellspacing="0" style="margin-bottom:18px;">
+      ${row('Sent on', d(r.paymentDate))}
+      ${row('Paid into', bankLine(r))}
+      ${r.paymentRef ? row('Reference', r.paymentRef) : ''}
+    </table>
+    <table width="100%" cellpadding="0" cellspacing="0" style="background:#FBF6EA;border-left:3px solid #C9A030;border-radius:4px;margin-bottom:18px;">
+      <tr><td style="padding:12px 15px;"><p style="margin:0;font-size:13px;color:#2c2c2c;line-height:1.6;">
+        <strong>Please allow up to 3 working days</strong> for the money to show in your account${(r.bankSnapshot || {}).transferType === 'swift' ? '. International transfers can take a little longer, and your bank or an intermediary bank may deduct a fee' : ''}.
+      </p></td></tr>
+    </table>
+    ${r.paymentNote ? `<p style="font-size:12.5px;line-height:1.65;color:#2c2c2c;margin:0 0 18px;">${r.paymentNote}</p>` : ''}
+    <p style="font-size:12.5px;line-height:1.65;color:#6B6B6B;margin:0 0 18px;">
+      Your payslip is attached. If the money has not arrived after 3 working days, reply to this email and the finance office will trace the payment with the bank.
+    </p>
+    <p style="font-size:13.5px;line-height:1.65;color:#2c2c2c;margin:0;">
+      Kind regards,<br>
+      <strong style="color:#065F46;font-size:15px;">Innocent Jabuya</strong><br>
+      Head of Finance<br>Smartious Edtech
+    </p>
+  </td></tr>
+  <tr><td style="background:#FDFAF4;padding:16px 32px;border-top:1px solid #ECE4D4;">
+    <p style="font-size:11px;color:#999;margin:0;line-height:1.6;">
+      Smartious Homeschool &amp; eSchool &nbsp;\u00B7&nbsp; Diamond Plaza, Parklands &nbsp;\u00B7&nbsp; Karen West, Nairobi<br>
+      This message is confidential and intended only for the named recipient.
+    </p>
+  </td></tr>
+</table></td></tr></table></body></html>`
+}
+
 function buildPayslipEmail(r) {
   const cur = { KES:'KSh ', USD:'$', GBP:'\u00A3', EUR:'\u20AC' }[r.currency] || (r.currency + ' ')
   const m = n => cur + (Number(n)||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})
@@ -577,14 +768,14 @@ function buildPayslipEmail(r) {
 <table width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 2px 14px rgba(0,0,0,.07);">
 
   <tr><td style="background:linear-gradient(135deg,#065F46,#044734);padding:26px 32px;">
-    <div style="font-size:10.5px;font-weight:700;color:#F0CC5A;letter-spacing:.16em;text-transform:uppercase;margin-bottom:7px;">Payslip released</div>
+    <div style="font-size:10.5px;font-weight:700;color:#F0CC5A;letter-spacing:.16em;text-transform:uppercase;margin-bottom:7px;">Payslip</div>
     <div style="font-size:22px;font-weight:800;color:#ffffff;">${r.periodLabel || ''}</div>
   </td></tr>
 
   <tr><td style="padding:26px 32px 8px;">
     <p style="font-size:14.5px;line-height:1.7;color:#2c2c2c;margin:0 0 14px;">Dear ${firstName || r.teacherName || 'colleague'},</p>
     <p style="font-size:14.5px;line-height:1.7;color:#2c2c2c;margin:0 0 20px;">
-      Your salary for <strong>${r.periodLabel || 'this period'}</strong> has been released. Your payslip is attached to this email as a PDF for your records.
+      Your salary for <strong>${r.periodLabel || 'this period'}</strong> has been approved for payment. Your payslip is attached to this email as a PDF for your records.
     </p>
 
     <table width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #ECE4D4;border-radius:9px;overflow:hidden;margin-bottom:18px;">
@@ -604,17 +795,9 @@ function buildPayslipEmail(r) {
 
     <table width="100%" cellpadding="0" cellspacing="0" style="margin-bottom:18px;">
       <tr>
-        <td style="font-size:12.5px;color:#6B6B6B;padding:3px 0;">Payment date</td>
-        <td style="font-size:12.5px;color:#1a1a1a;font-weight:600;text-align:right;padding:3px 0;">${d(r.paymentDate)}</td>
+        <td style="font-size:12.5px;color:#6B6B6B;padding:3px 0;">Paid into</td>
+        <td style="font-size:12.5px;color:#1a1a1a;font-weight:600;text-align:right;padding:3px 0;">${bankLine(r)}</td>
       </tr>
-      <tr>
-        <td style="font-size:12.5px;color:#6B6B6B;padding:3px 0;">Method</td>
-        <td style="font-size:12.5px;color:#1a1a1a;font-weight:600;text-align:right;padding:3px 0;">${r.paymentMethod || '\u2014'}</td>
-      </tr>
-      ${r.paymentRef ? `<tr>
-        <td style="font-size:12.5px;color:#6B6B6B;padding:3px 0;">Reference</td>
-        <td style="font-size:12.5px;color:#1a1a1a;font-weight:600;text-align:right;padding:3px 0;">${r.paymentRef}</td>
-      </tr>` : ''}
     </table>
 
     ${r.paymentNote ? `<table width="100%" cellpadding="0" cellspacing="0" style="background:#FBF6EA;border-left:3px solid #8B1A2E;border-radius:4px;margin-bottom:18px;">
@@ -622,7 +805,7 @@ function buildPayslipEmail(r) {
     </table>` : ''}
 
     <p style="font-size:12.5px;line-height:1.65;color:#6B6B6B;margin:0 0 18px;">
-      Depending on your bank, funds may take up to one working day to appear. If any figure looks wrong, reply to this email within 30 days and the finance office will review it with you.
+      You will receive another email when the payment has been sent to your bank. If any figure or the bank account looks wrong, reply to this email straight away and the finance office will review it with you. You can update your bank details in your portal under Payroll.
     </p>
 
     <p style="font-size:13.5px;line-height:1.65;color:#2c2c2c;margin:0;">
@@ -642,3 +825,4 @@ function buildPayslipEmail(r) {
 }
 
 module.exports = router
+module.exports._test = { buildPaidNoticeEmail, buildPayslipEmail, bankLine }

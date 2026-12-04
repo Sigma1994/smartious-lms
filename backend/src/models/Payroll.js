@@ -52,7 +52,17 @@ const payrollSchema = new mongoose.Schema({
   netPay:    { type: Number, default: 0 },  // basicSalary - totalDeductions + totalApprovedExtras
 
   // Payment
-  status:    { type: String, enum:['draft','processing','paid'], default:'draft', index:true },
+  // draft -> approved (by the Principal: the payslip goes out and the
+  // record joins the bank schedule) -> paid (Finance, once the bank has
+  // been instructed). 'processing' is kept for older records.
+  status:    { type: String, enum:['draft','processing','approved','paid'], default:'draft', index:true },
+  approvedBy:     { type: mongoose.Schema.Types.ObjectId, ref:'User', default:null },
+  approvedByName: { type: String, default: '' },
+  approvedAt:     { type: Date, default: null },
+  // The bank account as it stood at approval. The bank schedule is drawn
+  // from this, so a later change to someone's details cannot alter a
+  // payment the Principal has already approved.
+  bankSnapshot:   { type: mongoose.Schema.Types.Mixed, default: null },
   paymentDate:     { type: Date, default: null },
   paymentMethod:   { type: String, default: 'Bank transfer' },
   paymentRef:      { type: String, default: '' },
@@ -60,6 +70,7 @@ const payrollSchema = new mongoose.Schema({
 
   // Email
   payslipEmailSentAt: { type: Date, default: null },
+  paidNoticeSentAt:   { type: Date, default: null },
 
   // Created by accountant
   createdBy: { type: mongoose.Schema.Types.ObjectId, ref:'User' },

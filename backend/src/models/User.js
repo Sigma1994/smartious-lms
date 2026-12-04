@@ -258,6 +258,27 @@ const userSchema = new mongoose.Schema({
   credentialsSentCount: { type: Number, default: 0 },
   lastCredentialsSentAt: { type: Date },
   admissionPackSentAt: { type: Date },      // when the Admission Pack email went out (lib/admissionPack.js)
+  // The bank account salary is paid into (lib/bankDetails.js). Private:
+  // left out of every query unless asked for by name, so it never rides
+  // along where a user record is sent to a screen.
+  bankDetails: { type: new mongoose.Schema({
+    transferType:  { type: String, enum: ['local', 'swift'], default: 'local' },
+    accountName:   { type: String, default: '' },
+    bankName:      { type: String, default: '' },
+    branch:        { type: String, default: '' },
+    accountNumber: { type: String, default: '' },
+    bankCode:      { type: String, default: '' },
+    swiftCode:     { type: String, default: '' },
+    iban:          { type: String, default: '' },
+    routingNumber: { type: String, default: '' },
+    bankAddress:   { type: String, default: '' },
+    bankCountry:   { type: String, default: '' },
+    beneficiaryAddress: { type: String, default: '' },
+    accountCurrency:    { type: String, default: '' },
+    intermediaryBank:   { type: String, default: '' },
+    updatedAt:     { type: Date, default: null },
+    updatedByName: { type: String, default: '' },
+  }, { _id: false }), default: undefined, select: false },
 }, { timestamps: true });
 
 // Hash password before saving (existing hook — DO NOT REMOVE)

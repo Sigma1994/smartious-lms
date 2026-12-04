@@ -223,6 +223,13 @@ function buildPayslipPdfBuffer(r) {
            M + 56, y + 12, { width: W - 72 }
          )
       y += 46
+    } else if (r.status === 'approved') {
+      doc.roundedRect(M, y, W, 34, 4).fillAndStroke(GREEN_TINT, GREEN_EDGE)
+      doc.font('Helvetica-Bold').fontSize(9.5).fillColor(GREEN)
+         .text('APPROVED', M + 16, y + 12, { characterSpacing: 1.2, lineBreak: false })
+      doc.font('Helvetica').fontSize(8.8).fillColor('#3F6B58')
+         .text('Approved for payment' + (r.approvedAt ? ' on ' + fmtDate(r.approvedAt) : '') + '. You will be told when the payment has been sent to your bank.', M + 92, y + 12, { width: W - 108 })
+      y += 46
     } else {
       doc.roundedRect(M, y, W, 34, 4).fillAndStroke('#FEF3C7', '#FCD34D')
       doc.font('Helvetica-Bold').fontSize(9.5).fillColor('#92400E')
