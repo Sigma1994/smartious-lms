@@ -121,9 +121,10 @@ function buildInvoiceEmailHTML(inv) {
       </td>
     </tr>
   </table>
+  ${payButtonHTML(inv)}
   <table width="100%" cellpadding="0" cellspacing="0" style="background:#FDFAF4;border-radius:8px;border:1px solid #E8E2D6;margin-bottom:24px;">
     <tr><td style="padding:14px 12px;">
-      <div style="font-size:11px;color:#C9A030;font-weight:700;text-transform:uppercase;letter-spacing:.08em;margin-bottom:12px;">Payment Options</div>
+      <div style="font-size:11px;color:#C9A030;font-weight:700;text-transform:uppercase;letter-spacing:.08em;margin-bottom:12px;">${payButtonHTML(inv) ? 'Other ways to pay' : 'Payment Options'}</div>
       <table width="100%" cellpadding="0" cellspacing="0">
         <tr>
           <td width="50%" valign="top" style="padding:0 5px 0 0;">
@@ -158,7 +159,6 @@ function buildInvoiceEmailHTML(inv) {
       </table>
     </td></tr>
   </table>
-  ${payButtonHTML(inv)}
   <table width="100%" cellpadding="0" cellspacing="0" style="border-top:1px solid #E8E2D6;margin-bottom:16px;">
     <tr><td style="padding:16px 0 0;">
       <div style="font-size:12px;color:#6B6B6B;margin-bottom:10px;">Issued by</div>
@@ -188,7 +188,7 @@ async function issueInvoice(opts = {}) {
   const {
     invoiceNo: provided, issueDate, dueDate,
     billedToName, billedToAddress, billedToEmail,
-    studentName, studentGrade, subject, programmeLabel,
+    studentName, studentGrade, subject, programmeLabel, purpose,
     lineItems = [], currency, discount, vatPct, notes, paymentNote,
     issuedBy, issuedByRole, sendEmail = true,
     // Service period drives the reminder schedule.
@@ -218,6 +218,7 @@ async function issueInvoice(opts = {}) {
     studentGrade:    String(studentGrade || '').trim(),
     subject:         String(subject || '').trim(),
     programmeLabel:  String(programmeLabel || '').trim(),
+    purpose:         String(purpose || '').trim(),
     lineItems: items.map(it => ({
       description: it.description,
       sessions:    it.sessions || '',

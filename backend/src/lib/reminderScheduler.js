@@ -28,6 +28,15 @@ function hoursUntilNextRun(targetHour) {
 
 async function runOnce(label = 'scheduled') {
   const started = Date.now()
+  // First confirm any online payment that has not been checked yet, so a
+  // family that has paid is not sent a reminder.
+  try {
+    const { checkOpenPayments } = require('../routes/paystack')
+    const pay = await checkOpenPayments()
+    if (pay.checked) console.log(`[reminders:${label}] online payments checked=${pay.checked} newly paid=${pay.paid}`)
+  } catch (e) {
+    console.error(`[reminders:${label}] online payment check failed:`, e.message)
+  }
   try {
     const summary = await runDueReminders()
     console.log(

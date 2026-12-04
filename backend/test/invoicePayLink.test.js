@@ -29,13 +29,24 @@ test('a paid or cancelled invoice has no card option', () => {
 })
 
 test('an invoice in another currency is charged in shillings, rounded up', () => {
-  assert.deepStrictEqual(L.quoteFor(usd, RATES), { balance: 423, currency: 'USD', charge: 54673, chargeCurrency: 'KES', rate: 129.25, converted: true })
+  // 423 x 129.25 = 54,672.75, grossed up for the 3.8% international card fee.
+  const q = L.quoteFor(usd, RATES)
+  assert.deepStrictEqual({ charge: q.charge, cur: q.chargeCurrency, converted: q.converted, feePct: q.feePct, mid: q.midRate }, { charge: 56833, cur: 'KES', converted: true, feePct: 3.8, mid: 129.25 })
+  // After Paystack takes its 3.8%, the school is left with the invoice amount.
+  assert.ok(q.charge * (1 - 0.038) >= 54672.75 && q.charge * (1 - 0.038) < 54672.75 + 1)
+  // The rate the payer is shown has the fee inside it.
+  assert.strictEqual(q.rate, Math.round((56833 / 423) * 10000) / 10000)
   // Only the balance is charged after a part payment.
-  assert.strictEqual(L.quoteFor({ ...usd, paidAmount: 223 }, RATES).charge, 25850)
+  assert.strictEqual(L.quoteFor({ ...usd, paidAmount: 223 }, RATES).charge, Math.ceil(200 * 129.25 / 0.962))
   // Through the dollar for other currencies.
-  assert.strictEqual(L.quoteFor({ ...usd, currency: 'UGX', totalDue: 2900000 }, RATES).charge, Math.ceil(2900000 * 129.25 / 3700))
-  // A shilling invoice is charged as it stands.
-  assert.deepStrictEqual(L.quoteFor({ ...usd, currency: 'KES', totalDue: 132000 }, {}), { balance: 132000, currency: 'KES', charge: 132000, chargeCurrency: 'KES', rate: 1, converted: false })
+  assert.strictEqual(L.quoteFor({ ...usd, currency: 'UGX', totalDue: 2900000 }, RATES).charge, Math.ceil(2900000 * 129.25 / 3700 / 0.962))
+  // A shilling invoice carries the 2.9% local card fee and no conversion.
+  const k = L.quoteFor({ ...usd, currency: 'KES', totalDue: 132000 }, {})
+  assert.deepStrictEqual({ charge: k.charge, converted: k.converted, feePct: k.feePct, fee: k.fee }, { charge: 135943, converted: false, feePct: 2.9, fee: 3943 })
+  // The fee can be switched off.
+  process.env.PAYSTACK_FEE_PCT_INTL = '0'
+  assert.strictEqual(L.quoteFor(usd, RATES).charge, 54673)
+  delete process.env.PAYSTACK_FEE_PCT_INTL
   // No rate, no quote: the payer is never charged a guess.
   assert.strictEqual(L.quoteFor(usd, {}), null)
   assert.strictEqual(L.quoteFor({ ...usd, currency: 'UGX' }, { KES: 129.25 }), null)
@@ -43,8 +54,8 @@ test('an invoice in another currency is charged in shillings, rounded up', () =>
 
 test('the email button says when the charge is in shillings', () => {
   assert.match(L.payButtonHTML(usd), /Pay USD 423\.00 online/)
-  assert.match(L.payButtonHTML(usd), /Kenya shillings/)
-  assert.doesNotMatch(L.payButtonHTML({ ...usd, currency: 'KES', totalDue: 132000 }), /Kenya shillings/)
+  assert.match(L.payButtonHTML(usd), /Kenya shillings at the day’s rate, which includes the card processing fee/)
+  assert.match(L.payButtonHTML({ ...usd, currency: 'KES', totalDue: 132000 }), /A card processing fee is added/)
 })
 
 // ── The pay page and the checkout it starts ──────────────────────────
@@ -90,8 +101,9 @@ test('opening the link shows the shilling amount and asks nothing of Paystack', 
       assert.strictEqual(r.status, 200)
       assert.match(r.body, /Pay invoice SM-INV-2026-1204-01/)
       assert.match(r.body, /USD 423\.00/)
-      assert.match(r.body, /KES 54,673/)
-      assert.match(r.body, /USD 1 = KES 129\.25/)
+      assert.match(r.body, /KES 56,833/)
+      assert.match(r.body, /USD 1 = KES 134\.357/)
+      assert.match(r.body, /rate includes the card processing fee/)
       assert.strictEqual(calls, 0)
       assert.strictEqual(created.length, 0)
       const bad = await get(base + '/api/paystack/pay/' + ID + '.' + 'f'.repeat(32))
@@ -110,12 +122,13 @@ test('continuing creates a shilling checkout that remembers the invoice amount',
       assert.strictEqual(r.status, 302)
       assert.strictEqual(r.headers.location, 'https://checkout.paystack.com/abc123')
       assert.strictEqual(sent.currency, 'KES')
-      assert.strictEqual(sent.amount, 5467300)
+      assert.strictEqual(sent.amount, 5683300)
+      assert.match(sent.callback_url, /\/api\/paystack\/return$/)
       assert.strictEqual(sent.email, 'parent@example.com')
       assert.strictEqual(created.length, 1)
       assert.deepStrictEqual(
         { c: created[0].currency, a: created[0].amount, ic: created[0].invoiceCurrency, ia: created[0].invoiceAmount, fx: created[0].fxRate, auto: created[0].auto },
-        { c: 'KES', a: 54673, ic: 'USD', ia: 423, fx: 129.25, auto: true })
+        { c: 'KES', a: 56833, ic: 'USD', ia: 423, fx: 134.357, auto: true })
       // Coming back within a few hours reuses the same checkout.
       recent = { authorizationUrl: 'https://checkout.paystack.com/abc123' }; created = []
       const again = await get(base + '/api/paystack/pay/' + L.tokenFor(usd) + '?go=1')
@@ -136,14 +149,19 @@ test('a paid invoice says so instead of taking money twice', async () => {
 
 test('shillings received for a dollar invoice settle it in dollars', async () => {
   invoice = usd; paid = []; updates = []
-  const doc = { invoiceId: ID, reference: 'SMT-X-1', amount: 54673, currency: 'KES', invoiceCurrency: 'USD', invoiceAmount: 423, fxRate: 129.25 }
-  assert.strictEqual(await settleLinkedInvoice(doc, { amount: 5467300, currency: 'KES' }), 'marked_paid')
+  const doc = { invoiceId: ID, reference: 'SMT-X-1', amount: 56833, currency: 'KES', invoiceCurrency: 'USD', invoiceAmount: 423, fxRate: 134.357 }
+  assert.strictEqual(await settleLinkedInvoice(doc, { amount: 5683300, currency: 'KES' }), 'marked_paid')
   assert.strictEqual(paid[0].paidAmount, 423)
-  assert.match(paid[0].note, /KES 54673 = USD 423 at 129\.25 KES per USD/)
+  assert.match(paid[0].note, /KES 56833 = USD 423 at 134\.357 KES per USD, processing fee included/)
   // Half the shillings is half the invoice, left open for review.
   paid = []
-  assert.strictEqual(await settleLinkedInvoice(doc, { amount: 2733650, currency: 'KES' }), 'partial')
+  assert.strictEqual(await settleLinkedInvoice(doc, { amount: 2841650, currency: 'KES' }), 'partial')
   assert.strictEqual(updates.at(-1).$inc.paidAmount, 211.5)
+  // A shilling invoice: the fee paid on top never counts towards the invoice.
+  invoice = { ...usd, currency: 'KES', totalDue: 132000 }; paid = []
+  assert.strictEqual(await settleLinkedInvoice({ invoiceId: ID, reference: 'SMT-X-3', amount: 135943, currency: 'KES', invoiceCurrency: 'KES', invoiceAmount: 132000, fxRate: 1.0299 }, { amount: 13594300, currency: 'KES' }), 'marked_paid')
+  assert.strictEqual(paid[0].paidAmount, 132000)
+  invoice = usd
   // Without a recorded conversion a currency difference is still flagged, never guessed.
   assert.strictEqual(await settleLinkedInvoice({ invoiceId: ID, reference: 'SMT-X-2', amount: 54673, currency: 'KES' }, { amount: 5467300, currency: 'KES' }), 'currency_mismatch')
 })
@@ -154,6 +172,9 @@ test('a reminder carries all three ways to pay, in the email and its plain text'
   const html = R.buildReminderHTML(inv, 'overdue'), text = R.buildReminderText(inv, 'overdue')
   for (const part of [/M-PESA/i, /BANK TRANSFER/i, /CARD OR MOBILE MONEY/, /api\/paystack\/pay\/64b0/, /attached/]) assert.match(html, part)
   for (const part of [/M-Pesa/, /Bank transfer/, /PAYING ONLINE/, /api\/paystack\/pay\/64b0/, /Kenya shillings/]) assert.match(text, part)
+  // The online option comes first.
+  assert.ok(text.indexOf('PAYING ONLINE') < text.indexOf('PAYING FROM KENYA'))
+  assert.ok(html.indexOf('CARD OR MOBILE MONEY') < html.search(/M-PESA/i))
   // A paid invoice is never reminded with a pay link.
   assert.doesNotMatch(R.buildReminderText({ ...inv, status: 'paid', paidAmount: 423 }, 'due'), /PAYING ONLINE/)
 })
