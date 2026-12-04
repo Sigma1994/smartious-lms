@@ -36,6 +36,15 @@ const paystackRequestSchema = new mongoose.Schema({
   // accounts team: 'marked_paid', 'already_paid', 'partial',
   // 'currency_mismatch', 'invoice_missing'.
   invoiceOutcome: { type: String, default: '' },
+  // An invoice in another currency, charged in shillings: what this
+  // request covers in the invoice's own currency, and the rate used
+  // (shillings for one unit of it). Empty when no conversion took place.
+  invoiceCurrency: { type: String, default: '' },
+  invoiceAmount:   { type: Number, default: 0 },
+  fxRate:          { type: Number, default: 0 },
+  // Created when the payer opened the invoice's own "Pay online" link,
+  // not sent by a member of staff.
+  auto: { type: Boolean, default: false },
 
   // The payment-request email (the parent's Pay Now link): when it went
   // out and to whom, or why it failed, so a silent failure shows on screen.

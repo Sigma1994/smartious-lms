@@ -16,6 +16,7 @@
 const Invoice = require('../models/Invoice')
 const User = require('../models/User')
 const { getTransporter } = require('./issueInvoice')
+const { payButtonHTML } = require('./invoicePayLink')
 const { resolveStudentRecipients } = require('./recipients')
 
 // Reminder sent this many days before the service period ends.
@@ -182,6 +183,7 @@ function buildReminderHTML(inv, kind) {
       </tr>
     </table>
 
+    ${payButtonHTML(inv)}
     <p style="font-size:12.5px;line-height:1.6;color:#6B6B6B;margin:0 0 18px;">
       If you have already paid, please ignore this message and accept our thanks &mdash; payments can take a day to appear against your account.
     </p>

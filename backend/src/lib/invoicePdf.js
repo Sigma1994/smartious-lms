@@ -16,6 +16,7 @@
  * Receipt theme: Deep Green #065F46 premium with PAID stamp.
  */
 const PDFDocument = require('pdfkit')
+const { payUrlFor, CHARGE_CURRENCY } = require('./invoicePayLink')
 const fs = require('fs')
 const path = require('path')
 
@@ -228,6 +229,27 @@ function footerNotes(doc, inv, y, { receipt = false } = {}) {
       ])
 
       y = top + BOXH + 10
+
+      // Third option, where the invoice can be paid online: a full-width
+      // strip with the invoice's own card link (lib/invoicePayLink.js).
+      const payUrl = payUrlFor(inv)
+      if (payUrl) {
+        const SH = 40
+        doc.roundedRect(X, y, W, SH, 6).fill(BONE)
+        doc.roundedRect(X, y, W, SH, 6).lineWidth(0.8).strokeColor('#E8E2D6').stroke()
+        doc.rect(X, y, W, 3).fill(INK)
+        doc.fillColor(INK).font('Helvetica-Bold').fontSize(9)
+          .text('CARD OR MOBILE MONEY', X + 10, y + 10, { characterSpacing: 0.6, continued: true })
+          .fillColor(GREY).font('Helvetica-Oblique').fontSize(7.5).text('   Paying online, from anywhere' + (String(inv.currency || '').toUpperCase() === CHARGE_CURRENCY ? '' : ', charged in Kenya shillings at the day\u2019s rate'), { characterSpacing: 0 })
+        doc.fillColor(CRIMSON).font('Helvetica-Bold').fontSize(8.5)
+        const label = 'Click here to pay this invoice online'
+        const labelW = doc.widthOfString(label)
+        doc.text(label, X + 10, y + 24, { width: W - 20, underline: true })
+        doc.link(X + 10, y + 22, labelW, 13, payUrl)
+        doc.fillColor(GREY).font('Helvetica').fontSize(7.5)
+          .text('or use the Pay online button in the invoice email', X + 10, y + 25, { width: W - 20, align: 'right' })
+        y += SH + 10
+      }
     }
     // ── Issued-by signature ────────────────────────────────
     const sigName  = inv.issuedByName  || 'Innocent Jabuya'

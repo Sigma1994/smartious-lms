@@ -876,6 +876,9 @@ function ParentFees({ child, showToast }) {
                   <td><span style={{ padding:'3px 10px', borderRadius:99, fontSize:11, fontWeight:700, background:is.bg, color:is.fg }}>{inv.status}</span></td>
                   <td style={{ fontSize:12, color:C.s500 }}>{fmtD(inv.status==='paid'?inv.paidAt:inv.issueDate)}</td>
                   <td>
+                    {inv.status!=='paid'&&inv.payUrl&&(
+                      <a href={inv.payUrl} target="_blank" rel="noopener" style={{ display:'inline-block', background:C.crimson||'#8B1A2E', color:'#fff', textDecoration:'none', padding:'5px 12px', borderRadius:6, fontSize:11.5, fontWeight:700 }}>Pay online</a>
+                    )}
                     {inv.status==='paid'&&(
                       <button onClick={()=>openInvoice(inv)} style={{ background:C.accentEmerald||'#15803D', color:'#fff', border:'none', padding:'5px 12px', borderRadius:6, fontSize:11.5, fontWeight:700, cursor:'pointer' }}>Receipt</button>
                     )}

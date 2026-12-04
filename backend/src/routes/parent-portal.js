@@ -22,6 +22,7 @@ const { resolveStudentRecipients, describeRecipients } = require('../lib/recipie
 const TimetableEntry = require('../models/TimetableEntry')
 const attendanceFacts = require('../lib/attendanceFacts')
 const Invoice        = require('../models/Invoice')
+const { payUrlFor }  = require('../lib/invoicePayLink')
 const Payroll        = require('../models/Payroll')
 
 const ok   = (res, data, msg) => res.json({ success:true, data, message:msg })
@@ -388,6 +389,8 @@ router.get('/children/:id/fees', auth, async (req, res) => {
     const invoices = await Invoice.find({ $or: or, status: { $ne: 'cancelled' } })
       .sort({ createdAt:-1 })
       .lean()
+    // Each unpaid invoice carries its own online payment link.
+    for (const i of invoices) i.payUrl = payUrlFor(i)
 
     const paid    = invoices.filter(i=>i.status==='paid')
     const pending = invoices.filter(i=>i.status!=='paid')
