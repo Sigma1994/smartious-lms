@@ -518,8 +518,13 @@ function InvoicesTab({ toast, refreshKey }) {
                       {['sent', 'overdue', 'draft', 'cancelled'].includes(inv.status) && (
                         <button onClick={() => openMarkPaid(inv)} style={{ fontSize:11, background:'#D1FAE5', color:'#065F46', border:'none', padding:'4px 8px', borderRadius:5, cursor:'pointer', fontWeight:700 }}>Mark paid</button>
                       )}
-                      {['sent', 'overdue', 'draft'].includes(inv.status) && CARD_CURRENCIES.includes(inv.currency) && (
-                        <button onClick={() => { setCardInvoice(inv); setView('paystack') }} title="Send a Paystack card payment link for this invoice"
+                      {inv.payUrl && (
+                        <button onClick={() => { navigator.clipboard?.writeText(inv.payUrl).then(() => toast?.ok?.('Pay link copied. It always charges what is still owed, in Kenya shillings.'), () => window.prompt('Copy this pay link:', inv.payUrl)) }}
+                          title="Copy this invoice's own online payment link, to paste into WhatsApp or an email"
+                          style={{ fontSize:11, background:'#fff', color:TOKENS.s700, border:'1px solid '+TOKENS.line, padding:'4px 8px', borderRadius:5, cursor:'pointer', fontWeight:700 }}>Copy pay link</button>
+                      )}
+                      {['sent', 'overdue', 'draft'].includes(inv.status) && (
+                        <button onClick={() => { setCardInvoice(inv); setView('paystack') }} title="Email a Paystack payment link for this invoice"
                           style={{ fontSize:11, background:'#fff', color:TOKENS.crimson, border:'1px solid '+TOKENS.crimson, padding:'4px 8px', borderRadius:5, cursor:'pointer', fontWeight:700 }}>Card link</button>
                       )}
                       {inv.status === 'cancelled' && (
@@ -1046,7 +1051,9 @@ export default BillingModule
 // emailed, billing clock advanced) once Paystack confirms the money.
 // ═══════════════════════════════════════════════════════════
 // Currencies Paystack can charge that invoices can also be raised in.
-const CARD_CURRENCIES = ['KES', 'USD']
+// Any invoice can be paid online: the Paystack account charges Kenya
+// shillings, and an invoice in another currency is converted at the day's rate.
+const CHARGE_CURRENCY = 'KES'
 const invoiceBalance = (inv) => Math.max(0, Math.round((Number(inv.totalDue || 0) - Number(inv.paidAmount || 0)) * 100) / 100)
 const formFromInvoice = (inv) => ({
   payerName: inv.billedToName || '',
@@ -1055,7 +1062,7 @@ const formFromInvoice = (inv) => ({
   currency: inv.currency,
   description: 'Invoice ' + inv.invoiceNo + (inv.studentName ? ' \u2014 ' + inv.studentName : ''),
 })
-const BLANK_CARD_FORM = { payerName: '', email: '', amount: '', currency: 'KES', description: 'School fees' }
+const BLANK_CARD_FORM = { payerName: '', email: '', amount: '', currency: CHARGE_CURRENCY, description: 'School fees' }
 
 function CardPayments({ toast, onBack, prefillInvoice = null }) {
   const { user } = useAuth()
@@ -1080,7 +1087,7 @@ function CardPayments({ toast, onBack, prefillInvoice = null }) {
   const loadUnpaid = () => Promise.all(['sent', 'overdue', 'draft'].map(status =>
     api.get('/invoices', { params: { status, limit: 100 } }).then(r => r.data?.data?.invoices || []).catch(() => [])
   )).then(lists => {
-    const all = lists.flat().filter(i => CARD_CURRENCIES.includes(i.currency) && invoiceBalance(i) > 0)
+    const all = lists.flat().filter(i => invoiceBalance(i) > 0)
     if (prefillInvoice && !all.some(i => i._id === prefillInvoice._id)) all.unshift(prefillInvoice)
     all.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
     setUnpaid(all)
@@ -1219,9 +1226,7 @@ function CardPayments({ toast, onBack, prefillInvoice = null }) {
           <div><label style={lbl}>Parent email *</label><input value={f.email} onChange={set('email')} placeholder="parent@email.com" style={inp}/></div>
           <div><label style={lbl}>Amount *</label><input type="number" min="1" value={f.amount} onChange={set('amount')} placeholder="e.g. 40000" style={inp}/></div>
           <div><label style={lbl}>Currency</label>
-            <select value={f.currency} onChange={set('currency')} disabled={!!invoiceId} style={{ ...inp, background: invoiceId ? TOKENS.cream : '#fff' }}>
-              {['KES', 'USD', 'NGN', 'GHS', 'ZAR'].map(c => <option key={c} value={c}>{c}</option>)}
-            </select>
+            <input value={invoiceId && f.currency !== CHARGE_CURRENCY ? f.currency + ', charged in ' + CHARGE_CURRENCY + ' at today\u2019s rate' : CHARGE_CURRENCY} readOnly style={{ ...inp, background: TOKENS.cream }}/>
           </div>
           <div style={{ gridColumn: '1 / -1' }}><label style={lbl}>What is this payment for</label>
             <input value={f.description} onChange={set('description')} placeholder="e.g. Tuition fees, September 2026" style={inp}/>

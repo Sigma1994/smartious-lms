@@ -8,14 +8,15 @@
  * so every invoice carries the same numbering, the same PDF layout
  * with both payment panels, and the same signatory rules.
  *
- * Paystack is deliberately NOT used here. Card checkout is reserved
- * for recurring subscriptions such as Mshauri AI; one-off fees are
- * invoiced and settled by M-Pesa or bank transfer.
+ * Every invoice email also carries a "Pay online" button for invoices
+ * Paystack can charge (lib/invoicePayLink.js). The checkout is created
+ * when the payer opens the link, so nothing is asked of Paystack here.
  */
 
 const nodemailer = require('nodemailer')
 const Invoice = require('../models/Invoice')
 const { buildInvoicePdfBuffer } = require('./invoicePdf')
+const { payButtonHTML } = require('./invoicePayLink')
 
 const SIGNATORY_FINANCE    = { name: 'Innocent Jabuya',  title: 'Head of Finance' }
 const SIGNATORY_ADMISSIONS = { name: 'Manuela Murithi',  title: 'Head of Admission Team' }
@@ -157,6 +158,7 @@ function buildInvoiceEmailHTML(inv) {
       </table>
     </td></tr>
   </table>
+  ${payButtonHTML(inv)}
   <table width="100%" cellpadding="0" cellspacing="0" style="border-top:1px solid #E8E2D6;margin-bottom:16px;">
     <tr><td style="padding:16px 0 0;">
       <div style="font-size:12px;color:#6B6B6B;margin-bottom:10px;">Issued by</div>

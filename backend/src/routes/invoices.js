@@ -7,6 +7,7 @@ const router   = express.Router()
 const nodemailer = require('nodemailer')
 const { auth, requireRole } = require('../middleware/auth')
 const Invoice  = require('../models/Invoice')
+const { payUrlFor } = require('../lib/invoicePayLink')
 const User     = require('../models/User')
 // Invoice creation, numbering, signatories and the email template all
 // live in one place so the billing screen and the assessment workflow
@@ -203,6 +204,8 @@ router.get('/', auth, ALLOWED, async (req, res) => {
         .populate('issuedBy','firstName lastName role').lean(),
       Invoice.countDocuments(filter),
     ])
+    // Each unpaid invoice carries its own online payment link.
+    for (const i of invoices) i.payUrl = payUrlFor(i)
     return res.json({ success:true, data:{ invoices, total, page:p, totalPages:Math.ceil(total/lim) } })
   } catch(e) { return res.status(500).json({ success:false, message:e.message }) }
 })

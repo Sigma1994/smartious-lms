@@ -43,13 +43,20 @@ async function refresh() {
   } finally { clearTimeout(timer) }
 }
 
-router.get('/', async (req, res) => {
+/** The day's rates (units of each currency for one US dollar), or {} when the service cannot be reached. */
+async function getRates() {
   if (!cache.rates || Date.now() - cache.at > TTL_MS) {
     try { await refresh() } catch (e) { console.error('[fx] could not refresh rates:', e.message) }
   }
+  return cache.rates || {}
+}
+
+router.get('/', async (req, res) => {
+  await getRates()
   res.set('Cache-Control', 'public, max-age=3600')
   res.json({ success: true, base: 'USD', rates: cache.rates || {}, asOf: cache.asOf })
 })
 
 module.exports = router
 module.exports.pickRates = pickRates
+module.exports.getRates = getRates
