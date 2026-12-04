@@ -17,7 +17,7 @@ const lineItemSchema = new mongoose.Schema({
 const reminderSchema = new mongoose.Schema({
   sentAt:   { type: Date, default: Date.now },
   sentTo:   { type: String, default: '' },
-  kind:     { type: String, enum: ['upcoming', 'due', 'overdue', 'manual'], default: 'manual' },
+  kind:     { type: String, enum: ['upcoming', 'due', 'overdue', 'manual', 'assessment'], default: 'manual' },
   // 'auto' for the scheduler, otherwise the user who pressed Send.
   sentBy:   { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
   automatic:{ type: Boolean, default: false },
@@ -60,6 +60,9 @@ const invoiceSchema = new mongoose.Schema({
   reminderCount:   { type: Number, default: 0 },
 
   // ── Programme ─────────────────────────────────────────────
+  // What the invoice is for, where that changes how it is followed up:
+  // 'assessment' for the fee offered when an assessment request is accepted.
+  purpose: { type: String, default: '' },
   programmeLabel: { type: String, default: '' },  // e.g. "HOME TUITION PROGRAMME · 13 July – 21 August 2026 (6 weeks)"
 
   // ── Line items ────────────────────────────────────────────

@@ -25,7 +25,6 @@ function InvoicesTab({ toast, refreshKey }) {
   const [paidDate, setPaidDate]     = useState(new Date().toISOString().split('T')[0])
   const [markingPaid, setMarkingPaid] = useState(false)
   // Invoice to pre-fill the card payment form with ("Card link" action).
-  const [cardInvoice, setCardInvoice] = useState(null)
 
   // ── COLLECTIONS + REMINDERS ──
   // invView: 'invoices' | 'unpaid' | 'reminders'
@@ -198,7 +197,6 @@ function InvoicesTab({ toast, refreshKey }) {
   }
 
   if (view === 'create') return <InvoiceGenerator toast={toast} onBack={() => { setView('list'); load() }}/>
-  if (view === 'paystack') return <CardPayments toast={toast} prefillInvoice={cardInvoice} onBack={() => { setView('list'); setCardInvoice(null); load() }}/>
 
   // KPI strip from stats
   const byCurrency = stats.byCurrency || []
@@ -461,9 +459,6 @@ function InvoicesTab({ toast, refreshKey }) {
           <option value="all">All statuses</option>
           {Object.keys(STATUS_COLOURS).map(s=><option key={s} value={s}>{s.charAt(0).toUpperCase()+s.slice(1)}</option>)}
         </select>
-        <button onClick={() => { setCardInvoice(null); setView('paystack') }} style={{ background:'#fff', color:TOKENS.crimson, border:'1.5px solid '+TOKENS.crimson, padding:'9px 16px', borderRadius:7, fontSize:12.5, fontWeight:700, cursor:'pointer', whiteSpace:'nowrap' }}>
-          Card payment
-        </button>
         <button onClick={() => setView('create')} style={{ background:TOKENS.crimson, color:'#fff', border:'none', padding:'9px 18px', borderRadius:7, fontSize:12.5, fontWeight:700, cursor:'pointer', whiteSpace:'nowrap' }}>
           + New invoice
         </button>
@@ -522,10 +517,6 @@ function InvoicesTab({ toast, refreshKey }) {
                         <button onClick={() => { navigator.clipboard?.writeText(inv.payUrl).then(() => toast?.ok?.('Pay link copied. It always charges what is still owed, in Kenya shillings.'), () => window.prompt('Copy this pay link:', inv.payUrl)) }}
                           title="Copy this invoice's own online payment link, to paste into WhatsApp or an email"
                           style={{ fontSize:11, background:'#fff', color:TOKENS.s700, border:'1px solid '+TOKENS.line, padding:'4px 8px', borderRadius:5, cursor:'pointer', fontWeight:700 }}>Copy pay link</button>
-                      )}
-                      {['sent', 'overdue', 'draft'].includes(inv.status) && (
-                        <button onClick={() => { setCardInvoice(inv); setView('paystack') }} title="Email a Paystack payment link for this invoice"
-                          style={{ fontSize:11, background:'#fff', color:TOKENS.crimson, border:'1px solid '+TOKENS.crimson, padding:'4px 8px', borderRadius:5, cursor:'pointer', fontWeight:700 }}>Card link</button>
                       )}
                       {inv.status === 'cancelled' && (
                         <button onClick={() => reopenInvoice(inv)} title="Put this invoice back as unpaid (no automatic reminders)"
@@ -1021,11 +1012,11 @@ function BillingModule({ refreshKey, toast }) {
 
   return (
     <>
-      <PSection tag="Finance" title="Billing &" em="Payments" sub="Invoices, Paystack card invoicing, receipts and reminders"/>
+      <PSection tag="Finance" title="Billing &" em="Payments" sub="Invoices, online payments, receipts and reminders"/>
 
       {/* Tab switcher */}
       <div style={{ display:'flex', gap:5, marginBottom:20, borderBottom:'1.5px solid '+TOKENS.line, paddingBottom:0 }}>
-        {[['invoices','Invoices'],['paystack','Paystack Invoicing']].map(([k,l])=>(
+        {[['invoices','Invoices'],['paystack','Online payments']].map(([k,l])=>(
           <button key={k} onClick={()=>setBillingTab(k)} style={{
             padding:'9px 18px', border:'none', background:'transparent',
             borderBottom:billingTab===k?'2.5px solid '+TOKENS.crimson:'2.5px solid transparent',
@@ -1044,87 +1035,26 @@ function BillingModule({ refreshKey, toast }) {
 export default BillingModule
 
 
-// ═══════════════════════════════════════════════════════════
-// CARD PAYMENTS (Paystack). Enter an email and an amount, or pick an
-// unpaid invoice; the parent receives a branded Pay Now email and pays
-// by card. A link tied to an invoice marks that invoice paid (receipt
-// emailed, billing clock advanced) once Paystack confirms the money.
-// ═══════════════════════════════════════════════════════════
-// Currencies Paystack can charge that invoices can also be raised in.
-// Any invoice can be paid online: the Paystack account charges Kenya
-// shillings, and an invoice in another currency is converted at the day's rate.
-const CHARGE_CURRENCY = 'KES'
-const invoiceBalance = (inv) => Math.max(0, Math.round((Number(inv.totalDue || 0) - Number(inv.paidAmount || 0)) * 100) / 100)
-const formFromInvoice = (inv) => ({
-  payerName: inv.billedToName || '',
-  email: inv.billedToEmail || '',
-  amount: String(invoiceBalance(inv) || ''),
-  currency: inv.currency,
-  description: 'Invoice ' + inv.invoiceNo + (inv.studentName ? ' \u2014 ' + inv.studentName : ''),
-})
-const BLANK_CARD_FORM = { payerName: '', email: '', amount: '', currency: CHARGE_CURRENCY, description: 'School fees' }
-
-function CardPayments({ toast, onBack, prefillInvoice = null }) {
+// ONLINE PAYMENTS (Paystack). A record, not a sending screen: every
+// invoice already carries its own "Pay online" link (in its email, its
+// PDF, its reminders and the parent portal), so nothing is sent from
+// here. This lists the checkouts families opened, shows which were paid,
+// and lets accounts check one with Paystack, mark it paid or resend a
+// receipt.
+function CardPayments({ toast, onBack }) {
   const { user } = useAuth()
   const canMark = ['admin', 'superadmin', 'accountant', 'accounts'].includes(user?.role)
   const [markFor, setMarkFor] = React.useState(null)   // request being marked paid
   const [mk, setMk] = React.useState({ method: 'Bank transfer', paidAt: '', note: '', sendReceipt: true })
   const [busyRef, setBusyRef] = React.useState('')
   const [checkingAll, setCheckingAll] = React.useState(false)
-  const [f, setF] = React.useState(() => prefillInvoice ? formFromInvoice(prefillInvoice) : BLANK_CARD_FORM)
-  const [invoiceId, setInvoiceId] = React.useState(prefillInvoice?._id || '')
-  const [unpaid, setUnpaid] = React.useState(prefillInvoice ? [prefillInvoice] : [])
-  const [sending, setSending] = React.useState(false)
   const [rows, setRows] = React.useState([])
-  const [lastLink, setLastLink] = React.useState('')
   const [checking, setChecking] = React.useState('')
 
   const load = () => api.get('/paystack/requests')
     .then(r => setRows(r.data?.data?.requests || []))
     .catch(() => {})
-  // Unpaid invoices for the optional picker (same endpoint as the
-  // invoices table, so sales users see only their own).
-  const loadUnpaid = () => Promise.all(['sent', 'overdue', 'draft'].map(status =>
-    api.get('/invoices', { params: { status, limit: 100 } }).then(r => r.data?.data?.invoices || []).catch(() => [])
-  )).then(lists => {
-    const all = lists.flat().filter(i => invoiceBalance(i) > 0)
-    if (prefillInvoice && !all.some(i => i._id === prefillInvoice._id)) all.unshift(prefillInvoice)
-    all.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
-    setUnpaid(all)
-  })
-  React.useEffect(() => { load(); loadUnpaid() }, [])
-
-  const set = (k) => (e) => setF(p => ({ ...p, [k]: e.target.value }))
-
-  const pickInvoice = (id) => {
-    setInvoiceId(id)
-    const inv = unpaid.find(i => i._id === id)
-    setF(inv ? formFromInvoice(inv) : BLANK_CARD_FORM)
-  }
-  const linked = unpaid.find(i => i._id === invoiceId) || null
-
-  const send = async () => {
-    if (!f.email || !/.+@.+\..+/.test(f.email)) return toast?.error?.('Enter a valid parent email.')
-    if (!Number(f.amount) || Number(f.amount) <= 0) return toast?.error?.('Enter an amount greater than zero.')
-    setSending(true)
-    try {
-      const body = { ...f, amount: Number(f.amount) }
-      if (invoiceId) body.invoiceId = invoiceId
-      const r = await api.post('/paystack/request', body)
-      const doc = r.data?.data?.request
-      setLastLink(doc?.authorizationUrl || '')
-      if (r.data?.data?.emailed === false)
-        toast?.error?.('Payment link created, but the email did not go out: ' + (r.data?.data?.emailError || 'unknown error') + ' Copy the link below or use Resend link.')
-      else
-        toast?.ok?.('Payment request emailed to ' + f.email + (doc?.invoiceNo ? ' for invoice ' + doc.invoiceNo : ''))
-      setF(p => ({ ...p, payerName: '', email: '', amount: '' }))
-      if (invoiceId) { setInvoiceId(''); setF(BLANK_CARD_FORM) }
-      load()
-    } catch (e) {
-      toast?.error?.(e?.response?.data?.message || 'Could not create the payment link.')
-    }
-    setSending(false)
-  }
+  React.useEffect(() => { load() }, [])
 
   const verify = async (ref) => {
     setChecking(ref)
@@ -1200,61 +1130,19 @@ function CardPayments({ toast, onBack, prefillInvoice = null }) {
         <button onClick={onBack} style={{ background: 'none', border: 'none', color: TOKENS.crimson, fontSize: 12.5, fontWeight: 700, cursor: 'pointer', padding: 0 }}>{'\u2190'} Back to invoices</button>
       </div>
 
-      <div style={{ background: '#fff', border: '1.5px solid ' + TOKENS.line, borderRadius: 12, padding: 18 }}>
-        <div style={{ fontSize: 14, fontWeight: 800, color: TOKENS.s900, marginBottom: 2 }}>Request a card payment</div>
-        <div style={{ fontSize: 11.5, color: TOKENS.s500, marginBottom: 14 }}>
-          The parent receives a branded email with a secure Pay Now button. Payment is processed by Paystack. Pick an invoice to tie the link to it: when Paystack confirms the money, the invoice is marked paid and the receipt is emailed.
-        </div>
-        <div style={{ marginBottom: 12 }}>
-          <label style={lbl}>Invoice (optional)</label>
-          <select value={invoiceId} onChange={e => pickInvoice(e.target.value)} style={{ ...inp, background: '#fff' }}>
-            <option value="">No invoice: free amount</option>
-            {unpaid.map(i => (
-              <option key={i._id} value={i._id}>
-                {i.invoiceNo + ' \u00b7 ' + i.billedToName + (i.studentName ? ' (' + i.studentName + ')' : '') + ' \u00b7 ' + i.currency + ' '} {invoiceBalance(i).toLocaleString('en-US', { minimumFractionDigits: 2 })}
-              </option>
-            ))}
-          </select>
-          {linked && (
-            <div style={{ fontSize: 11, color: TOKENS.s500, marginTop: 4 }}>
-              Balance {linked.currency} {invoiceBalance(linked).toLocaleString('en-US', { minimumFractionDigits: 2 })}. Currency is fixed to the invoice; a smaller amount is recorded as a part payment and the invoice stays open.
-            </div>
-          )}
-        </div>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 12 }}>
-          <div><label style={lbl}>Parent name</label><input value={f.payerName} onChange={set('payerName')} placeholder="Optional" style={inp}/></div>
-          <div><label style={lbl}>Parent email *</label><input value={f.email} onChange={set('email')} placeholder="parent@email.com" style={inp}/></div>
-          <div><label style={lbl}>Amount *</label><input type="number" min="1" value={f.amount} onChange={set('amount')} placeholder="e.g. 40000" style={inp}/></div>
-          <div><label style={lbl}>Currency</label>
-            <input value={invoiceId && f.currency !== CHARGE_CURRENCY ? f.currency + ', charged in ' + CHARGE_CURRENCY + ' at today\u2019s rate' : CHARGE_CURRENCY} readOnly style={{ ...inp, background: TOKENS.cream }}/>
-          </div>
-          <div style={{ gridColumn: '1 / -1' }}><label style={lbl}>What is this payment for</label>
-            <input value={f.description} onChange={set('description')} placeholder="e.g. Tuition fees, September 2026" style={inp}/>
-          </div>
-        </div>
-        <div style={{ marginTop: 14, display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
-          <button onClick={send} disabled={sending}
-            style={{ background: TOKENS.crimson, color: '#fff', border: 'none', padding: '10px 20px', borderRadius: 8, fontSize: 13, fontWeight: 700, cursor: 'pointer' }}>
-            {sending ? 'Creating link...' : 'Create link and email parent'}
-          </button>
-          {lastLink && (
-            <button onClick={() => { navigator.clipboard?.writeText(lastLink); toast?.ok?.('Link copied. You can also share it on WhatsApp.') }}
-              style={{ background: '#fff', color: TOKENS.crimson, border: '1.5px solid ' + TOKENS.crimson, padding: '10px 16px', borderRadius: 8, fontSize: 12.5, fontWeight: 700, cursor: 'pointer' }}>
-              Copy last payment link
-            </button>
-          )}
-        </div>
+      <div style={{ background: TOKENS.cream, border: '1.5px solid ' + TOKENS.line, borderRadius: 12, padding: '14px 18px', fontSize: 12.5, color: TOKENS.s700, lineHeight: 1.6 }}>
+        Every invoice carries its own <b>Pay online</b> link, in the invoice email, the PDF, each reminder and the parent portal. Nothing needs sending from here. To share a link by hand, use <b>Copy pay link</b> beside the invoice.
       </div>
 
       <div style={{ background: '#fff', border: '1.5px solid ' + TOKENS.line, borderRadius: 12, padding: 18 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 10, flexWrap: 'wrap' }}>
-          <div style={{ fontSize: 13.5, fontWeight: 800, color: TOKENS.s900, flex: 1 }}>Recent card payment requests</div>
+          <div style={{ fontSize: 13.5, fontWeight: 800, color: TOKENS.s900, flex: 1 }}>Online payments opened by families</div>
           {rows.some(r => r.status === 'pending') && (
             <button onClick={checkAll} disabled={checkingAll} style={small}>{checkingAll ? 'Checking...' : 'Check all pending'}</button>
           )}
         </div>
         {rows.length === 0 ? (
-          <div style={{ fontSize: 12.5, color: TOKENS.s500 }}>No requests yet.</div>
+          <div style={{ fontSize: 12.5, color: TOKENS.s500 }}>No online payments yet.</div>
         ) : (
           <div style={{ overflowX: 'auto' }}>
             <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12.5 }}>

@@ -21,6 +21,17 @@ const crypto = require('crypto')
 // The one currency the Paystack account can charge.
 const CHARGE_CURRENCY = String(process.env.PAYSTACK_CHARGE_CURRENCY || 'KES').toUpperCase()
 
+// Paystack's fee is passed on to the payer, so the school receives the
+// invoice amount in full. Paystack Kenya charges 2.9% on local cards and
+// 3.8% on international cards (1.5% on M-Pesa). The method is not known
+// before the payer chooses it, so a shilling invoice carries the local
+// card rate and an invoice in any other currency, which is nearly always
+// paid from abroad, carries the international one. Set either to 0 to
+// absorb the fee again.
+const pct = (v, d) => { const n = Number(v); return v !== undefined && v !== '' && Number.isFinite(n) && n >= 0 && n < 50 ? n : d }
+const feePctLocal = () => pct(process.env.PAYSTACK_FEE_PCT_LOCAL, 2.9)
+const feePctIntl  = () => pct(process.env.PAYSTACK_FEE_PCT_INTL, 3.8)
+
 const round2 = (n) => Math.round(Number(n || 0) * 100) / 100
 const balanceOf = (inv) => Math.max(0, Number(inv?.totalDue || 0) - Number(inv?.paidAmount || 0))
 
@@ -52,18 +63,33 @@ function cardBlock(inv) {
 /**
  * What the payer is charged for an invoice's balance, in shillings.
  * `rates` are units of each currency for one US dollar (routes/fx.js).
- * Shillings are rounded up to a whole shilling so the invoice is never
- * left a few cents short. Returns null when the rate is not known.
+ *
+ * The charge is grossed up so that, after Paystack takes its fee, the
+ * school is left with the invoice amount: charge = amount / (1 - fee).
+ * For an invoice in another currency the fee is folded into the rate the
+ * payer is shown. Shillings are rounded up to a whole shilling. Returns
+ * null when the exchange rate is not known.
  */
 function quoteFor(inv, rates = {}) {
   const balance = round2(balanceOf(inv))
   const cur = String(inv.currency || '').toUpperCase()
   if (balance <= 0) return null
-  if (cur === CHARGE_CURRENCY) return { balance, currency: cur, charge: balance, chargeCurrency: CHARGE_CURRENCY, rate: 1, converted: false }
-  const to = Number(rates[CHARGE_CURRENCY]), from = cur === 'USD' ? 1 : Number(rates[cur])
-  if (!(to > 0) || !(from > 0)) return null
-  const rate = to / from                      // shillings for one unit of the invoice currency
-  return { balance, currency: cur, charge: Math.ceil(balance * rate), chargeCurrency: CHARGE_CURRENCY, rate: Math.round(rate * 10000) / 10000, converted: true }
+  const converted = cur !== CHARGE_CURRENCY
+  let mid = 1
+  if (converted) {
+    const to = Number(rates[CHARGE_CURRENCY]), from = cur === 'USD' ? 1 : Number(rates[cur])
+    if (!(to > 0) || !(from > 0)) return null
+    mid = to / from                           // shillings for one unit of the invoice currency
+  }
+  const feePct = converted ? feePctIntl() : feePctLocal()
+  const net = balance * mid                   // what the school should be left with
+  const charge = Math.ceil(net / (1 - feePct / 100) - 1e-9)
+  return {
+    balance, currency: cur, charge, chargeCurrency: CHARGE_CURRENCY, converted, feePct,
+    fee: Math.max(0, Math.round((charge - net) * 100) / 100),
+    midRate: Math.round(mid * 10000) / 10000,
+    rate: Math.round((charge / balance) * 10000) / 10000,   // what the payer is shown: the fee is inside it
+  }
 }
 
 /** The card link for an invoice, or '' when it has no card option. */
@@ -80,9 +106,9 @@ function payButtonHTML(inv) {
       <div style="font-size:12px;font-weight:800;color:#1A1A1A;letter-spacing:.04em;">CARD OR MOBILE MONEY</div>
       <div style="font-size:11px;color:#6B6B6B;font-style:italic;margin-bottom:12px;">Paying online, from anywhere</div>
       <a href="${url}" style="display:inline-block;background:#8B1A2E;color:#ffffff;font-size:14px;font-weight:700;text-decoration:none;padding:12px 28px;border-radius:8px;">Pay ${inv.currency} ${amount} online</a>
-      <div style="font-size:11px;color:#6B6B6B;line-height:1.6;margin-top:10px;">${converted ? 'Charged in Kenya shillings at the day\u2019s exchange rate, shown before you pay. ' : ''}Secure payment by Paystack. Your receipt is emailed once the payment is confirmed.</div>
+      <div style="font-size:11px;color:#6B6B6B;line-height:1.6;margin-top:10px;">${converted ? 'Charged in Kenya shillings at the day\u2019s rate, which includes the card processing fee. The exact amount is shown before you pay. ' : 'A card processing fee is added. The exact amount is shown before you pay. '}Secure payment by Paystack. Your receipt is emailed once the payment is confirmed.</div>
     </td></tr>
   </table>`
 }
 
-module.exports = { CHARGE_CURRENCY, balanceOf, round2, tokenFor, readToken, cardBlock, quoteFor, payUrlFor, payButtonHTML }
+module.exports = { siteUrl: site, CHARGE_CURRENCY, balanceOf, round2, tokenFor, readToken, cardBlock, quoteFor, payUrlFor, payButtonHTML }

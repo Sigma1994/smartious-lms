@@ -70,6 +70,7 @@ const assessmentRequestSchema = new mongoose.Schema({
       'payment_pending',    // accepted + invoice sent, awaiting payment
       'payment_received',   // Paystack confirmed payment
       'declined',
+      'withdrawn',          // the family told us they are no longer going ahead
     ],
     default: 'awaiting_review',
     index: true,

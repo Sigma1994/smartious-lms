@@ -39,8 +39,9 @@ const Invoice = require('../models/Invoice');
 const { markInvoicePaid } = require('../lib/markInvoicePaid');
 const { sendPaystackReceipt, receiptFor } = require('../lib/paystackReceipt');
 
-const { CHARGE_CURRENCY, balanceOf, round2, readToken, cardBlock, quoteFor } = require('../lib/invoicePayLink');
+const { CHARGE_CURRENCY, balanceOf, round2, readToken, cardBlock, quoteFor, siteUrl } = require('../lib/invoicePayLink');
 const { getRates } = require('./fx');
+const { publicPage } = require('../lib/publicPage');
 
 const PAYSTACK_CURRENCIES = ['KES', 'USD', 'NGN', 'GHS', 'ZAR'];
 
@@ -82,13 +83,18 @@ async function settleLinkedInvoice(doc, d) {
   let cur = String(d.currency || doc.currency || '').toUpperCase();
   let received = round2(Number(d.amount || 0) / 100);
   let tag = (doc.manual ? `${doc.manualMethod} (marked paid by ${doc.markedPaidByName || 'staff'}: ${doc.manualNote}) for Paystack request ` : 'Paystack ') + `${doc.reference}: ${cur} ${received}`;
-  // Charged in shillings for an invoice in another currency: credit the
-  // invoice in its own currency, in proportion to what was received.
-  if (doc.invoiceCurrency && doc.invoiceCurrency === inv.currency && cur !== inv.currency &&
+  // The charge was worked out from the invoice (converted to shillings
+  // where needed, and grossed up for the processing fee), so the invoice
+  // is credited with what the request covers in the invoice's own
+  // currency, in proportion to what was received. The fee never counts
+  // as money paid towards the invoice.
+  if (doc.invoiceCurrency && doc.invoiceCurrency === inv.currency &&
       cur === String(doc.currency || '').toUpperCase() && doc.amount > 0 && doc.invoiceAmount > 0) {
     const share = Math.min(1, received / doc.amount);
     received = share >= 0.999 ? round2(doc.invoiceAmount) : round2(doc.invoiceAmount * share);
-    tag += ` = ${inv.currency} ${received} at ${doc.fxRate} ${cur} per ${inv.currency}`;
+    tag += cur !== inv.currency
+      ? ` = ${inv.currency} ${received} at ${doc.fxRate} ${cur} per ${inv.currency}, processing fee included`
+      : ` = ${inv.currency} ${received} towards the invoice, the rest being the processing fee`;
     cur = inv.currency;
   }
   const addNote = (text) => Invoice.updateOne({ _id: inv._id }, {
@@ -223,7 +229,7 @@ router.post('/request', auth, ALLOWED, async (req, res) => {
       const part = Number(amount) > 0 ? Math.min(Number(amount), balance) : balance;
       const q = quoteFor({ ...inv, paidAmount: round2(Number(inv.totalDue || 0) - part) }, await getRates());
       if (!q) return res.status(502).json({ success: false, message: `Today's exchange rate for ${inv.currency} could not be fetched, so the card link was not created. Try again shortly.` });
-      conversion = q.converted ? { invoiceCurrency: inv.currency, invoiceAmount: q.balance, fxRate: q.rate } : null;
+      conversion = { invoiceCurrency: inv.currency, invoiceAmount: q.balance, fxRate: q.rate };
       currency = q.chargeCurrency;
       amount = q.charge;
       if (!String(description || '').trim() || description === 'School fees')
@@ -290,31 +296,7 @@ router.post('/request', auth, ALLOWED, async (req, res) => {
 // checkout for whatever is owed at that moment and sends the payer on.
 const money = (n, cur) => cur + ' ' + Number(n).toLocaleString('en-US', { minimumFractionDigits: cur === CHARGE_CURRENCY ? 0 : 2, maximumFractionDigits: 2 });
 
-function payPage({ title, body, status = 200 }, res) {
-  res.status(status).set({
-    'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex',
-    'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'",
-  }).send(`<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
-<title>${esc(title)} | Smartious Homeschool</title>
-<style>
-body{margin:0;background:#FDFAF4;color:#1E1A17;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;line-height:1.6}
-main{max-width:480px;margin:0 auto;padding:36px 20px}
-.brand{font-family:Georgia,'Times New Roman',serif;font-size:24px;font-weight:700;color:#8B1A2E;margin-bottom:26px}
-.brand i{color:#C9973A}.brand span{display:block;font-family:inherit;font-size:10px;letter-spacing:3px;color:#8A6212;font-weight:700}
-h1{font-family:Georgia,'Times New Roman',serif;font-size:24px;line-height:1.25;margin:0 0 16px}
-dl{margin:0 0 18px;display:grid;grid-template-columns:auto 1fr;gap:8px 18px;background:#fff;border:1px solid #E8E2D6;border-radius:10px;padding:16px 18px}
-dt{color:#6B6B6B;font-size:13px}dd{margin:0;font-weight:700;text-align:right}
-.charge{border:1px solid #C9973A;border-left:4px solid #C9973A;border-radius:10px;background:#fff;padding:14px 18px;margin-bottom:14px}
-.charge span{display:block;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#8A6212;font-weight:700}
-.charge b{font-family:Georgia,serif;font-size:30px;color:#8B1A2E}
-.btn{display:block;text-align:center;background:#8B1A2E;color:#fff;text-decoration:none;font-weight:700;font-size:16px;padding:15px 20px;border-radius:10px;margin:18px 0 12px}
-.muted{color:#6B6B6B;font-size:13.5px;margin:0 0 10px}
-.foot{margin-top:30px;padding-top:14px;border-top:1px solid #E8E2D6;font-size:12px;color:#6B6B6B}
-</style></head>
-<body><main><div class="brand">Smart<i>ious</i><span>HOMESCHOOL</span></div>${body}
-<p class="foot">Smartious Homeschool &middot; accounts@smartioushomeschool.com &middot; WhatsApp +254 745 021 212</p></main></body></html>`);
-}
+const payPage = publicPage;
 const OTHER_WAYS = '<p class="muted">You can also pay by M-Pesa or bank transfer using the details on your invoice.</p>';
 
 async function loadForPay(req, res) {
@@ -342,10 +324,10 @@ router.get('/pay/:token', async (req, res) => {
   <dt>Billed to</dt><dd>${esc(inv.billedToName || '')}</dd>
   ${inv.studentName ? `<dt>Student</dt><dd>${esc(inv.studentName)}</dd>` : ''}
   <dt>Amount due</dt><dd>${money(q.balance, q.currency)}</dd>
-  ${q.converted ? `<dt>Today\u2019s rate</dt><dd>${q.currency} 1 = ${q.chargeCurrency} ${q.rate}</dd>` : ''}
+  ${q.converted ? `<dt>Today\u2019s rate</dt><dd>${q.currency} 1 = ${q.chargeCurrency} ${q.rate}</dd>` : (q.fee > 0 ? `<dt>Card processing fee</dt><dd>${money(q.fee, q.chargeCurrency)}</dd>` : '')}
 </dl>
 <div class="charge"><span>You will be charged</span><b>${money(q.charge, q.chargeCurrency)}</b></div>
-${q.converted ? `<p class="muted">Online payments are charged in Kenya shillings. Your invoice is settled in ${esc(q.currency)} in full.</p>` : ''}
+${q.converted ? `<p class="muted">Online payments are charged in Kenya shillings.${q.feePct > 0 ? ' The rate includes the card processing fee.' : ''} Your invoice is settled in ${esc(q.currency)} in full.</p>` : (q.fee > 0 ? '<p class="muted">The processing fee is charged by the payment provider. Your invoice is settled in full. M-Pesa and bank transfer carry no fee from us.</p>' : '')}
 <a class="btn" href="?go=1" rel="nofollow">Continue to secure payment</a>
 <p class="muted">Card and mobile money, processed by Paystack. Your receipt is emailed once the payment is confirmed.</p>` }, res);
   } catch (e) {
@@ -375,6 +357,9 @@ async function startCheckout(inv, q, res) {
       headers: { Authorization: 'Bearer ' + KEY(), 'Content-Type': 'application/json' },
       body: JSON.stringify({
         email, amount: Math.round(q.charge * 100), currency: q.chargeCurrency, reference,
+        // Paystack sends the payer back here, where the payment is checked
+        // at once: the invoice is marked paid without waiting on a webhook.
+        callback_url: siteUrl() + '/api/paystack/return',
         metadata: {
           payerName: inv.billedToName || '', description, invoiceNo: inv.invoiceNo,
           custom_fields: [
@@ -394,7 +379,7 @@ async function startCheckout(inv, q, res) {
       payerName: inv.billedToName || '', email, amount: q.charge, currency: q.chargeCurrency, description,
       reference, authorizationUrl: init.data.authorization_url, createdBy: null, auto: true,
       invoiceId: inv._id, invoiceNo: inv.invoiceNo, studentId: inv.studentId || null,
-      ...(q.converted ? { invoiceCurrency: q.currency, invoiceAmount: q.balance, fxRate: q.rate } : {}),
+      invoiceCurrency: q.currency, invoiceAmount: q.balance, fxRate: q.rate,
     });
     return res.redirect(302, init.data.authorization_url);
   } catch (e) {
@@ -485,6 +470,44 @@ async function syncWithPaystack(doc) {
   }
   return { doc, paystackStatus: d.status };
 }
+
+/**
+ * Ask Paystack about every checkout that is still open. Run once a day
+ * (lib/reminderScheduler.js) before reminders go out, so a family that
+ * paid but closed the page early is not reminded. Looks back two weeks,
+ * and includes checkouts Paystack once reported abandoned, since the same
+ * link can still be paid later.
+ */
+async function checkOpenPayments() {
+  if (!KEY()) return { checked: 0, paid: 0 };
+  const open = await PaystackRequest.find({ status: { $in: ['pending', 'abandoned'] }, createdAt: { $gte: new Date(Date.now() - 14 * 864e5) } }).limit(150);
+  let paid = 0;
+  for (const doc of open) {
+    try { const out = await syncWithPaystack(doc); if (out.doc.status === 'paid') paid++; } catch (e) { console.error('[paystack] daily check', doc.reference, e.message); }
+  }
+  return { checked: open.length, paid };
+}
+
+// ── Back from Paystack ────────────────────────────────────
+// Public: where the payer lands after the checkout. The payment is
+// verified with Paystack here and now, which marks the invoice paid and
+// emails the receipt, and the payer is told the outcome.
+router.get('/return', async (req, res) => {
+  const reference = String(req.query.reference || req.query.trxref || '').trim();
+  try {
+    let doc = reference ? await PaystackRequest.findOne({ reference }) : null;
+    if (!doc) return payPage({ status: 404, title: 'Payment not found', body: '<h1>We could not find this payment.</h1><p>If you have just paid, your receipt will reach you by email. Otherwise please contact our accounts team.</p>' }, res);
+    if (doc.status !== 'paid' && KEY()) { try { doc = (await syncWithPaystack(doc)).doc; } catch (e) { console.error('[paystack/return]', reference, e.message); } }
+    if (doc.status === 'paid')
+      return payPage({ title: 'Payment received', body: `<h1>Thank you. Your payment is received.</h1>
+<dl><dt>Paid</dt><dd>${money(doc.amount, doc.currency)}</dd>${doc.invoiceNo ? `<dt>Invoice</dt><dd>${esc(doc.invoiceNo)}</dd>` : ''}<dt>Reference</dt><dd>${esc(doc.reference)}</dd></dl>
+<p>Your receipt is on its way to ${esc(doc.email)}.</p>` }, res);
+    return payPage({ title: 'Payment not completed', body: `<h1>This payment was not completed.</h1><p>No money has been taken as far as we can see. You can try again from the link in your invoice email.</p><p class="muted">If you did pay, the confirmation can take a few minutes. Your receipt will reach you by email.</p>` }, res);
+  } catch (e) {
+    console.error('[paystack/return]', e);
+    payPage({ status: 500, title: 'Something went wrong', body: '<h1>Something went wrong on our side.</h1><p>If you paid, your receipt will reach you by email once the payment is confirmed.</p>' }, res);
+  }
+});
 
 // ── Verify against Paystack (the source of truth) ─────────
 router.get('/verify/:reference', auth, ALLOWED, async (req, res) => {
@@ -612,3 +635,4 @@ router.post('/webhook', async (req, res) => {
 
 module.exports = router;
 module.exports._test = { sendRequestEmail, requestEmailHTML, settleLinkedInvoice };
+module.exports.checkOpenPayments = checkOpenPayments;

@@ -23,9 +23,10 @@ const rateLimit = require('express-rate-limit');
 const nodemailer = require('nodemailer');
 
 const AssessmentRequest = require('../models/AssessmentRequest');
-// Assessment fees are invoiced like every other one-off charge.
-// Paystack is reserved for recurring subscriptions (e.g. Mshauri AI).
+// Assessment fees are invoiced like every other one-off charge, and the
+// invoice carries its own online payment link (lib/invoicePayLink.js).
 const { issueInvoice } = require('../lib/issueInvoice');
+const { payButtonHTML, payUrlFor } = require('../lib/invoicePayLink');
 const { auth, requireRole } = require('../middleware/auth');
 const axios = require('axios');
 
@@ -619,6 +620,7 @@ function buildAcceptedHTML(r, invoice) {
               </ul>
             </td></tr>
           </table>
+          ${payButtonHTML(invoice)}
           <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-bottom:22px;">
             <tr>
               <td width="50%" valign="top" style="padding-right:8px;">
@@ -689,6 +691,7 @@ function buildAcceptedText(r, invoice) {
     '',
     `Invoice ${invoice.invoiceNo} for the assessment fee of USD ${ASSESSMENT_FEE_USD} (approx KES ${ASSESSMENT_FEE_KES.toLocaleString()}) is attached to this email.`,
     '',
+    ...(payUrlFor(invoice) ? ['PAYING ONLINE (card or mobile money):', '  ' + payUrlFor(invoice), '  Charged in Kenya shillings at the day\u2019s rate, which includes the card processing fee. The exact amount is shown before you pay.', ''] : []),
     'PAYING FROM KENYA (M-Pesa):',
     '  Paybill:   247247',
     '  Account:   745021',
@@ -757,7 +760,7 @@ router.get('/requests', auth, requireRole('admin', 'sales', 'ops_manager'), asyn
       ]),
     ]);
 
-    const counts = { awaiting_review: 0, info_requested: 0, accepted: 0, declined: 0 };
+    const counts = { awaiting_review: 0, info_requested: 0, accepted: 0, declined: 0, payment_pending: 0, payment_received: 0, withdrawn: 0 };
     statusCounts.forEach(c => { if (c._id in counts) counts[c._id] = c.count; });
 
     return res.json({
@@ -857,6 +860,7 @@ router.patch('/requests/:id', auth, requireRole('admin', 'ops_manager', 'sales')
             studentName:   studentFullName,
             studentGrade:  doc.gradeApplyingFor || '',
             programmeLabel: 'Diagnostic Assessment',
+            purpose: 'assessment',
             dueDate,
             currency: 'USD',
             lineItems: [{
@@ -1074,6 +1078,71 @@ router.post('/requests/:id/resend-acceptance', auth, requireRole('admin', 'ops_m
     res.json({ success: true, message: `Acceptance email resent to ${to}.` });
   } catch (e) {
     res.status(500).json({ success: false, message: e.message });
+  }
+});
+
+// ═══════════════════════════════════════════════════════════════
+// GET /api/assessment/withdraw/:token   (public, from the follow-up email)
+// The family tells us they are no longer going ahead. The first visit
+// only asks them to confirm, so a mail scanner that opens the link
+// changes nothing. Confirming (?go=1) closes the request, removes the
+// unpaid invoice so no more follow-ups go out, and tells admissions.
+// ═══════════════════════════════════════════════════════════════
+const { publicPage, esc: escPage } = require('../lib/publicPage');
+const { readWithdrawToken, isAssessmentInvoice } = require('../lib/assessmentFollowUp');
+const WithdrawInvoice = require('../models/Invoice');
+
+router.get('/withdraw/:token', async (req, res) => {
+  const esc = escPage, Invoice = WithdrawInvoice;
+  const DONE = { title: 'Request closed', body: '<h1>Your assessment request is closed.</h1><p>Thank you for letting us know. You will receive no more messages about it.</p><p class="muted">If you change your mind, you are welcome to request an assessment again at any time.</p>' };
+  try {
+    const id = readWithdrawToken(req.params.token);
+    if (!id) return publicPage({ status: 404, title: 'Link not recognised', body: '<h1>This link is not recognised.</h1><p>Please use the link in our most recent email, or reply to that email and we will help.</p>' }, res);
+
+    const inv = await Invoice.findById(id);
+    const request = await AssessmentRequest.findOne({ invoiceId: id });
+    // Already withdrawn (the invoice is gone), or the link was opened twice.
+    if (!inv) return publicPage(DONE, res);
+    if (!isAssessmentInvoice(inv)) return publicPage({ status: 404, title: 'Link not recognised', body: '<h1>This link is not recognised.</h1><p>Please reply to our email and we will help.</p>' }, res);
+
+    const received = Number(inv.paidAmount || 0) > 0 || inv.status === 'paid';
+    if (received) return publicPage({ title: 'Payment received', body: `<h1>We have already received a payment for this assessment.</h1><p>So that nothing is lost, please reply to our email or message us on WhatsApp and we will sort this out with you.</p>` }, res);
+
+    const student = inv.studentName || 'your child';
+    if (!req.query.go) return publicPage({ title: 'Close your assessment request', body: `
+<h1>Close the assessment request for ${esc(student)}?</h1>
+<p>We will cancel the request, remove the invoice and stop sending you messages about it. Nothing is owed.</p>
+<a class="btn" href="?go=1" rel="nofollow">Yes, close my request</a>
+<p class="muted">Opened this by mistake? Simply close this page and nothing changes.</p>` }, res);
+
+    const invoiceNo = inv.invoiceNo;
+    await Invoice.deleteOne({ _id: inv._id });
+    console.log(`[assessment] invoice ${invoiceNo} removed: the family withdrew the assessment request${request ? ' ' + request.requestRef : ''} at ${new Date().toISOString()}`);
+    if (request) {
+      const note = `${new Date().toISOString().slice(0, 10)}: the family withdrew through the follow-up email. Invoice ${invoiceNo} removed.`;
+      await AssessmentRequest.updateOne({ _id: request._id }, {
+        $set: { status: 'withdrawn', invoiceId: null, internalNotes: [String(request.internalNotes || '').trim(), note].filter(Boolean).join('\n').slice(0, 5000) },
+      });
+    }
+    // Tell admissions, without holding up the family's page.
+    ;(async () => {
+      try {
+        const t = getTransporter();
+        if (!t) return;
+        await t.sendMail({
+          from: process.env.EMAIL_FROM || 'Smartious Homeschool <hello@smartioushomeschool.com>',
+          to: ADMIN_NOTIFY_EMAIL,
+          subject: `Assessment withdrawn: ${student}${request ? ' (' + request.requestRef + ')' : ''}`,
+          text: `${inv.billedToName || 'The family'} has told us they are no longer going ahead with the assessment for ${student}.\n\n` +
+            `Request: ${request ? request.requestRef : 'not found'}\nInvoice removed: ${invoiceNo}\nParent email: ${inv.billedToEmail || ''}\n\n` +
+            'They used the link in the follow-up email. No more follow-ups will be sent.',
+        });
+      } catch (e) { console.error('[assessment] withdrawal notice failed:', e.message); }
+    })();
+    return publicPage(DONE, res);
+  } catch (e) {
+    console.error('[assessment/withdraw]', e);
+    return publicPage({ status: 500, title: 'Something went wrong', body: '<h1>Something went wrong on our side.</h1><p>Please reply to our email and we will close the request for you.</p>' }, res);
   }
 });
 

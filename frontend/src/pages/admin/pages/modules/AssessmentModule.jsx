@@ -35,7 +35,7 @@ function AssessmentModule({ refreshKey, toast }) {
 
 function AssessmentRequestsList({ refreshKey, toast, onOpen }) {
   const [requests, setRequests] = useState([])
-  const [counts, setCounts]     = useState({ awaiting_review: 0, info_requested: 0, payment_pending: 0, payment_received: 0, accepted: 0, declined: 0 })
+  const [counts, setCounts]     = useState({ awaiting_review: 0, info_requested: 0, payment_pending: 0, payment_received: 0, accepted: 0, declined: 0, withdrawn: 0 })
   const [loading, setLoading]   = useState(true)
   const [statusF, setStatusF]   = useState('all')
   const [search, setSearch]     = useState('')
@@ -69,6 +69,7 @@ function AssessmentRequestsList({ refreshKey, toast, onOpen }) {
     { id: 'payment_received', label: 'Paid',             count: counts.payment_received },
     { id: 'accepted',         label: 'Accepted',         count: counts.accepted },
     { id: 'declined',         label: 'Declined',         count: counts.declined },
+    { id: 'withdrawn',        label: 'Withdrawn',        count: counts.withdrawn },
   ]
 
   const statusBadge = (status) => {
@@ -79,6 +80,7 @@ function AssessmentRequestsList({ refreshKey, toast, onOpen }) {
       payment_received: { bg: '#D1FAE5', fg: '#065F46', label: 'Paid ✓' },
       accepted:         { bg: '#DCFCE7', fg: '#166534', label: 'Accepted' },
       declined:         { bg: '#F3F4F6', fg: '#374151', label: 'Declined' },
+      withdrawn:        { bg: '#F3F4F6', fg: '#6B7280', label: 'Withdrawn by family' },
     }
     const s = map[status] || map.awaiting_review
     return (
@@ -303,6 +305,7 @@ function AssessmentRequestDetail({ id, toast, onBack }) {
     info_requested:  { bg: '#DBEAFE', fg: '#1E40AF' },
     accepted:        { bg: '#D1FAE5', fg: '#065F46' },
     declined:        { bg: '#F3F4F6', fg: '#374151' },
+    withdrawn:       { bg: '#F3F4F6', fg: '#6B7280' },
   }
   const sc = statusColors[req.status] || statusColors.awaiting_review
 

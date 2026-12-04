@@ -17,6 +17,10 @@ const Invoice = require('../models/Invoice')
 const User = require('../models/User')
 const { getTransporter } = require('./issueInvoice')
 const { payButtonHTML, payUrlFor, CHARGE_CURRENCY } = require('./invoicePayLink')
+const {
+  ASSESSMENT_DAYS_BETWEEN, ASSESSMENT_FOLLOW_UP_DAYS, ASSESSMENT_LABEL, isAssessmentInvoice,
+  subjectFor: assessmentSubject, buildAssessmentFollowUpHTML, buildAssessmentFollowUpText,
+} = require('./assessmentFollowUp')
 const { resolveStudentRecipients } = require('./recipients')
 
 // Reminder sent this many days before the service period ends.
@@ -38,6 +42,14 @@ function reminderKindFor(invoice, now = new Date()) {
   if (!invoice) return null
   if (invoice.status === 'paid' || invoice.status === 'cancelled' || invoice.status === 'draft') return null
   if (invoice.autoRemind === false) return null
+
+  // An assessment fee is an invitation, not a debt: it is followed up on
+  // its own clock, every two days from the day the invoice was issued,
+  // whatever its due date, until it is paid or the family withdraws.
+  if (isAssessmentInvoice(invoice)) {
+    const last = invoice.lastReminderAt || invoice.createdAt || invoice.issueDate
+    return last && daysBetween(last, now) < ASSESSMENT_DAYS_BETWEEN ? null : 'assessment'
+  }
 
   // Respect the minimum gap between automatic reminders.
   if (invoice.lastReminderAt && daysBetween(invoice.lastReminderAt, now) < MIN_DAYS_BETWEEN_REMINDERS) return null
@@ -95,6 +107,8 @@ const HEADLINES = {
 }
 
 function buildReminderHTML(inv, kind) {
+  // Assessment invoices have their own wording, however the reminder was sent.
+  if (isAssessmentInvoice(inv)) return buildAssessmentFollowUpHTML(inv)
   const outstanding = Number(inv.totalDue || 0) - Number(inv.paidAmount || 0)
   const isOverdue = kind === 'overdue'
   const accent = isOverdue ? '#B91C1C' : '#8B1A2E'
@@ -146,6 +160,7 @@ function buildReminderHTML(inv, kind) {
       </td></tr>
     </table>
 
+    ${payButtonHTML(inv)}
     <table width="100%" cellpadding="0" cellspacing="0" style="margin-bottom:20px;">
       <tr>
         <td width="50%" valign="top" style="padding-right:8px;">
@@ -183,7 +198,6 @@ function buildReminderHTML(inv, kind) {
       </tr>
     </table>
 
-    ${payButtonHTML(inv)}
     <p style="font-size:12.5px;line-height:1.6;color:#6B6B6B;margin:0 0 10px;">
       Your invoice is attached to this email for your records.
     </p>
@@ -205,6 +219,7 @@ function buildReminderHTML(inv, kind) {
 }
 
 function buildReminderText(inv, kind) {
+  if (isAssessmentInvoice(inv)) return buildAssessmentFollowUpText(inv)
   const outstanding = Number(inv.totalDue || 0) - Number(inv.paidAmount || 0)
   return [
     `Dear ${inv.billedToName},`,
@@ -217,6 +232,12 @@ function buildReminderText(inv, kind) {
     '',
     `Amount outstanding: ${money(outstanding, inv.currency)}`,
     '',
+    ...(payUrlFor(inv) ? [
+      'PAYING ONLINE (card or mobile money):',
+      '  ' + payUrlFor(inv),
+      ...(String(inv.currency || '').toUpperCase() === CHARGE_CURRENCY ? ['  A card processing fee is added. The exact amount is shown before you pay.'] : ['  Charged in Kenya shillings at the day\u2019s rate, which includes the card processing fee. The exact amount is shown before you pay.']),
+      '',
+    ] : []),
     'PAYING FROM KENYA (M-Pesa):',
     '  Paybill:   247247',
     '  Account:   745021',
@@ -227,12 +248,6 @@ function buildReminderText(inv, kind) {
     '  Account: 0910186607556',
     '  SWIFT:   EQBLKENA',
     '',
-    ...(payUrlFor(inv) ? [
-      'PAYING ONLINE (card or mobile money):',
-      '  ' + payUrlFor(inv),
-      ...(String(inv.currency || '').toUpperCase() === CHARGE_CURRENCY ? [] : ['  Charged in Kenya shillings at the day\u2019s exchange rate, shown before you pay.']),
-      '',
-    ] : []),
     'If you have already paid, please ignore this message.',
     '',
     'Warm regards,',
@@ -298,7 +313,7 @@ async function sendReminder(invoice, { kind = 'manual', sentBy = null, automatic
 
     from,
     to: to.join(', '),
-    subject: `${subjectPrefix}Invoice ${invoice.invoiceNo} — Smartious Homeschool Global`,
+    subject: isAssessmentInvoice(invoice) ? assessmentSubject(invoice) : `${subjectPrefix}Invoice ${invoice.invoiceNo} — Smartious Homeschool Global`,
     html: buildReminderHTML(invoice, kind),
     text: buildReminderText(invoice, kind),
     attachments,
@@ -315,7 +330,8 @@ async function sendReminder(invoice, { kind = 'manual', sentBy = null, automatic
 
   // An invoice past its due date is marked overdue as we chase it, so
   // the billing list reflects reality without a separate sweep.
-  if (kind === 'overdue' && invoice.status === 'sent') invoice.status = 'overdue'
+  // (An assessment invoice is never marked overdue: nothing is owed yet.)
+  if (kind === 'overdue' && invoice.status === 'sent' && !isAssessmentInvoice(invoice)) invoice.status = 'overdue'
 
   await invoice.save()
   return invoice
@@ -345,6 +361,8 @@ async function runDueReminders({ dryRun = false } = {}) {
         createdAt: { $lte: cutoff },
         autoRemind: { $ne: false },
         remindersStoppedAt: null,
+        // Assessment invoices follow their own, longer rule just below.
+        purpose: { $ne: 'assessment' }, programmeLabel: { $ne: ASSESSMENT_LABEL },
         $or: [{ paidAmount: null }, { paidAmount: { $lte: 0 } }],
         $expr: { $gt: [
           { $subtract: [{ $ifNull: ['$totalDue', 0] }, { $ifNull: ['$paidAmount', 0] }] }, 0,
@@ -357,6 +375,22 @@ async function runDueReminders({ dryRun = false } = {}) {
         console.log(`[reminders] stopped automatic reminders on ${summary.remindersStopped} invoice(s) unpaid for over 3 weeks (still open)`)
     } catch (e) {
       console.error('[reminders] three-week stop failed:', e.message)
+    }
+    // Assessment follow-ups run until the family pays or withdraws. With
+    // no answer at all after ASSESSMENT_FOLLOW_UP_DAYS they stop on their
+    // own, and the invoice stays open for the admissions team to decide.
+    try {
+      const stopped = await Invoice.updateMany({
+        status: { $in: ['sent', 'overdue'] },
+        createdAt: { $lte: new Date(now.getTime() - ASSESSMENT_FOLLOW_UP_DAYS * 24 * 3600 * 1000) },
+        autoRemind: { $ne: false },
+        $or: [{ purpose: 'assessment' }, { programmeLabel: ASSESSMENT_LABEL }],
+      }, {
+        $set: { autoRemind: false, remindersStoppedAt: now, remindersStoppedReason: `No reply ${ASSESSMENT_FOLLOW_UP_DAYS} days after the assessment was offered: follow-ups stopped` },
+      })
+      summary.remindersStopped += stopped.modifiedCount || 0
+    } catch (e) {
+      console.error('[reminders] assessment long stop failed:', e.message)
     }
   }
 
