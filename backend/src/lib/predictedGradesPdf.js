@@ -74,14 +74,27 @@ function buildPredictedGradesPdf({ student = {}, prediction = {}, integrity = nu
     card(M, y, lw, hh)
     caps('Overall prediction', M + 18, y + 16)
     if (prediction.overallGrade) {
-      const g = String(prediction.overallGrade), big = g.length > 3 ? 26 : g.length > 2 ? 40 : 58
-      doc.font(F.serifBold).fontSize(big).fillColor(CRIMSON)
-      const gw = doc.widthOfString(g)
-      doc.text(g, M + 18, y + 28 + (58 - big) * 0.5, { lineBreak: false })
-      const tx = M + 18 + gw + 18
-      doc.moveTo(tx - 9, y + 34).lineTo(tx - 9, y + 88).lineWidth(0.6).strokeColor(LINE).stroke()
-      doc.font(F.serifSemi).fontSize(15).fillColor(INK).text(`${prediction.overall}% predicted average`, tx, y + 38, { width: M + lw - tx - 14, lineBreak: false, ellipsis: true })
-      doc.font(F.sans).fontSize(9).fillColor(MUTE).text(`Across ${ready.length} subject${ready.length === 1 ? '' : 's'}, from mock exams, tests, earlier reports, the direction of recent marks, homework and attendance.`, tx, y + 59, { width: M + lw - tx - 16, lineGap: 1.5 })
+      const g = String(prediction.overallGrade)
+      const blurb = `Across ${ready.length} subject${ready.length === 1 ? '' : 's'}, from mock exams, tests, earlier reports, the direction of recent marks, homework and attendance.`
+      if (g.length > 3) {
+        // A word grade (Emerging, Developing, Secure, Exceeding): the word on its own line, the detail beneath.
+        const inner = lw - 36
+        doc.font(F.serifBold).fontSize(g.length > 8 ? 21 : 25).fillColor(CRIMSON).text(g, M + 18, y + (g.length > 8 ? 33 : 29), { lineBreak: false })
+        const label = `${prediction.overall}% predicted average`
+        doc.font(F.serifSemi).fontSize(10.5).fillColor(INK)
+        doc.text(label, M + lw - 18 - doc.widthOfString(label), y + 41, { lineBreak: false })
+        doc.moveTo(M + 18, y + 64).lineTo(M + lw - 18, y + 64).lineWidth(0.6).strokeColor(LINE).stroke()
+        doc.font(F.sans).fontSize(8.2).fillColor(MUTE).text(blurb, M + 18, y + 71, { width: inner, height: 24, lineGap: 1.2, ellipsis: true })
+      } else {
+        const big = g.length > 2 ? 40 : 58
+        doc.font(F.serifBold).fontSize(big).fillColor(CRIMSON)
+        const gw = doc.widthOfString(g)
+        doc.text(g, M + 18, y + 28 + (58 - big) * 0.5, { lineBreak: false })
+        const tx = M + 18 + gw + 18, tw = M + lw - tx - 16
+        doc.moveTo(tx - 9, y + 34).lineTo(tx - 9, y + 88).lineWidth(0.6).strokeColor(LINE).stroke()
+        doc.font(F.serifSemi).fontSize(15).fillColor(INK).text(`${prediction.overall}% predicted average`, tx, y + 38, { width: tw, lineBreak: false, ellipsis: true })
+        doc.font(F.sans).fontSize(9).fillColor(MUTE).text(blurb, tx, y + 59, { width: tw, height: 38, lineGap: 1.5, ellipsis: true })
+      }
     } else {
       doc.font(F.serifItalic).fontSize(13).fillColor(MUTE).text('There is not enough assessed work on record yet to predict a grade.', M + 18, y + 44, { width: lw - 36 })
     }
