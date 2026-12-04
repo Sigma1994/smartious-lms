@@ -99,6 +99,28 @@ function AssessmentRequestsList({ refreshKey, toast, onOpen }) {
     } finally { setFollowing(false) }
   }
 
+  // Follow up every accepted-but-unpaid assessment with the current email.
+  // First a look at who would be written to, then a confirmation.
+  const [following, setFollowing] = useState(false)
+  const followUpAll = async () => {
+    setFollowing(true)
+    try {
+      const look = await api.post('/assessment/follow-ups', {})
+      const { ready = [], skipped = [] } = look.data?.data || {}
+      if (!ready.length) { toast?.ok?.('No unpaid assessment invoices to follow up.' + (skipped.length ? ` ${skipped.length} left out (paid, cancelled or no invoice).` : '')); return }
+      const names = ready.slice(0, 12).map(r => `  ${r.student}  (${r.email || 'no email'})`).join('\n')
+      const ok = window.confirm(
+        `Send the assessment follow-up email to ${ready.length} famil${ready.length === 1 ? 'y' : 'ies'} now?\n\n${names}${ready.length > 12 ? `\n  and ${ready.length - 12} more` : ''}\n\n` +
+        'Each will then hear from us every two days until they pay or tell us they are no longer going ahead.' +
+        (skipped.length ? `\n\n${skipped.length} left out (already paid, cancelled or no invoice).` : ''))
+      if (!ok) return
+      const go = await api.post('/assessment/follow-ups', { send: true })
+      toast?.ok?.(go.data?.message || 'Follow-ups are being sent.')
+    } catch (e) {
+      toast?.error?.(e?.response?.data?.message || 'Could not send the follow-ups.')
+    } finally { setFollowing(false) }
+  }
+
   const STATUS_TABS = [
     { id: 'all',              label: 'All' },
     { id: 'awaiting_review',  label: 'Awaiting Review',  count: counts.awaiting_review },
