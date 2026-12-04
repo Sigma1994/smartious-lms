@@ -248,6 +248,12 @@ function buildReminderText(inv, kind) {
     '  Account: 0910186607556',
     '  SWIFT:   EQBLKENA',
     '',
+    ...(payUrlFor(inv) ? [
+      'PAYING ONLINE (card or mobile money):',
+      '  ' + payUrlFor(inv),
+      ...(String(inv.currency || '').toUpperCase() === CHARGE_CURRENCY ? [] : ['  Charged in Kenya shillings at the day\u2019s exchange rate, shown before you pay.']),
+      '',
+    ] : []),
     'If you have already paid, please ignore this message.',
     '',
     'Warm regards,',
