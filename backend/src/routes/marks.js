@@ -61,7 +61,7 @@ router.get('/students', auth, DEAN, async (req, res) => {
 })
 
 // ── End-of-term reports ─────────────────────────────────────
-const REPORT_FIELDS = '_id status academicYear term termLabel termStart termEnd overallAverage meanGrade dateIssued updatedAt'
+const REPORT_FIELDS = '_id status academicYear term termLabel termStart termEnd overallAverage meanGrade dateIssued updatedAt removedSubjects'
 function termOf(b = {}) {
   const academicYear = String(b.academicYear || '').trim()
   const term = Number(b.term)

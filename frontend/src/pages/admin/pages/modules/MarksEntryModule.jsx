@@ -278,6 +278,29 @@ export default function MarksEntryModule({ toast }) {
     try { await api.delete('/marks/' + m._id); loadMarks() } catch { toast?.error?.('Could not delete.') }
   }
 
+  // ── Whole subjects taken off this term's report ──
+  const sameSubject = (a, b) => String(a || '').trim().toLowerCase() === String(b || '').trim().toLowerCase()
+  const removedList = report?.removedSubjects || []
+  const isRemoved = (name) => removedList.some(n => sameSubject(n, name))
+  const changeSubject = async (name, restore) => {
+    if (!validYear) return toast?.error?.('Enter the academic year as 2025/2026.')
+    if (!restore && !window.confirm(`Delete ${name} from ${student.firstName}'s Term ${termSel.term} report? The whole subject comes off the report and stays off when it is rebuilt. The marks themselves are kept.`)) return
+    setBusy('subject')
+    try {
+      // The report must exist to carry the decision: build the draft first if there is none.
+      const rep = report?._id ? report : (await api.post('/marks/report', { studentId: student._id, ...termSel, termStart: from, termEnd: to })).data?.data
+      const cur = (await api.get('/reports/' + rep._id)).data?.data?.report?.subjects || []
+      await api.put('/reports/' + rep._id + '/subjects', {
+        subjects: cur.filter(x => restore || !sameSubject(x.subject, name)).map(x => ({ subject: x.subject, weeklyAverage: x.weeklyAverage, endTermScore: x.endTermScore, teacherComment: x.teacherComment })),
+        ...(restore ? { restore: [name] } : { remove: [name] }),
+      })
+      if (restore) await api.post('/marks/report', { studentId: student._id, ...termSel, termStart: from, termEnd: to })
+      toast?.ok?.(restore ? `${name} is back on the report.` : `${name} deleted from the report.`)
+      loadReport()
+    } catch (e) { toast?.error?.(await errMsg(e, restore ? 'Could not restore the subject.' : 'Could not delete the subject.')) }
+    finally { setBusy('') }
+  }
+
   const bySubject = useMemo(() => {
     const out = {}
     for (const s of subjects) out[s] = { weekly: [], end: null }
@@ -379,7 +402,7 @@ export default function MarksEntryModule({ toast }) {
                   <thead>
                     <tr style={{ textAlign: 'left', color: TOKENS.inkMute, fontSize: 11.5, textTransform: 'uppercase', letterSpacing: '.06em' }}>
                       <th style={{ padding: '6px 8px' }}>Subject</th><th style={{ padding: '6px 8px' }}>Weekly tests</th>
-                      <th style={{ padding: '6px 8px' }}>Weekly avg</th><th style={{ padding: '6px 8px' }}>End of term</th>
+                      <th style={{ padding: '6px 8px' }}>Weekly avg</th><th style={{ padding: '6px 8px' }}>End of term</th><th style={{ padding: '6px 8px' }}>On the report</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -405,10 +428,18 @@ export default function MarksEntryModule({ toast }) {
                               <button type="button" onClick={() => remove(r.end)} aria-label="Delete" style={{ border: 'none', background: 'none', cursor: 'pointer', color: TOKENS.inkMute, fontSize: 14 }}>×</button></span>
                               : <span style={{ color: TOKENS.inkMute, fontSize: 12.5 }}>—</span>}
                           </td>
+                          <td style={{ padding: '8px', whiteSpace: 'nowrap' }}>
+                            {report?.status === 'published' ? <span style={{ color: TOKENS.inkMute, fontSize: 12 }}>Published</span>
+                              : isRemoved(subj) ? <>
+                                <span style={{ fontSize: 12, fontWeight: 800, color: '#8A5A00', background: '#FFF4DC', borderRadius: 99, padding: '2px 9px', marginRight: 6 }}>Deleted</span>
+                                <button type="button" onClick={() => changeSubject(subj, true)} disabled={!!busy} style={{ ...btn(false), padding: '5px 10px', fontSize: 12 }}>Restore</button>
+                              </>
+                              : <button type="button" onClick={() => changeSubject(subj, false)} disabled={!!busy} style={{ ...btn(false), padding: '5px 10px', fontSize: 12, color: TOKENS.crimson }}>Delete subject</button>}
+                          </td>
                         </tr>
                       )
                     })}
-                    {!Object.keys(bySubject).length && <tr><td colSpan={4} style={{ padding: 10, color: TOKENS.inkMute }}>This student has no subjects on record yet: type the subject name above.</td></tr>}
+                    {!Object.keys(bySubject).length && <tr><td colSpan={5} style={{ padding: 10, color: TOKENS.inkMute }}>This student has no subjects on record yet: type the subject name above.</td></tr>}
                   </tbody>
                 </table>
               )}
@@ -424,7 +455,7 @@ export default function MarksEntryModule({ toast }) {
               <p style={{ fontSize: 12, color: TOKENS.inkMute, margin: '4px 0 10px' }}>One row per subject, for the term dates above. Online exams count when their date falls in the term; an exam whose title says end of term, final or terminal is the end-of-term mark.</p>
               {trace === null ? <DOSSpinner /> : !trace.subjects.length ? <p style={{ fontSize: 13, color: TOKENS.inkMute, margin: 0 }}>No marks in these dates yet.</p> : (
                 <div style={{ display: 'grid', gap: 8 }}>
-                  {trace.subjects.map(r => {
+                  {trace.subjects.filter(r => !isRemoved(r.subject)).map(r => {
                     const other = (r.names || []).filter(n => n !== r.subject)
                     const chip = (t, i, dim) => (
                       <span key={i} title={t.filedUnder ? `Filed under "${t.filedUnder}"` : ''} style={{ display: 'inline-block', border: `1px solid ${TOKENS.line}`, borderRadius: 8, padding: '3px 8px', fontSize: 12, opacity: dim ? .55 : 1, textDecoration: dim ? 'line-through' : 'none' }}>

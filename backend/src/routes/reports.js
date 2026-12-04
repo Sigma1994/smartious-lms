@@ -300,6 +300,13 @@ router.put('/:id/subjects', auth, DEAN_EDIT, async (req, res) => {
       grade: (p) => gradeFor(r.curriculum, p, r.yearGrade), removedBefore: r.removedSubjects || [],
       by: [req.user.firstName, req.user.lastName].filter(Boolean).join(' '),
     })
+    // remove: subjects to keep off this report even if they have no row yet; restore: bring them back.
+    const { subjectKey } = require('../lib/reportScores')
+    const names = (v) => (Array.isArray(v) ? v : []).map(x => String(x || '').trim().slice(0, 80)).filter(Boolean)
+    const dropping = new Set(names(req.body.remove).map(subjectKey)), restoring = new Set(names(req.body.restore).map(subjectKey))
+    out.subjects = out.subjects.filter(s => !dropping.has(subjectKey(s.subject)))
+    const have = new Set(out.subjects.map(s => subjectKey(s.subject)))
+    out.removed = [...out.removed, ...names(req.body.remove)].filter((n, i, a) => !restoring.has(subjectKey(n)) && !have.has(subjectKey(n)) && a.findIndex(m => subjectKey(m) === subjectKey(n)) === i)
     const t = totals(out.subjects)
     r.set({ subjects: out.subjects, removedSubjects: out.removed, ...t, meanGrade: gradeFor(r.curriculum, t.overallAverage, r.yearGrade) })
     await r.save()
