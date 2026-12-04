@@ -11,7 +11,7 @@
  * subject's teacher comment, initials and teacher carry over from
  * `previous` when `comments` has none.
  */
-const { scoresFor } = require('./reportScores')
+const { scoresFor, subjectKey } = require('./reportScores')
 const { gradeFor } = require('./grading')
 // attendanceFacts loads the models; required when used, so the pure helpers test without a database.
 
@@ -20,16 +20,19 @@ const endOfDay = (d) => (d.getUTCHours() === 0 && d.getUTCMinutes() === 0 ? new 
 const mean = (xs) => (xs.length ? Math.round(xs.reduce((a, b) => a + b, 0) / xs.length) : null)
 
 function subjectRows(scores = {}, grade = () => '', comments = {}, previous = []) {
-  const prev = new Map((previous || []).map(s => [s.subject, s]))
+  // Matched by subject key: a comment written under "Maths" follows the row to "Mathematics".
+  const prev = new Map()
+  for (const s of previous || []) { const k = subjectKey(s.subject); if (!prev.has(k) || s.teacherComment) prev.set(k, s) }
+  const notes = new Map(Object.entries(comments || {}).map(([k, v]) => [subjectKey(k), v]))
   return Object.entries(scores).map(([subject, r]) => {
-    const meta = comments[subject] || {}
-    const old = prev.get(subject) || {}
+    const meta = comments[subject] || notes.get(subjectKey(subject)) || {}
+    const old = prev.get(subjectKey(subject)) || {}
     return {
       subject,
       teacherId:       meta.teacherId || old.teacherId || null,
       teacherInitials: meta.initials  || old.teacherInitials || '',
       weeklyScores:    r.weekly.map(w => w.pct),
-      weeklyTests:     r.weekly,
+      weeklyTests:     r.weekly.map(w => ({ label: w.label, date: w.date, pct: w.pct, source: w.source })),
       weeklyAverage:   r.weeklyAverage,
       endTermScore:    r.endTerm,
       endTermSource:   r.endTermSource || '',

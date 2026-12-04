@@ -520,4 +520,28 @@ router.get('/count', auth, requireRole('admin','ops_manager'), async (req, res) 
   }
 })
 
+/**
+ * Create the catalogue subjects the database does not have yet. Runs at
+ * start-up, so a newly added subject (and its scheme of work) appears
+ * without anyone pressing "sync". Existing subjects are never touched:
+ * one switched off stays off, and a renamed category stays as it is.
+ */
+async function addMissingSubjects() {
+  const have = new Set((await Subject.find({}).select('curriculum subjectName').lean()).map(x => x.curriculum + '|' + x.subjectName))
+  const missing = ALL_SUBJECTS.filter(x => !have.has(x.curriculum + '|' + x.subjectName))
+  let created = 0
+  for (const x of missing) {
+    try {
+      // Same write as the sync button: only ever inserts.
+      const r = await Subject.updateOne({ curriculum: x.curriculum, subjectName: x.subjectName },
+        { $setOnInsert: { category: x.category, isActive: true } }, { upsert: true })
+      if (r.upsertedCount) created++
+    }
+    catch (e) { if (e.code !== 11000) console.error('[subjects]', x.curriculum, x.subjectName, e.message) }
+  }
+  return { created, names: missing.map(x => `${x.subjectName} (${x.curriculum})`) }
+}
+
 module.exports = router
+module.exports.addMissingSubjects = addMissingSubjects
+module.exports.ALL_SUBJECTS = ALL_SUBJECTS

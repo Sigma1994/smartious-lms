@@ -227,6 +227,11 @@ mongoose.connect(MONGODB_URI)
       console.log(`API running on port ${PORT} [${process.env.NODE_ENV || 'development'}]`)
     );
 
+    // New subjects in the built-in catalogue are created on their own.
+    require('./routes/seed-subjects').addMissingSubjects()
+      .then(r => { if (r.created) console.log(`[subjects] added ${r.created}: ${r.names.join(', ')}`) })
+      .catch(e => console.error('[subjects] sync', e.message));
+
     // Remove the records left by the retired daily self check-in (keeps
     // students' pre-cutover days, which are their attendance history).
     require('./lib/purgeCheckins').purgeOldCheckins().catch(e => console.error('[checkin] purge', e.message));
