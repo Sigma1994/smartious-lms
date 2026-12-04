@@ -77,7 +77,7 @@ function ReportSubjectsEditor({ report, toast, onSaved, onRebuild }) {
     <div style={box}>
       <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'baseline', justifyContent: 'space-between' }}>
         <div style={{ fontWeight: 800, color: TOKENS.ink, fontSize: 15 }}>Edit the report before publishing</div>
-        {locked && <span style={{ fontSize: 12, color: TOKENS.inkMute }}>Published: marks can no longer be changed here.</span>}
+        {locked && <span style={{ fontSize: 12, color: TOKENS.inkMute }}>Published. Press "Return to draft" above to change marks.</span>}
       </div>
       <p style={{ fontSize: 12, color: TOKENS.inkMute, margin: '4px 0 10px' }}>Change a teacher's marks, take a subject off, or add one. Marks are percentages. The final mark is weekly 30% + end of term 70%, and the grade is worked out when you save. Your changes stay when the report is rebuilt from marks.</p>
       {rows === null ? <DOSSpinner /> : (
@@ -232,6 +232,15 @@ export default function MarksEntryModule({ toast }) {
     } catch (e) { toast?.error?.(await errMsg(e, 'Could not publish.')) }
     finally { setBusy('') }
   }
+  // A published report goes back to draft so the Dean can correct it.
+  const doUnpublish = async () => {
+    if (!report?._id) return
+    if (!window.confirm(`Return ${student.firstName}'s Term ${termSel.term} report to draft? The student and parents will not see it until you publish it again.`)) return
+    setBusy('unpublish')
+    try { await api.post('/reports/' + report._id + '/unpublish'); toast?.ok?.('Report returned to draft. You can edit it now.'); loadReport() }
+    catch (e) { toast?.error?.(await errMsg(e, 'Could not return the report to draft.')) }
+    finally { setBusy('') }
+  }
   const publishAll = async () => {
     if (!students?.length || !validYear) return
     if (!window.confirm(`Publish every draft Term ${termSel.term} (${termSel.academicYear}) report for the ${students.length} students listed? Students and parents will see them, and parents are emailed. Build each student's report first: students without one are skipped.`)) return
@@ -284,9 +293,14 @@ export default function MarksEntryModule({ toast }) {
   const isRemoved = (name) => removedList.some(n => sameSubject(n, name))
   const changeSubject = async (name, restore) => {
     if (!validYear) return toast?.error?.('Enter the academic year as 2025/2026.')
-    if (!restore && !window.confirm(`Delete ${name} from ${student.firstName}'s Term ${termSel.term} report? The whole subject comes off the report and stays off when it is rebuilt. The marks themselves are kept.`)) return
+    const published = report?.status === 'published'
+    const what = restore ? `Restore ${name} to` : `Delete ${name} from`
+    if (published) {
+      if (!window.confirm(`${what} ${student.firstName}'s Term ${termSel.term} report? This report is already published, so it will go back to draft first: the student and parents will not see it until you publish it again.`)) return
+    } else if (!restore && !window.confirm(`Delete ${name} from ${student.firstName}'s Term ${termSel.term} report? The whole subject comes off the report and stays off when it is rebuilt. The marks themselves are kept.`)) return
     setBusy('subject')
     try {
+      if (published) await api.post('/reports/' + report._id + '/unpublish')
       // The report must exist to carry the decision: build the draft first if there is none.
       const rep = report?._id ? report : (await api.post('/marks/report', { studentId: student._id, ...termSel, termStart: from, termEnd: to })).data?.data
       const cur = (await api.get('/reports/' + rep._id)).data?.data?.report?.subjects || []
@@ -372,6 +386,7 @@ export default function MarksEntryModule({ toast }) {
                 <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
                   <button type="button" onClick={doPreview} disabled={!!busy || !validYear} style={btn(false)} title="Builds the report from the latest marks, then shows it">{busy === 'preview' ? 'Building…' : '👁 Preview report'}</button>
                   <button type="button" onClick={doDownload} disabled={!!busy || !validYear} style={btn(false)}>{busy === 'download' ? 'Downloading…' : '⬇ Download PDF'}</button>
+                  {report?.status === 'published' && <button type="button" onClick={doUnpublish} disabled={!!busy} style={btn(false)} title="Take the report back to draft so it can be edited">{busy === 'unpublish' ? 'Returning…' : 'Return to draft'}</button>}
                   <button type="button" onClick={doPublish} disabled={!!busy || !report?._id || report.status === 'published'} style={btn(true)}>{report?.status === 'published' ? '✓ Published' : busy === 'publish' ? 'Publishing…' : 'Publish'}</button>
                 </div>
               </div>
@@ -429,8 +444,7 @@ export default function MarksEntryModule({ toast }) {
                               : <span style={{ color: TOKENS.inkMute, fontSize: 12.5 }}>—</span>}
                           </td>
                           <td style={{ padding: '8px', whiteSpace: 'nowrap' }}>
-                            {report?.status === 'published' ? <span style={{ color: TOKENS.inkMute, fontSize: 12 }}>Published</span>
-                              : isRemoved(subj) ? <>
+                            {isRemoved(subj) ? <>
                                 <span style={{ fontSize: 12, fontWeight: 800, color: '#8A5A00', background: '#FFF4DC', borderRadius: 99, padding: '2px 9px', marginRight: 6 }}>Deleted</span>
                                 <button type="button" onClick={() => changeSubject(subj, true)} disabled={!!busy} style={{ ...btn(false), padding: '5px 10px', fontSize: 12 }}>Restore</button>
                               </>
