@@ -18,6 +18,7 @@ import SuggestionBox from '../../components/SuggestionBox.jsx'
 import MessagesHub from '../../components/MessagesHub.jsx'
 import AdmissionDocuments from '../../components/AdmissionDocuments.jsx'
 import ReportCards from '../../components/ReportCards.jsx'
+import PredictedGradesCard from '../../components/PredictedGradesCard.jsx'
 import { playChime } from '../../components/NotificationsBell.jsx'
 import { useAuth, useToast, api } from '../../context/ctx.jsx'
 import { useStore } from '../../context/ctx.jsx'
@@ -2784,7 +2785,7 @@ function ExamsTab({ user, toast, goTo, store }) {
       <div>
         {/* Integrity disclosure: tracking is only fair when announced. */}
         <div style={{ background:'#FEF3C7', border:'1px solid #F59E0B', borderRadius:10, padding:'8px 12px', fontSize:11.5, color:'#92400E', marginBottom:10, lineHeight:1.5 }}>
-          <b>Integrity note:</b> during this exam, leaving this tab or window and copy/paste attempts are counted and shared with your teacher alongside your submission. Nothing else is monitored: no camera, no microphone, no screen recording.
+          <b>Integrity note:</b> during this exam, leaving this tab or window and copy/paste attempts are counted and shared with your teacher alongside your submission. They also count towards your integrity score, which appears on your reports. Nothing else is monitored: no camera, no microphone, no screen recording.
         </div>
         {/* ── Exam header, in the house card format ──────────────
             Ported from the practice-exam layout: a bordered card with
@@ -6568,6 +6569,9 @@ function MyResultsTab({ user, toast, setPage }) {
           </div>
         )}
       </div>
+
+      {/* Predicted grades and the integrity score, worked out from the marks on record. */}
+      <PredictedGradesCard base="/predicted/mine" toast={toast} />
 
       <div style={{
         display:'flex', alignItems:'center', gap:10, marginBottom:12, flexWrap:'wrap',

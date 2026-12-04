@@ -131,6 +131,7 @@ app.use('/api/dos-reports', require('./routes/dos-reports'));
 app.use('/api/class-register', require('./routes/class-register'));
 app.use('/api/centre-register', require('./routes/centre-register'));
 app.use('/api/marks', require('./routes/marks'));
+app.use('/api/predicted', require('./routes/predicted'));
 app.use('/api/oversight', require('./routes/oversight'));
 app.use('/api/staff-attendance', require('./routes/staff-attendance'));
 app.use('/api/stat-reports', require('./routes/stat-reports'));

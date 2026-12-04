@@ -335,7 +335,8 @@ router.get('/:id/pdf', auth, async (req, res) => {
       return res.status(403).json({ success:false, message:'This report has not been published yet.' })
 
     const photo = await studentPhoto(report.studentId, report.photoUrl)
-    const pdf = await buildTermReportPdf(report, { photo })
+    const integrity = await require('../lib/integrityScore').integrityFor(report.studentId).catch(() => null)
+    const pdf = await buildTermReportPdf(report, { photo, integrity })
     res.setHeader('Content-Type', 'application/pdf')
     res.setHeader('Content-Disposition', (req.query.download ? 'attachment' : 'inline') + '; filename="Report-' + (report.admissionNo||report.studentName||'student').replace(/[^A-Za-z0-9-]/g,'-') + '-T' + report.term + '.pdf"')
     return res.send(pdf)

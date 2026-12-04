@@ -383,6 +383,7 @@ router.get('/submissions/my/:subId/report.pdf', auth, async (req, res) => {
       a.marksAwarded !== null && Number(a.marksAwarded) >= (Number(qs[a.questionIndex]?.marks) || 1)).length;
 
     const pdf = await buildResultReportPdf({
+      integrity: await require('../lib/integrityScore').integrityFor(req.user._id).catch(() => null),
       kind: 'homework',
       student: {
         name: [req.user.firstName, req.user.lastName].filter(Boolean).join(' '),

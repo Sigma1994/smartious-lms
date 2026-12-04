@@ -249,6 +249,7 @@ router.get('/:id/pdf', auth, async (req, res) => {
     if (!staff && !isOwnTeacher && !isStudent && !isParent)
       return res.status(403).json({ success:false, message:'Access denied.' })
 
+    if (report.studentId) report.integrity = await require('../lib/integrityScore').integrityFor(report.studentId).catch(() => null)
     const pdf = await buildWeeklyReportPdf(report)
     res.setHeader('Content-Type', 'application/pdf')
     res.setHeader('Content-Disposition', 'inline; filename="Weekly-' + String(report.studentName||'student').replace(/[^A-Za-z0-9-]/g,'-') + '-' + String(report.week||'').replace(/[^A-Za-z0-9-]/g,'-') + '.pdf"')

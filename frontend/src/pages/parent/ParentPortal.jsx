@@ -1,3 +1,4 @@
+import PredictedGradesCard from '../../components/PredictedGradesCard.jsx'
 import { useState, useEffect, useCallback, Component } from 'react'
 import IbWorkspace from '../../components/ib/IbWorkspace.jsx'
 import ReviewPrompt from '../../components/ReviewPrompt.jsx'
@@ -638,6 +639,8 @@ function ParentReports({ child, showToast }) {
         <button onClick={load} style={{ background:C.crimson, color:'#fff', border:'none', padding:'7px 16px', borderRadius:7, fontSize:12.5, fontWeight:700, cursor:'pointer' }}>Apply</button>
         <button onClick={()=>{ setFilters({from:'',to:''}); setTimeout(load,50) }} style={{ background:'transparent', border:`1px solid ${C.line}`, color:C.s500, padding:'7px 12px', borderRadius:7, fontSize:12, cursor:'pointer' }}>Reset</button>
       </div>
+
+      {child?._id && <PredictedGradesCard base={'/predicted/student/'+child._id} toast={{ error: (m) => showToast?.(m, 'err') }} />}
 
       {/* KPIs */}
       <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fill,minmax(140px,1fr))', gap:12, marginBottom:20 }}>
