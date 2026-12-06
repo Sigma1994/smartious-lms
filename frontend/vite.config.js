@@ -33,8 +33,33 @@ function copyPdfjsViewer() {
   }
 }
 
+// The website's code (pages/LandingPage.jsx) is a lazy chunk, so before
+// this the browser fetched it only after index.js had downloaded and run:
+// two trips in a row, and on a phone the page sat on a spinner. This adds
+// a tiny script to index.html that, on website addresses only (never the
+// portals), starts downloading that chunk at once, alongside index.js.
+function preloadWebsiteChunk() {
+  return {
+    name: 'preload-website-chunk',
+    apply: 'build',
+    transformIndexHtml: {
+      order: 'post',
+      handler(html, ctx) {
+        const isSite = c => c.type === 'chunk' && (c.moduleIds || Object.keys(c.modules || {})).some(id => id.endsWith('/pages/LandingPage.jsx'))
+        const chunk = Object.values(ctx.bundle || {}).find(isSite)
+        if (!chunk) { console.warn('[vite] preload-website-chunk: LandingPage chunk not found'); return html }
+        const files = [chunk.fileName, ...(chunk.imports || [])].map(f => '/' + f)
+        const script = '<script>(function(){var p=location.pathname;'
+          + 'if(/^\\/(admin|admin-login|teacher|student|parent|login|portal|ops|dos|qa|accounts|sales|classroom|lab|reset-password|paused|ar)(\\/|$)/.test(p))return;'
+          + JSON.stringify(files) + '.forEach(function(f){var l=document.createElement("link");l.rel="modulepreload";l.crossOrigin="";l.href=f;document.head.appendChild(l)})})()</script>'
+        return html.replace('</head>', script + '\n</head>')
+      },
+    },
+  }
+}
+
 export default defineConfig({
-  plugins: [react(), copyPdfjsViewer()],
+  plugins: [react(), copyPdfjsViewer(), preloadWebsiteChunk()],
   build: {
     outDir: 'dist',
     sourcemap: false,

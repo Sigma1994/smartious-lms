@@ -458,8 +458,9 @@ const styles = `
   .lp ::-webkit-scrollbar{width:4px}
   .lp ::-webkit-scrollbar-thumb{background:${V.cr};border-radius:2px}
   /* SCROLL REVEAL ANIMATIONS */
-  .lp .reveal{opacity:0;transform:translateY(28px);transition:opacity .7s cubic-bezier(.23,1,.32,1),transform .7s cubic-bezier(.23,1,.32,1)}
+  .lp .reveal{opacity:0;transform:translateY(20px);transition:opacity .45s cubic-bezier(.23,1,.32,1),transform .45s cubic-bezier(.23,1,.32,1)}
   .lp .reveal.visible{opacity:1;transform:none}
+  @media (prefers-reduced-motion:reduce){.lp .reveal{opacity:1;transform:none;transition:none}}
   .lp .reveal.delay-1{transition-delay:.1s}
   .lp .reveal.delay-2{transition-delay:.2s}
   .lp .reveal.delay-3{transition-delay:.3s}
@@ -2561,32 +2562,41 @@ export default function LandingPage() {
 
   const [page, setPage] = useState('home')
 
+  // Scroll reveal. One IntersectionObserver for the life of the site, fed
+  // by a MutationObserver, so every .reveal element is watched the moment
+  // it is added: on a page change, after a page's data loads, when a slug
+  // changes inside the same page type, or inside a lazy sub page. (The old
+  // effect ran only when `page` changed, so content that rendered later
+  // stayed invisible, and only the centres and footer showed.) Elements
+  // reveal 200px before they scroll into view, with no area threshold, so
+  // tall sections on phones never sit blank while the reader scrolls.
   useEffect(() => {
-    let observer
-    // Wait for React to paint the new page's elements before observing,
-    // otherwise querySelectorAll runs before the .reveal nodes exist and
-    // above-the-fold cards never get the .visible class.
-    const raf = requestAnimationFrame(() => {
-      observer = new IntersectionObserver((entries) => {
-        entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible') })
-      }, { threshold: 0.12 })
-      const els = document.querySelectorAll('.lp .reveal')
-      els.forEach(el => {
-        // Reveal anything already within the viewport immediately —
-        // an IntersectionObserver will not fire for elements that are
-        // already on screen and never scrolled into view.
-        const r = el.getBoundingClientRect()
-        if (r.top < window.innerHeight && r.bottom > 0) {
-          el.classList.add('visible')
-        }
-        observer.observe(el)
-      })
-    })
-    return () => {
-      cancelAnimationFrame(raf)
-      if (observer) observer.disconnect()
+    const show = el => el.classList.add('visible')
+    if (typeof IntersectionObserver === 'undefined') {
+      const all = () => document.querySelectorAll('.lp .reveal:not(.visible)').forEach(show)
+      all(); const t = setInterval(all, 500); return () => clearInterval(t)
     }
-  }, [page])
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(e => { if (e.isIntersecting) { show(e.target); io.unobserve(e.target) } })
+    }, { threshold: 0, rootMargin: '0px 0px 200px 0px' })
+    const watch = root => {
+      const els = root.matches?.('.reveal') ? [root] : []
+      root.querySelectorAll?.('.reveal:not(.visible)').forEach(el => els.push(el))
+      els.forEach(el => {
+        if (el.classList.contains('visible')) return
+        // Already on screen, or already scrolled past: show at once.
+        if (el.getBoundingClientRect().top < window.innerHeight + 200) show(el)
+        else io.observe(el)
+      })
+    }
+    const root = document.querySelector('.lp') || document.body
+    watch(root)
+    const mo = new MutationObserver(muts => {
+      for (const m of muts) m.addedNodes.forEach(n => { if (n.nodeType === 1) watch(n) })
+    })
+    mo.observe(root, { childList: true, subtree: true })
+    return () => { io.disconnect(); mo.disconnect() }
+  }, [])
   const [faqOpen, setFaqOpen] = useState(null)
   const [blogCat, setBlogCat] = useState('all')
   const [blogCountry, setBlogCountry] = useState('all')
