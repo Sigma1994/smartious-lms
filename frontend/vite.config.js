@@ -38,6 +38,10 @@ export default defineConfig({
   build: {
     outDir: 'dist',
     sourcemap: false,
+    // dist/.vite/manifest.json maps source files to built chunks, so
+    // scripts/seo-static.mjs can preload each page's code (it deletes the
+    // file afterwards).
+    manifest: true,
     rollupOptions: {
       output: {
         manualChunks: {

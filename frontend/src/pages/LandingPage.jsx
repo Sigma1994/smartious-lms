@@ -2353,8 +2353,8 @@ function PhoneInput({ value, onChange, placeholder = '7XX XXX XXX', tone = 'ligh
 }
 
 /* Placeholder for a page body whose data module is still loading (see
-   data/lazyData.js). Keeps roughly a page's height so the footer doesn't
-   jump. data-lazy-pending lets scripts/prerender.js wait it out. */
+   data/lazyData.js). The centres and footer are held back until it is
+   gone. data-lazy-pending lets scripts/prerender.js wait it out. */
 function PageDataLoading({ failed, onRetry }) {
   const bar = (w, h = 14, mb = 14, dark) => (
     <div className={dark ? 'lp-skel lp-skel-d' : 'lp-skel'} style={{width:w,height:h,marginBottom:mb,borderRadius:6}}/>
@@ -24091,6 +24091,10 @@ export default function LandingPage() {
         </div>
       )}
 
+      {/* The centres, guides and footer wait for the page body: drawn
+          around the loading placeholder they were the first thing a
+          visitor saw, while the page itself was still loading. */}
+      {!contentPending && (<>
       {/* ── VISIT US — our two physical Nairobi locations ── */}
       <section style={{background:V.bone2,borderTop:`1px solid ${V.bone3}`,padding:'46px 0'}}>
         <div className="wrap">
@@ -24151,6 +24155,7 @@ export default function LandingPage() {
 
       {/* ── FOOTER — one footer, every page, always the same ── */}
       <Footer P={P}/>
+      </>)}
 
       {/* ── TOAST ── */}
       {toast && (

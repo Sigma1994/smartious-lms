@@ -48,7 +48,7 @@
 ═══════════════════════════════════════════════════════════════════ */
 
 import { startingOffer } from '../src/data/fees.js'
-import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync } from 'node:fs'
+import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync, rmSync } from 'node:fs'
 import { execFileSync } from 'node:child_process'
 import { dirname, join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
@@ -998,6 +998,43 @@ if (!existsSync(indexPath)) {
 const shell = readFileSync(indexPath, 'utf8')
 if (!shell.includes('<div id="root"></div>')) { console.error('seo-static: dist/index.html has no <div id="root"></div>'); process.exit(1) }
 
+// ── Preload each page's code ──
+// Without hints the browser fetches the page's code one step at a time:
+// index.js, then the website code (LandingPage, ~480 KB compressed), then
+// the page's data module (country, city or article text), each starting
+// only when the one before has run. Meanwhile the header, centres and
+// footer were drawn around an empty placeholder. Listing every chunk the
+// page needs in its HTML lets all of them download at once.
+// dist/.vite/manifest.json (vite.config.js build.manifest) maps source
+// files to chunks; it is deleted after use so it is not published.
+const MANIFEST_PATH = join(DIST, '.vite', 'manifest.json')
+const MANIFEST = existsSync(MANIFEST_PATH) ? JSON.parse(readFileSync(MANIFEST_PATH, 'utf8')) : null
+if (!MANIFEST) console.warn('seo-static: no dist/.vite/manifest.json, so pages get no code preloads')
+const chunkFiles = (key, seen = new Set()) => {
+  const c = MANIFEST?.[key]
+  if (!c || seen.has(key)) return []
+  seen.add(key)
+  return [c.file, ...(c.imports || []).flatMap(k => chunkFiles(k, seen))]
+}
+// index.html already loads the entry and its static imports.
+const IN_SHELL = new Set(MANIFEST ? Object.keys(MANIFEST).filter(k => MANIFEST[k].isEntry).flatMap(k => chunkFiles(k)) : [])
+// A lazily loaded source file's manifest key: usually its path, but a chunk
+// that merged several modules (LandingPage) is keyed by its chunk name.
+const lazyKey = (src) => {
+  if (MANIFEST[src]?.isDynamicEntry) return src
+  const name = src.split('/').pop().replace(/\.[^.]+$/, '')
+  return Object.keys(MANIFEST).find(k => MANIFEST[k].isDynamicEntry && !MANIFEST[k].src && MANIFEST[k].name === name) || null
+}
+const APP_SRC = 'src/pages/LandingPage.jsx'
+if (MANIFEST && !lazyKey(APP_SRC)) console.warn('seo-static: LandingPage chunk not found in the manifest')
+function preloadsFor(pg) {
+  if (!MANIFEST) return ''
+  const app = pg.path.startsWith('/ar/') ? 'src/pages/ArabicPage.jsx' : APP_SRC
+  const keys = [app, ...(pg.src || [])].map(lazyKey).filter(Boolean)
+  const files = [...new Set(keys.flatMap(k => chunkFiles(k)))].filter(f => !IN_SHELL.has(f))
+  return files.map(f => `<link rel="modulepreload" crossorigin href="/${f}"/>`).join('\n  ')
+}
+
 const STYLE = `<style>#seo-static{max-width:760px;margin:0 auto;padding:96px 20px 60px;font:16px/1.75 system-ui,-apple-system,'Segoe UI',sans-serif;color:#1C2230;background:#F7F3ED}#seo-static h1{font:700 2rem/1.2 Georgia,serif;margin:0 0 16px}#seo-static h2{font:700 1.35rem/1.3 Georgia,serif;margin:32px 0 10px}#seo-static h3{font-size:1rem;margin:18px 0 4px}#seo-static a{color:#8B1A2E}#seo-static .ss-by{color:#5B6475;font-size:14px}#seo-static nav a{margin-right:16px}#seo-static table{border-collapse:collapse;font-size:14px}#seo-static td,#seo-static th{border:1px solid #ddd;padding:6px 8px;text-align:start}#seo-static address{font-style:normal}</style>`
 
 function setMeta(html, attr, key, value) {
@@ -1059,6 +1096,8 @@ function render(pg) {
   }
   const alt = (ALTERNATES.get(pg.path) || []).map(a => `<link rel="alternate" hreflang="${a.hreflang}" href="${a.href}"/>`).join('\n  ')
   const lds = [crumbLd(pg), faqLd(pg.faqs), ...(pg.ld || [])].filter(Boolean).map(ldTag).join('\n  ')
+  const pre = preloadsFor(pg)
+  if (pre) html = html.replace('</head>', () => `  ${pre}\n</head>`)
   html = html.replace('</head>', () => `  <link rel="canonical" href="${url}"/>\n  ${alt ? alt + '\n  ' : ''}${lds}\n  ${STYLE}\n</head>`)
   const nav = `<nav><a href="/">Smartious Homeschool</a>${MAIN_LINKS.map(l => `<a href="${l.href}">${esc(l.label)}</a>`).join('')}</nav>`
   const foot = `<footer>${h2('Online school by country')}<p>${FOOT_HUBS}</p><p>Online school by city: ${FOOT_CITIES}</p><p>${FOOT_MORE}</p>${contactBlock().replace(/^<h2>[^<]*<\/h2>/, '')}</footer>`
@@ -1108,6 +1147,8 @@ const sm = '<?xml version="1.0" encoding="UTF-8"?>\n' +
   '\n</urlset>\n'
 writeFileSync(join(DIST, 'sitemap.xml'), sm)
 try { writeFileSync(join(ROOT, 'public', 'sitemap.xml'), sm) } catch (e) { console.warn('seo-static: could not refresh public/sitemap.xml:', e.message) }
+
+try { rmSync(join(DIST, '.vite'), { recursive: true, force: true }) } catch {}
 
 // ── Service worker: version its caches per build ──
 const swPath = join(DIST, 'sw.js')
