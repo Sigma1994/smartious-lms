@@ -12,6 +12,7 @@
  * /upload-attachment endpoint), and send. Every send is recorded;
  * the History tab lists past campaigns with per-recipient status.
  */
+import SignOffNote from '../../../../components/SignOffNote.jsx'
 import { useState, useEffect, useMemo } from 'react'
 import { api } from '../../../../context/ctx.jsx'
 
@@ -34,7 +35,7 @@ export default function CommunicationModule({ toast }) {
   const [external, setExternal] = useState('')
 
   const [subject, setSubject] = useState('')
-  const [body, setBody] = useState('')
+  const [body, setBody] = useState('Dear {first name},\n\n')
   const [attachments, setAttachments] = useState([])
   const [attBusy, setAttBusy] = useState(false)
   const [sending, setSending] = useState(false)
@@ -116,7 +117,7 @@ export default function CommunicationModule({ toast }) {
       if (!data?.success) throw new Error(data?.message || 'Send failed.')
       const d = data.data || {}
       toast?.ok?.('Sent to ' + (d.sentCount ?? (chosenCount + externalList.length)) + ' recipient(s)' + (d.failedCount ? ', ' + d.failedCount + ' failed' : '') + '.')
-      setSubject(''); setBody(''); setAttachments([]); setChosen({}); setExternal('')
+      setSubject(''); setBody('Dear {first name},\n\n'); setAttachments([]); setChosen({}); setExternal('')
     } catch (e) { toast?.error?.(e.message || 'Send failed.') }
     finally { setSending(false) }
   }
@@ -176,7 +177,8 @@ export default function CommunicationModule({ toast }) {
             </div>
             <div style={{ marginBottom: 12 }}>
               <label style={labelStyle}>Message</label>
-              <textarea value={body} onChange={e => setBody(e.target.value)} rows={10} placeholder="Write your message. Leave a blank line between paragraphs." style={{ ...inputStyle, resize: 'vertical', lineHeight: 1.6 }} />
+              <textarea value={body} onChange={e => setBody(e.target.value)} rows={10} placeholder="Dear {first name}," style={{ ...inputStyle, resize: 'vertical', lineHeight: 1.6 }} />
+              <SignOffNote bulk/>
             </div>
             <div style={{ marginBottom: 14 }}>
               <label style={labelStyle}>Attachments</label>

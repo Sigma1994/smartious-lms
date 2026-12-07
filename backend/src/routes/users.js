@@ -1,4 +1,5 @@
 const router = require('express').Router();
+const { senderFrom } = require('../lib/composedEmail');
 const { teachersWhere, isTeacher } = require('../lib/teachers');
 const GroupRoom = require('../models/GroupRoom');
 const User   = require('../models/User');
@@ -1232,6 +1233,7 @@ router.post('/:id/send-email', auth, requireRole('admin', 'ops_manager'), async 
       bodyText: body,
       kind,
       senderName,
+      sender: senderFrom(req.user),
     });
 
     if (!result.success) {

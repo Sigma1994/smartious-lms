@@ -1,3 +1,4 @@
+import SignOffNote from '../../components/SignOffNote.jsx'
 import { wordsForUpload } from '../../lib/errorWords.js'
 import { useState, useRef, useEffect, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
@@ -8117,22 +8118,22 @@ const TEACHER_EMAIL_TEMPLATES = {
   weekly: {
     label: 'Weekly Report',
     subject: 'Weekly Progress Report',
-    body: 'This is the weekly progress update for your child.\n\nProgress this week:\n[Describe what was covered and how the student engaged.]\n\nStrengths:\n[What the student did well.]\n\nAreas to work on:\n[What needs attention, and any home support that would help.]\n\nPlease reach out if you have any questions.',
+    body: 'Dear {first name},\n\nThis is the weekly progress update for your child.\n\nProgress this week:\n[Describe what was covered and how the student engaged.]\n\nStrengths:\n[What the student did well.]\n\nAreas to work on:\n[What needs attention, and any home support that would help.]\n\nPlease reach out if you have any questions.',
   },
   behaviour: {
     label: 'Behaviour Report',
     subject: 'Behaviour Update',
-    body: 'I would like to share an update regarding your child\'s conduct in class.\n\n[Describe the behaviour factually — what happened, when, and the context.]\n\n[Note any steps taken and what support would help going forward.]\n\nI welcome the chance to discuss this together.',
+    body: 'Dear {first name},\n\nI would like to share an update regarding your child\'s conduct in class.\n\n[Describe the behaviour factually — what happened, when, and the context.]\n\n[Note any steps taken and what support would help going forward.]\n\nI welcome the chance to discuss this together.',
   },
   meeting: {
     label: 'Parent-Teacher Meeting',
     subject: 'Request for a Parent-Teacher Meeting',
-    body: 'I would like to arrange a meeting to discuss your child\'s progress.\n\nReason for the meeting:\n[Briefly state the purpose.]\n\nProposed date and time: [date / time]\nFormat: [video call / in person]\n\nKindly let me know if this works, or suggest an alternative time.',
+    body: 'Dear {first name},\n\nI would like to arrange a meeting to discuss your child\'s progress.\n\nReason for the meeting:\n[Briefly state the purpose.]\n\nProposed date and time: [date / time]\nFormat: [video call / in person]\n\nKindly let me know if this works, or suggest an alternative time.',
   },
   custom: {
     label: 'Custom Message',
     subject: '',
-    body: '',
+    body: 'Dear {first name},\n\n',
   },
 }
 
@@ -8345,11 +8346,9 @@ function TeacherComposeView({ user, toast }) {
         <div style={{ marginBottom: 14 }}>
           <label style={lbl}>Message</label>
           <textarea value={body} onChange={e => { setBody(e.target.value); setConfirm(false) }}
-            rows={11} placeholder="Write your message. Leave a blank line between paragraphs."
+            rows={11} placeholder="Dear {first name},"
             style={{ ...inp, resize: 'vertical', lineHeight: 1.5 }}/>
-          <div style={{ fontSize: 11, color: 'var(--s500)', marginTop: 4 }}>
-            Wrapped in the Smartious branded template and signed with your name.
-          </div>
+          <SignOffNote bulk/>
         </div>
 
         {/* Attachments */}
