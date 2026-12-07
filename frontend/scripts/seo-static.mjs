@@ -1027,10 +1027,23 @@ const lazyKey = (src) => {
 }
 const APP_SRC = 'src/pages/LandingPage.jsx'
 if (MANIFEST && !lazyKey(APP_SRC)) console.warn('seo-static: LandingPage chunk not found in the manifest')
+// Pages that render from a data module their src list does not name.
+const PATH_DATA = {
+  '/online-school/usa': ['src/data/usStates.js'],
+  '/online-school/canada': ['src/data/caProvinces.js'],
+  '/tuition-nairobi': ['src/data/nairobiAreas.js'],
+}
 function preloadsFor(pg) {
   if (!MANIFEST) return ''
   const app = pg.path.startsWith('/ar/') ? 'src/pages/ArabicPage.jsx' : APP_SRC
-  const keys = [app, ...(pg.src || [])].map(lazyKey).filter(Boolean)
+  const srcs = [app, ...(pg.src || []), ...(PATH_DATA[pg.path] || [])]
+  // US and Canadian region pages render from both the state/province and
+  // the city module; the partnership-type pages render in PartnershipsPage.
+  for (const [a, b] of [['src/data/usStates.js', 'src/data/usCities.js'], ['src/data/caProvinces.js', 'src/data/caCities.js']]) {
+    if (srcs.includes(a) || srcs.includes(b)) srcs.push(a, b)
+  }
+  if (srcs.includes('src/data/partnershipPages.js')) srcs.push('src/pages/PartnershipsPage.jsx')
+  const keys = srcs.map(lazyKey).filter(Boolean)
   const files = [...new Set(keys.flatMap(k => chunkFiles(k)))].filter(f => !IN_SHELL.has(f))
   return files.map(f => `<link rel="modulepreload" crossorigin href="/${f}"/>`).join('\n  ')
 }
