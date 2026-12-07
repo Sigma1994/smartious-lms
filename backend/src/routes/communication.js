@@ -1,4 +1,5 @@
 const router = require('express').Router();
+const { senderFrom } = require('../lib/composedEmail');
 const User = require('../models/User');
 const Communication = require('../models/Communication');
 const { auth, requireRole } = require('../middleware/auth');
@@ -153,6 +154,7 @@ router.post('/send', auth, requireRole('admin', 'sales', 'ops_manager', 'account
       subject: subject.trim(),
       bodyText: body,
       senderName,
+      sender: senderFrom(req.user),
       attachments: mailAttachments,
     });
 
@@ -373,6 +375,7 @@ router.post('/teacher/send', auth, requireRole('teacher', 'admin'), async (req, 
       subject: subject.trim(),
       bodyText: body,
       senderName,
+      sender: senderFrom(req.user),
       attachments: mailAttachments,
     });
 
@@ -545,6 +548,7 @@ router.post('/student/send', auth, requireRole('student', 'admin'), async (req, 
       subject: subject.trim(),
       bodyText: body,
       senderName,
+      sender: senderFrom(req.user),
       attachments: mailAttachments,
     });
 

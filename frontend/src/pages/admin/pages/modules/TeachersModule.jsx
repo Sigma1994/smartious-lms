@@ -1,3 +1,4 @@
+import SignOffNote from '../../../../components/SignOffNote.jsx'
 import React, { useState, useEffect } from 'react'
 import { api } from '../../../../context/ctx.jsx'
 import { SCHOOL_CURRICULA, TOKENS } from '../shared/tokens.js'
@@ -781,32 +782,35 @@ function TeacherStudentsTab({ teacher, toast }) {
 }
 
 function TeacherEmailTab({ teacher, onSent, toast }) {
-  // Templates — starting points the admin edits before sending.
+  // Templates — starting points the admin edits before sending. Each starts
+  // with the greeting; "Kind regards" and the sender's name and title are
+  // added to the email for them.
+  const greet = `Dear ${(teacher?.firstName || '').trim() || 'Colleague'},\n\n`
   const TEMPLATES = {
     memo: {
       label: 'Internal Memo',
       subject: 'Internal Memo from Smartious Administration',
-      body: 'This memo is to inform you of the following:\n\n[Write the announcement or information here.]\n\nPlease take note accordingly.',
+      body: greet + 'This memo is to inform you of the following:\n\n[Write the announcement or information here.]\n\nPlease take note accordingly.',
     },
     meeting: {
       label: 'Meeting Request',
       subject: 'Request for a Meeting',
-      body: 'We would like to schedule a meeting with you to discuss the following:\n\n[State the purpose of the meeting.]\n\nProposed date and time: [date / time]\nLocation / link: [venue or video link]\n\nKindly confirm your availability.',
+      body: greet + 'We would like to schedule a meeting with you to discuss the following:\n\n[State the purpose of the meeting.]\n\nProposed date and time: [date / time]\nLocation / link: [venue or video link]\n\nKindly confirm your availability.',
     },
     commendation: {
       label: 'Letter of Commendation',
       subject: 'Recognition of Your Work',
-      body: 'We would like to formally recognise and commend you for:\n\n[Describe the achievement or contribution.]\n\nYour effort makes a real difference at Smartious. Thank you.',
+      body: greet + 'We would like to formally recognise and commend you for:\n\n[Describe the achievement or contribution.]\n\nYour effort makes a real difference at Smartious. Thank you.',
     },
     notice: {
       label: 'Formal Notice',
       subject: 'Formal Notice',
-      body: 'This letter is to formally bring the following matter to your attention:\n\n[Describe the matter clearly and factually.]\n\nWe would like to discuss this with you. Please respond by [date], or contact the administration to arrange a meeting.\n\nThis notice is part of our standard process and a copy is retained on file.',
+      body: greet + 'This letter is to formally bring the following matter to your attention:\n\n[Describe the matter clearly and factually.]\n\nWe would like to discuss this with you. Please respond by [date], or contact the administration to arrange a meeting.\n\nThis notice is part of our standard process and a copy is retained on file.',
     },
     custom: {
       label: 'Custom Message',
       subject: '',
-      body: '',
+      body: greet,
     },
   }
 
@@ -907,11 +911,9 @@ function TeacherEmailTab({ teacher, onSent, toast }) {
       <div style={{ marginBottom: 14 }}>
         <label style={lbl}>Message</label>
         <textarea value={body} onChange={e => { setBody(e.target.value); setConfirm(false) }}
-          rows={10} placeholder="Write your message. Leave a blank line between paragraphs."
+          rows={10} placeholder="Dear Colleague,"
           style={{ ...inp, resize: 'vertical', lineHeight: 1.5 }}/>
-        <div style={{ fontSize: 11, color: '#6B6B6B', marginTop: 4 }}>
-          The message is wrapped in the Smartious branded template, addressed to the teacher, and signed with your name. Blank lines become paragraph breaks.
-        </div>
+        <SignOffNote/>
       </div>
 
       {/* Send with two-step confirm */}

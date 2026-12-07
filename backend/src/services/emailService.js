@@ -4,6 +4,7 @@
  */
 
 const nodemailer = require('nodemailer');
+const { renderComposedEmail } = require('../lib/composedEmail');
 
 // Initialize transporter
 let transporter = null;
@@ -694,7 +695,7 @@ async function sendTeacherMemoEmail(options) {
   try {
     const {
       to, teacherName, subject, bodyText,
-      kind = 'memo', senderName = 'Smartious Administration',
+      kind = 'memo', senderName = 'Smartious Administration', sender,
     } = options;
 
     if (!to || !subject || !bodyText) {
@@ -706,60 +707,25 @@ async function sendTeacherMemoEmail(options) {
       return { success: false, error: 'Email service is not configured.' };
     }
 
-    // Convert plain-text body to HTML paragraphs. Blank lines split
-    // paragraphs; single newlines become <br>. Escape HTML first.
-    const esc = (s) => String(s)
-      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-    const paragraphs = String(bodyText)
-      .split(/\n\s*\n/)
-      .map(p => p.trim())
-      .filter(Boolean)
-      .map(p => `<p style="margin:0 0 14px;line-height:1.6;color:#2A2A2A;font-size:14px;">${esc(p).replace(/\n/g, '<br>')}</p>`)
-      .join('');
-
-    // Kind → small label shown in the email header strip
+    // Kind → small label above the letter
     const KIND_LABELS = {
-      memo:         'Internal Memo',
-      meeting:      'Meeting Request',
-      commendation: 'Letter of Commendation',
-      notice:       'Formal Notice',
-      custom:       'Message',
+      memo:         'Internal memo',
+      meeting:      'Meeting request',
+      commendation: 'Letter of commendation',
+      notice:       'Formal notice',
+      custom:       '',
     };
-    const kindLabel = KIND_LABELS[kind] || 'Message';
+    const { html, text } = renderComposedEmail({
+      subject, bodyText,
+      recipientName: teacherName, fallbackName: 'Colleague',
+      sender: sender || { name: senderName },
+      label: KIND_LABELS[kind] ?? '',
+    });
 
-    const html = `
-      <div style="font-family:Georgia,'Times New Roman',serif;max-width:620px;margin:0 auto;background:#FBFAF5;">
-        <div style="background:linear-gradient(135deg,#7D1025 0%,#5A0B1B 100%);padding:28px 32px;">
-          <div style="color:#F0CC5A;font-size:11px;font-weight:bold;letter-spacing:2px;text-transform:uppercase;font-family:Arial,sans-serif;">
-            Smartious Homeschool &amp; eSchool
-          </div>
-          <div style="color:#FBFAF5;font-size:24px;margin-top:6px;">${esc(kindLabel)}</div>
-        </div>
-        <div style="padding:28px 32px;background:#FFFFFF;">
-          <p style="margin:0 0 18px;font-size:14px;color:#2A2A2A;">Dear ${esc(teacherName || 'Colleague')},</p>
-          ${paragraphs}
-          <div style="margin-top:24px;padding-top:18px;border-top:1px solid #E8E2D6;">
-            <p style="margin:0;font-size:14px;color:#2A2A2A;">Kind regards,</p>
-            <p style="margin:2px 0 0;font-size:14px;font-weight:bold;color:#7D1025;">${esc(senderName)}</p>
-            <p style="margin:2px 0 0;font-size:12px;color:#6B6B6B;font-family:Arial,sans-serif;">Smartious Homeschool &amp; eSchool</p>
-          </div>
-        </div>
-        <div style="padding:16px 32px;background:#FBF6E3;text-align:center;">
-          <p style="margin:0;font-size:11px;color:#8A6D1F;font-family:Arial,sans-serif;">
-            This message was sent to ${esc(to)} by Smartious Administration.
-          </p>
-        </div>
-      </div>
-    `;
-
-    const mailOptions = {
+    const info = await transporterInstance.sendMail({
       from: process.env.EMAIL_FROM || 'hello@smartioushomeschool.com',
-      to,
-      subject,
-      html,
-    };
-
-    const info = await transporterInstance.sendMail(mailOptions);
+      to, subject, html, text,
+    });
     console.log(`✓ Teacher ${kind} email sent to ${to}`);
     return { success: true, messageId: info.messageId };
   } catch (error) {
@@ -783,7 +749,7 @@ async function sendTeacherMemoEmail(options) {
 async function sendCommunityEmail(opts) {
   const {
     to, recipientName, subject, bodyText,
-    senderName = 'Smartious Homeschool & eSchool',
+    senderName = 'Smartious Homeschool & eSchool', sender,
     attachments = [],
   } = opts;
 
@@ -792,43 +758,16 @@ async function sendCommunityEmail(opts) {
     return { success: false, error: 'Email service is not configured.' };
   }
 
-  const esc = (s) => String(s)
-    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-  const paragraphs = String(bodyText)
-    .split(/\n\s*\n/)
-    .map(p => p.trim())
-    .filter(Boolean)
-    .map(p => `<p style="margin:0 0 14px;line-height:1.6;color:#2A2A2A;font-size:14px;">${esc(p).replace(/\n/g, '<br>')}</p>`)
-    .join('');
-
-  const html = `
-    <div style="font-family:Georgia,'Times New Roman',serif;max-width:620px;margin:0 auto;background:#FBFAF5;">
-      <div style="background:linear-gradient(135deg,#7D1025 0%,#5A0B1B 100%);padding:26px 32px;">
-        <div style="color:#F0CC5A;font-size:11px;font-weight:bold;letter-spacing:2px;text-transform:uppercase;font-family:Arial,sans-serif;">
-          Smartious Homeschool &amp; eSchool
-        </div>
-      </div>
-      <div style="padding:26px 32px;background:#FFFFFF;">
-        <p style="margin:0 0 16px;font-size:14px;color:#2A2A2A;">Dear ${esc(recipientName || 'Friend')},</p>
-        ${paragraphs}
-        <div style="margin-top:22px;padding-top:16px;border-top:1px solid #E8E2D6;">
-          <p style="margin:0;font-size:14px;color:#2A2A2A;">Kind regards,</p>
-          <p style="margin:2px 0 0;font-size:14px;font-weight:bold;color:#7D1025;">${esc(senderName)}</p>
-          <p style="margin:2px 0 0;font-size:12px;color:#6B6B6B;font-family:Arial,sans-serif;">Smartious Homeschool &amp; eSchool</p>
-        </div>
-      </div>
-      <div style="padding:14px 32px;background:#FBF6E3;text-align:center;">
-        <p style="margin:0;font-size:11px;color:#8A6D1F;font-family:Arial,sans-serif;">
-          Smartious Homeschool &amp; eSchool · hello@smartioushomeschool.com
-        </p>
-      </div>
-    </div>
-  `;
-
   // nodemailer attachments — { filename, path } where path is a URL
   const mailAttachments = (attachments || [])
     .filter(a => a && a.path)
     .map(a => ({ filename: a.filename || 'attachment', path: a.path }));
+
+  const { html, text } = renderComposedEmail({
+    subject, bodyText, recipientName,
+    sender: sender || { name: senderName },
+    attachments: mailAttachments,
+  });
 
   try {
     const info = await transporterInstance.sendMail({
@@ -836,6 +775,7 @@ async function sendCommunityEmail(opts) {
       to,
       subject,
       html,
+      text,
       attachments: mailAttachments,
     });
     return { success: true, messageId: info.messageId };
@@ -856,7 +796,7 @@ async function sendCommunityEmail(opts) {
  * @param {Array}  [opts.attachments] [{ filename, path }]
  */
 async function sendBulkEmail(opts) {
-  const { recipients = [], subject, bodyText, senderName, attachments = [] } = opts;
+  const { recipients = [], subject, bodyText, senderName, sender, attachments = [] } = opts;
   const results = [];
 
   for (const r of recipients) {
@@ -867,7 +807,7 @@ async function sendBulkEmail(opts) {
     const res = await sendCommunityEmail({
       to: r.email,
       recipientName: r.name,
-      subject, bodyText, senderName, attachments,
+      subject, bodyText, senderName, sender, attachments,
     });
     results.push({
       email: r.email,

@@ -1,3 +1,4 @@
+import SignOffNote from '../../../../components/SignOffNote.jsx'
 import React, { useState, useEffect, useCallback } from 'react'
 import { api } from '../../../../context/ctx.jsx'
 import { TOKENS } from '../shared/tokens.js'
@@ -442,9 +443,7 @@ NEXT STEPS
 
 4. Begin Learning — After the placement assessment, our team will match a tutor and your child's learning journey begins.
 
-If you have any questions, simply reply to this email or reach us on WhatsApp at +254 745 021 212.
-
-Warm regards,`,
+If you have any questions, simply reply to this email or reach us on WhatsApp at +254 745 021 212.`,
     },
     consultation: {
       label: 'Consultation Follow-up',
@@ -458,9 +457,7 @@ We would be glad to discuss ${prog} and how we can support ${lead.studentFirstNa
 
 Please let us know a date and time that suits you, and whether you would prefer an online call or an in-person meeting. We will confirm the appointment and send you everything you need beforehand.
 
-You can also reach us directly on WhatsApp at +254 745 021 212.
-
-Warm regards,`,
+You can also reach us directly on WhatsApp at +254 745 021 212.`,
     },
     welcome: {
       label: 'General Reply',
@@ -472,14 +469,12 @@ Thank you for getting in touch with Smartious Homeschool & eSchool.
 
 We have received your message and a member of our team will respond to you shortly with the information you need.
 
-If your enquiry is urgent, please reach us on WhatsApp at +254 745 021 212.
-
-Warm regards,`,
+If your enquiry is urgent, please reach us on WhatsApp at +254 745 021 212.`,
     },
     custom: {
       label: 'Blank',
       subject: '',
-      body: '',
+      body: `Dear ${first},\n\n`,
     },
   }
 }
@@ -593,7 +588,8 @@ function LeadEmailComposer({ lead, toast, onSent }) {
       <input value={subject} onChange={e => { setSubject(e.target.value); setConfirm(false) }}
         placeholder="Subject" style={{ ...inp, marginBottom: 8 }}/>
       <textarea value={body} onChange={e => { setBody(e.target.value); setConfirm(false) }}
-        rows={10} placeholder="Message" style={{ ...inp, resize: 'vertical', lineHeight: 1.5, marginBottom: 8 }}/>
+        rows={10} placeholder="Dear …" style={{ ...inp, resize: 'vertical', lineHeight: 1.5, marginBottom: 2 }}/>
+      <div style={{ marginBottom: 8 }}><SignOffNote/></div>
 
       {/* Attachments — invoice etc. */}
       {attachments.length > 0 && (

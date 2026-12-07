@@ -9,6 +9,7 @@
  ommends exactly what to study next
  *  - Study plan is personalised per student
  */
+import SignOffNote from '../../components/SignOffNote.jsx'
 import React, { useState, useEffect, useRef, useCallback } from 'react'
 import { LessonPlan } from '../../components/lessons/LessonPlan.jsx'
 import { UpcomingClosures } from '../../components/lessons/SchoolCalendar.jsx'
@@ -8501,22 +8502,22 @@ const STUDENT_EMAIL_TEMPLATES = {
   question: {
     label: 'Ask a Question',
     subject: 'Question about my lesson',
-    body: 'Hello,\n\nI have a question about [subject / topic]:\n\n[Write your question clearly.]\n\nThank you for your help.',
+    body: 'Dear {first name},\n\nI have a question about [subject / topic]:\n\n[Write your question clearly.]\n\nThank you for your help.',
   },
   homework: {
     label: 'Submit / Ask About Homework',
     subject: 'Homework',
-    body: 'Hello,\n\nThis is regarding the homework for [subject].\n\n[Explain — e.g. "I have attached my completed work" or "I need help with question 3".]\n\nThank you.',
+    body: 'Dear {first name},\n\nThis is regarding the homework for [subject].\n\n[Explain — e.g. "I have attached my completed work" or "I need help with question 3".]\n\nThank you.',
   },
   absence: {
     label: 'Explain an Absence',
     subject: 'Absence from class',
-    body: 'Hello,\n\nI was / will be absent from [class] on [date] because [reason].\n\nPlease let me know what I missed and how to catch up.\n\nThank you.',
+    body: 'Dear {first name},\n\nI was / will be absent from [class] on [date] because [reason].\n\nPlease let me know what I missed and how to catch up.\n\nThank you.',
   },
   custom: {
     label: 'Custom Message',
     subject: '',
-    body: '',
+    body: 'Dear {first name},\n\n',
   },
 }
 
@@ -8740,8 +8741,9 @@ function StudentComposeView({ user, toast }) {
         <div style={{ marginBottom: 14 }}>
           <label style={lbl}>Message</label>
           <textarea value={body} onChange={e => { setBody(e.target.value); setConfirm(false) }}
-            rows={10} placeholder="Write your message."
+            rows={10} placeholder="Dear {first name},"
             style={{ ...inp, resize: 'vertical', lineHeight: 1.5 }}/>
+          <SignOffNote bulk/>
         </div>
 
         {/* Attachments */}

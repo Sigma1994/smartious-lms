@@ -1,4 +1,5 @@
 const router = require('express').Router();
+const { senderFrom } = require('../lib/composedEmail');
 const FrontDeskSubmission = require('../models/FrontDeskSubmission');
 const { auth, requireRole } = require('../middleware/auth');
 
@@ -254,6 +255,7 @@ router.post('/:id/email', auth, requireRole('admin', 'sales', 'ops_manager'), as
       subject: subject.trim(),
       bodyText: body,
       senderName,
+      sender: senderFrom(req.user),
       attachments: mailAttachments,
     });
 
